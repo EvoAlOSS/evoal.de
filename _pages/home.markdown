@@ -1,67 +1,159 @@
 ---
-title: "Welcome to EvoAl"
-permalink : /
+title: "EvoAl"
+permalink: /
 layout: splash
-author: Bernhard J. Berger
-author_profile: true
 classes: wide
+excerpt: "Describe your data, your problem and your algorithm in a few readable files.
+  EvoAl checks the configuration against your data and runs it: evolutionary algorithms,
+  particle swarms, CMA-ES, surrogate models and data generation without writing code."
+header:
+  overlay_color: "#164c99"
+  landscape: true
+  actions:
+    - label: "Get started"
+      url: "/pages/quickstart"
+    - label: "See the examples"
+      url: "/pages/examples"
 
 feature_row:
-  - title: "Applied Researcher"
-    excerpt: "*EvoAl* uses domain-specific languages for specifying all aspects of
-      optimisation. Starting with data definition, problem specification, algorithm
-      configuration, and ending at surrogate learning. *EvoAl* reduces the programming
-      effort to zero by using these domain-specific languages. *EvoAl* supports you
-      in the configuration by validating the requirements of algorithms against your
-      data. This is important to make sure that the algorithm can produce the best
-      results possible."
+  - title: "Languages, not code"
+    excerpt: "Five small domain-specific languages describe the whole workflow: data, problem,
+      algorithm, training of surrogate models and generation of data. Standard workflows need
+      no programming."
+    url: "/pages/features#five-languages-one-workflow"
+    btn_label: "The languages"
+    btn_class: "btn--primary"
+  - title: "Checked before it runs"
+    excerpt: "Every algorithm and operator states what it needs, for example bounds for the
+      variables it changes. EvoAl checks your configuration against your data before the
+      search starts, not after hours of computation."
+    url: "/pages/features#checked-configurations"
+    btn_label: "How it works"
+    btn_class: "btn--primary"
+  - title: "Reproducible by design"
+    excerpt: "The configuration names every component of a run, and a seed repeats a run
+      exactly. Each run stores its configuration, its environment and the literature of the
+      methods it used, ready for an artifact evaluation."
+    url: "/pages/features#reproducible-runs"
+    btn_label: "What a run records"
+    btn_class: "btn--primary"
+
+persona_row:
+  - title: "For applied researchers"
     image_path: "/assets/images/applied.png"
     alt: "Applied researcher pictogram."
-  - title: "Optimisation Researcher"
-    excerpt: "*EvoAl* supports different optimisation algorithms, community benchmarks,
-      and surrogate function learning. It is designed to explicitly state all configuration
-      parameters along the experimentation setup, thus, making all decisions transparent
-      and supporting experiment replication, which is helpful if you want to earn an [ACM artifact badge](https://www.acm.org/publications/policies/artifact-review-and-badging-current).
-      On the algorithm side, *EvoAl* supports evolutionary algorithms, evolutionary strategies,
-      and particle swarm optimisation and the list is continuously enhanced. Furthermore,
-      *EvoAl* takes care of training surrogate functions, either on real-world data or
-      benchmarks, encoding your data for the optimisation algorithms, and determining useful
-      metrics for statistical evaluation." 
+    excerpt: "You know your domain, not every detail of evolutionary computation. Describe your
+      data and your goal, and EvoAl finds good solutions or learns a surrogate of your
+      experiment or simulation."
+    url: "/pages/quickstart"
+    btn_label: "Quickstart"
+    btn_class: "btn--inverse"
+  - title: "For optimisation researchers"
     image_path: "/assets/images/optimisation.png"
     alt: "Optimisation researcher pictogram."
-  - title: "EvoAl Contributor"
-    excerpt: "*EvoAl* has a component architecture with well-defined interfaces and allows a
-    DSL-based extension of *EvoAl* DSLs. The component architecture allows anyone to benefit
-    from new components provided by the community. *EvoAl* uses dependency injection internally
-    to wire all components at runtime based on the provided DSL-based configuration. As
-    extensibility and maintainability are in focus during development, you can easily add new
-    components to *EvoAl* and extend the domain-specific language. *EvoAl* users can simply use
-    your extension by copying your *plugin* into an *EvoAl* release. *EvoAl* automatically
-    enhances the DSLs and uses the components when requested by the user. You will find the
-    architecture documentation in the Wiki."
+    excerpt: "Compare algorithms on benchmark functions with repeated runs, fixed seeds and
+      statistics per iteration. Combine optimisers with surrogates, constraint handling and
+      noisy evaluations."
+    url: "/pages/features"
+    btn_label: "Features"
+    btn_class: "btn--inverse"
+  - title: "For contributors"
     image_path: "/assets/images/contributor.png"
     alt: "EvoAl contributor pictogram."
-
-#url: "#test-link"
-#btn_label: "Read More"
-#btn_class: "btn--inverse"
-
-# 
-
+    excerpt: "Add an operator, an algorithm or a fitness function as a plugin. EvoAl extends
+      its languages with your components, and users only copy your plugin into their
+      installation."
+    url: "https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-template"
+    btn_label: "Plugin template"
+    btn_class: "btn--inverse"
 ---
 
-{: .text-justify}
-
-# Welcome to the home of *EvoAl*.
-
-*EvoAl* is a tool suite that focuses on making optimisation easier to use while
-it checks the correctness of configurations. Thus, we aim to make optimisation
-algorithms and research accessible to applied researchers and domain experts.
-As *EvoAl* and this site are still under construction, there is room for
-improvement. At the moment, you find more information on our
-[GitLab project]((https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core))
-and its Wiki, which is hosted at the [University of Bremen](https://www.uni-bremen.de).
-EvoAl is an open-source research software that is used in several academic
-publications, which you find on the [publications page](pages/publications). 
-
 {% include feature_row %}
+
+## Describe it, run it
+
+This is the complete optimisation of the example `ea-basic`. It searches the minimum of the
+Rastrigin function in five variables, a standard benchmark with a local minimum at every
+integer point. A second file, `search.ddl`, declares the five variables with their bounds.
+
+```evoal
+module 'search' {
+  specify problem 'rastrigin' {
+    search for data 'x:0', data 'x:1', data 'x:2', data 'x:3', data 'x:4'
+
+    map with 'benchmark-function' {
+      'benchmarks' := [
+        'benchmark-configuration' {
+          function := rastrigin {};
+          reads := [data 'x:0', data 'x:1', data 'x:2', data 'x:3', data 'x:4'];
+          writes := [data 'y:0'];
+        }
+      ];
+    }
+
+    and minimise data 'y:0'
+
+    document ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}].
+  }
+
+  configure 'evolutionary-algorithm' for 'rastrigin' {
+    'size-of-population' := 40;
+    'number-of-offspring' := 40;
+    'initialisation' := 'random-population' {};
+
+    genotype := genotype {
+      chromosomes := [
+        'double-chromosome' {
+          features := [data 'x:0', data 'x:1', data 'x:2', data 'x:3', data 'x:4'];
+          recombination := [ 'sbx-crossover' { probability := 0.9; } ];
+          mutation := [ 'polynomial-mutation' {} ];
+        }
+      ];
+    };
+
+    'parent-selection' := 'tournament-selection' { size := 3; };
+    replacement := 'plus-replacement' {
+      selection := 'elite-selection' {
+        count := 2;
+        rest := 'tournament-selection' { size := 2; };
+      };
+    };
+
+    'comparator' := 'numeric-comparator' {};
+    'optimisation-function' := 'problem-function' {};
+    'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 100; } ];
+  }
+}
+```
+
+One command runs it: `EVOAL_SEED=42 bash 01-run-search.sh`. The best value falls from 52 to
+0.0098 within 100 generations, and the population gathers around the optimum at the origin.
+
+![Best value per generation on a logarithmic scale, falling from 52 to 0.0098, and the population of two variables in generations 0, 3, 6 and 100, which gathers around the origin.](/assets/images/ea-basic-convergence.svg){: .align-center}
+
+Besides the results, the run writes `citations.bib` with the literature of the methods it
+used and a folder `provenance` with the configuration and the environment of the run.
+Exchange the evolutionary algorithm for CMA-ES, a particle swarm or simulated annealing by
+changing the `configure` block. The problem stays the same.
+
+<a href="/pages/quickstart" class="btn btn--primary btn--large">Run it yourself in five minutes</a>
+
+## Who EvoAl is for
+
+{% include feature_row id="persona_row" %}
+
+## News
+
+<ul class="news">
+{% for item in site.data.news limit: 5 %}
+  <li><span class="news__date">{{ item.date }}</span> {{ item.text | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{% endfor %}
+</ul>
+
+## Open source and citable
+
+EvoAl is open-source research software under the
+[Apache License 2.0](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/blob/develop/LICENSE.md).
+It is developed at the University of Bremen, the DFKI and the Hamburg University of Technology,
+and it is the basis of [several publications](/pages/publications). If you use EvoAl in your
+research, please [cite it](/pages/publications#how-to-cite-evoal).

@@ -3,15 +3,36 @@ title: "Publications"
 permalink: /pages/publications
 date: 2021-08-12T10:31:00+02:00
 author: Bernhard J. Berger
-author_profile: true
+author_profile: false
 classes: wide
 ---
 
 EvoAl is not only a tool suite for developing and evaluating optimisation algorithms, 
 but also a research project in itself. Over the years, several publications have emerged 
-from continously adapting and improving EvoAl with regards to usability and 
+from continuously adapting and improving EvoAl with regards to usability and 
 functionality. Additionally, it has been a key aspect of several publications of the 
-optimisation research done in our groups. You can find a (almost) up-to-date list below. 
+optimisation research done in our groups. You find an almost complete list below. Papers about EvoAl itself carry the label
+<span class="chip tool">About EvoAl</span>.
+
+## How to cite EvoAl
+If you use EvoAl in your research, please cite the following paper. Every run of EvoAl also
+writes the file `citations.bib`, which contains the literature of the methods the run used.
+
+{% raw %}
+```bibtex
+@inproceedings{berger2024evoal,
+    author = {Bernhard Johannes Berger and Christina Plump and Lauren Paul and Rolf Drechsler},
+    title = {{EvoAl} - Codeless Domain-Optimisation},
+    booktitle = {Proceedings of the Genetic and Evolutionary Computation Conference Companion},
+    series = {GECCO '24 Companion},
+    pages = {1640--1648},
+    publisher = {ACM},
+    address = {New York, NY, USA},
+    year = {2024},
+    doi = {10.1145/3638530.3664154},
+}
+```
+{% endraw %}
 
 
 ## 2026
@@ -27,7 +48,7 @@ In KI 2026: Advances in Artificial Intelligence. Springer Nature Switzerland, 20
 _Nils Leusmann, Christina Plump, Bernhard J. Berger, and Rolf Drechsler_. **Enhancing Surrogate
 Model Usability for Optimisation Experts through Extended ML Support in EvoAl**. In _Proceedings of the
 Genetic and Evolutionary Computation Conference Companion_, 2026, pp. 1499–1502.
-[DOI](https://doi.org/10.1145/3795101.3814674){: .chip .doi }
+[DOI](https://doi.org/10.1145/3795101.3814674){: .chip .doi } <span class="chip tool">About EvoAl</span>
 
 _Lauren Paul, Christina Plump, Bernhard J. Berger, and Rolf Drechsler_. **Can Explainability Metrics
 Improve Genetic Programming? Lessons from 2048**. In _Proceedings of the Genetic and Evolutionary Computation
@@ -53,12 +74,13 @@ In _16th International Workshop on Boolean Problems_, Bremen, Germany, 2024. **(
 
 _Bernhard J. Berger, Christina Plump and Rolf Drechsler_. **EvoAl<sup>2048</sup>**.
 In _GECCO'24 - The Genetic and Evolutionary Computation Conference Companion_,
-Melbourne, Australia, 2024. **(competition contribution)**. [Online](https://arxiv.org/abs/2408.16780){: .chip .online} [Competition Winner](){: .chip .award}
+Melbourne, Australia, 2024. **(competition contribution)**. [Online](https://arxiv.org/abs/2408.16780){: .chip .online} <span class="chip award">Competition winner</span>
 
 _Bernhard J. Berger, Christina Plump, Lauren Paul and Rolf Drechsler_. **EvoAl &mdash; Codeless Domain-Optimisation**.
 In _GECCO '24 Companion: Proceedings of the Genetic and Evolutionary Computation Conference Companion_,
 Melbourne, Australia, 2024. [DOI](https://doi.org/10.1145/3638530.3664154){: .chip .doi}
 [Online](https://agra.informatik.uni-bremen.de/doc/konf/gecco2024_cp.pdf){: .chip .online}
+<span class="chip tool">About EvoAl</span>
 
 _Christina Plump, Daniel C. Hoinkiss, Jörn Huber, Bernhard J. Berger, Matthias Günther, Christoph
 Lüth and Rolf Drechsler_. **Finding the perfect MRI sequence for your patient --- Towards an optimisation 
@@ -74,7 +96,7 @@ Companion)_, 2023. [DOI](https://doi.org/10.1145/3583133.3596389){: .chip .doi}
 
 _Bernhard J. Berger, Christina Plump and Rolf Drechsler_. **EvoAl: A domain-specific
 language-based approach to optimisation**. In _2023 IEEE Congress on Evolutionary
-Computation (CEC)_, 2023. [DOI](https://doi.org/10.1109/CEC53210.2023.10253985){: .chip .doi}
+Computation (CEC)_, 2023. [DOI](https://doi.org/10.1109/CEC53210.2023.10253985){: .chip .doi} <span class="chip tool">About EvoAl</span>
 
 _Christina Plump, Rolf Drechsler, Bernhard J. Berger_. **KI-gestützte Optimierung repetitiver
 Prozesse - Eine Kodierungstechnik für repetitive Prozesse in der evolutionären

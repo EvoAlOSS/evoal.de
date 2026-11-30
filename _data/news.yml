@@ -1,0 +1,17 @@
+# News items on the home page, newest first. The home page shows the first five.
+# "text" is Markdown.
+- date: "Coming soon"
+  text: "The coffee tutorial: a book that introduces data science and optimisation with
+    EvoAl along the story of two coffee lovers."
+- date: "Coming soon"
+  text: "A new optimisation competition is in preparation. Join our
+    [Discord server](/about/#contact) to hear about it first."
+- date: "Coming soon"
+  text: "EvoAl 2027.4.0. The nightly Docker image already contains its current state."
+- date: "July 2026"
+  text: "Three papers and a competition poster at GECCO'26 in San José, Costa Rica,
+    among them [machine-learning support for surrogate models](https://doi.org/10.1145/3795101.3814674)."
+- date: "July 2026"
+  text: "The [GECCO'26 competition](/pages/competition26) on explainable ride-sharing optimisation."
+- date: "April 2026"
+  text: "[EvoAl 2026.4.0](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/releases) released."

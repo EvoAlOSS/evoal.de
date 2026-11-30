@@ -1,18 +1,16 @@
 <!-- start custom head snippets -->
 
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-<meta name="msapplication-TileColor" content="#ffc40d">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#164c99">
+<meta name="msapplication-TileColor" content="#164c99">
 <meta name="theme-color" content="#ffffff">
 
-
-<script type="text/javascript" id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-  </script>
-
+{% comment %} MathJax only on pages that set 'mathjax: true' (see the defaults in _config.yml). {% endcomment %}
+{% if page.mathjax %}
 <script>
   MathJax = {
     tex: {
@@ -21,4 +19,8 @@
     }
   };
 </script>
+<script type="text/javascript" id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+{% endif %}
 <!-- end custom head snippets -->

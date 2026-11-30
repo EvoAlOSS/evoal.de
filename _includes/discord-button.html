@@ -1,0 +1,24 @@
+<!--
+  Join button for the EvoAl Discord server.
+
+  The invite link is not part of the HTML: the script assembles it from its parts when a visitor
+  clicks the button. Crawlers that collect discord.gg links from page sources therefore do not
+  find it. The server's own protection (verification level, rules screening) still applies.
+-->
+<p>
+  <button type="button" class="btn btn--primary" id="discord-join"
+          data-invite-a="fa2Z3" data-invite-b="AwWt">
+    <i class="fab fa-discord" aria-hidden="true"></i> Join the EvoAl Discord
+  </button>
+</p>
+<noscript><p>The Discord invite needs JavaScript. Please write us a mail instead.</p></noscript>
+<script>
+  (function () {
+    var button = document.getElementById('discord-join');
+    if (!button) { return; }
+    button.addEventListener('click', function () {
+      var code = button.getAttribute('data-invite-a') + button.getAttribute('data-invite-b');
+      window.open('https://' + 'discord' + '.gg/' + code, '_blank', 'noopener');
+    });
+  })();
+</script>
