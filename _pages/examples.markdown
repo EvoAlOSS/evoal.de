@@ -6,7 +6,7 @@ toc: true
 toc_sticky: true
 ---
 
-{% assign src = "https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/tree/develop/src/evoal/plugins" %}
+{% assign src = "https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins" %}
 
 Every release of EvoAl contains its examples in the folder `examples`. Each example shows one
 concept, runs with one script and has a README that explains what to look at in the output and

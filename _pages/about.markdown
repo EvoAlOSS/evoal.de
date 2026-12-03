@@ -35,15 +35,15 @@ our Discord server.
 
 **Mail.** Write to [bernhard.berger@tuhh.de](mailto:bernhard.berger@tuhh.de).
 
-**Source code.** EvoAl's code and documentation are on the
-[GitLab server of the University of Bremen](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core).
-Reporting issues there needs an account of the university, so please send bug reports via
-Discord or mail.
+**Source code.** EvoAl's code is on [GitHub](https://github.com/EvoAlOSS/evoal-core). Please
+report bugs there as [issues](https://github.com/EvoAlOSS/evoal-core/issues). The
+documentation is in the
+[wiki on the GitLab server of the University of Bremen](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home).
 
 ## Licence and citation
 
 EvoAl is published under the
-[Apache License 2.0](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/blob/develop/LICENSE.md).
+[Apache License 2.0](https://github.com/EvoAlOSS/evoal-core/blob/develop/LICENSE.md).
 Every release contains the licences of the libraries it uses and a software bill of materials.
 If you use EvoAl in your research, please [cite it](/pages/publications#how-to-cite-evoal).
 

@@ -153,7 +153,7 @@ changing the `configure` block. The problem stays the same.
 ## Open source and citable
 
 EvoAl is open-source research software under the
-[Apache License 2.0](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/blob/develop/LICENSE.md).
+[Apache License 2.0](https://github.com/EvoAlOSS/evoal-core/blob/develop/LICENSE.md).
 It is developed at the University of Bremen, the DFKI and the Hamburg University of Technology,
 and it is the basis of [several publications](/pages/publications). If you use EvoAl in your
 research, please [cite it](/pages/publications#how-to-cite-evoal).
