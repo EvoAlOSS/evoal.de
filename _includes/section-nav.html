@@ -1,9 +1,8 @@
 {% comment %}
   Navigation of a section in the right column (see _layouts/single.html), from
   _data/navigation.yml. Each entry of the navigation becomes a header with its pages. A page with
-  pages of its own lists them below, but only on the branch of the current page, so the tree stays
-  short. The start page of the section opens the first level. When the navigation scrolls, it
-  shows the current page.
+  pages of its own is closed: the arrow beside it opens it (a details element), and its link
+  leads to the page. A closed topic that contains the current page is marked.
 {% endcomment %}
 {% assign navigation = site.data.navigation[include.nav] %}
 {% for section in navigation %}
@@ -12,34 +11,35 @@
   <ul class="toc__menu">
     {% for child in section.children %}
     {% assign prefix = page.url | slice: 0, child.url.size %}
-    <li><a href="{{ child.url | relative_url }}"{% if child.url == page.url %} class="active" aria-current="page"{% endif %}>{{ child.title }}</a>
-      {% if child.children and prefix == child.url or child.children and page.url == section.url %}
-      <ul>
-        {% for item in child.children %}
-        <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>
+    <li>
+      {% if child.children %}
+      <details>
+        <summary><a href="{{ child.url | relative_url }}"{% if child.url == page.url %} class="active" aria-current="page"{% elsif prefix == child.url %} class="current-branch"{% endif %}>{{ child.title }}</a><span class="section-nav__toggle" aria-hidden="true"></span></summary>
+        <ul>
+          {% for item in child.children %}
           {% assign prefix = page.url | slice: 0, item.url.size %}
-          {% if item.children and prefix == item.url %}
-          <ul>
-            {% for leaf in item.children %}
-            <li><a href="{{ leaf.url | relative_url }}"{% if leaf.url == page.url %} class="active" aria-current="page"{% endif %}>{{ leaf.title }}</a></li>
-            {% endfor %}
-          </ul>
-          {% endif %}
-        </li>
-        {% endfor %}
-      </ul>
+          <li>
+            {% if item.children %}
+            <details>
+              <summary><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} class="active" aria-current="page"{% elsif prefix == item.url %} class="current-branch"{% endif %}>{{ item.title }}</a><span class="section-nav__toggle" aria-hidden="true"></span></summary>
+              <ul>
+                {% for leaf in item.children %}
+                <li><a href="{{ leaf.url | relative_url }}"{% if leaf.url == page.url %} class="active" aria-current="page"{% endif %}>{{ leaf.title }}</a></li>
+                {% endfor %}
+              </ul>
+            </details>
+            {% else %}
+            <a href="{{ item.url | relative_url }}"{% if item.url == page.url %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% else %}
+      <a href="{{ child.url | relative_url }}"{% if child.url == page.url %} class="active" aria-current="page"{% endif %}>{{ child.title }}</a>
       {% endif %}
     </li>
     {% endfor %}
   </ul>
 </nav>
 {% endfor %}
-<script>
-  (function () {
-    var active = document.currentScript.parentNode.querySelector('.section-nav a.active');
-    var nav = active && active.closest('.section-nav');
-    if (nav && nav.scrollHeight > nav.clientHeight) {
-      nav.scrollTop = active.offsetTop - nav.clientHeight / 3;
-    }
-  })();
-</script>

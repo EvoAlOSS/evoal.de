@@ -110,6 +110,48 @@ $evoal-orange: #e8833a;
   .section-nav a.active {
     @include yiq-contrasted($active-color);
   }
+
+  /* Topics with pages of their own: the link opens the page, the arrow opens the topic. */
+  .section-nav summary {
+    display: flex;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker { display: none; }
+
+    a { flex: 1; }
+  }
+
+  .section-nav__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2em;
+    color: $muted-text-color;
+    border-bottom: 1px solid $border-color;
+
+    /* The arrow, drawn as two borders, so it does not need the icon font. */
+    &::before {
+      content: "";
+      width: 0.45em;
+      height: 0.45em;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+    }
+
+    &:hover { color: $text-color; }
+  }
+
+  .section-nav a.current-branch {
+    color: $text-color;
+    box-shadow: inset 3px 0 0 $active-color;
+  }
+
+  .section-nav details[open] > summary .section-nav__toggle::before {
+    transform: rotate(45deg);
+  }
 }
 
 @include breakpoint($large) {
