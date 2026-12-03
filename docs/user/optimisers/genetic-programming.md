@@ -1,8 +1,6 @@
 ---
 title: "Genetic Programming (GP)"
 permalink: /docs/user/optimisers/genetic-programming/
-sidebar:
-  nav: "docs-optimisers"
 ---
 
 Genetic programming (GP) searches a mathematical expression, e.g. a formula that fits a table of

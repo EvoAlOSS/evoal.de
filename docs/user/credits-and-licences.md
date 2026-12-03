@@ -1,8 +1,6 @@
 ---
 title: "Credits and Licences"
 permalink: /docs/user/credits-and-licences/
-sidebar:
-  nav: "docs-user"
 ---
 
 EvoAl builds on many open-source libraries, for instance Xtext for its languages, Weld for

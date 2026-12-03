@@ -1,8 +1,6 @@
 ---
 title: "Getting Started"
 permalink: /docs/developer/documentation/getting-started/
-sidebar:
-  nav: "docs-developer"
 ---
 
 This document describes how the typical development lifecycle looks like for EvoAl core development.

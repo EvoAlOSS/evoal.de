@@ -40,82 +40,78 @@ competition:
       - title: Error Events
         url: /docs/competition26/events-error
 
-# Documentation (docs/): one navigation per part, shown in the right column.
-docs-user:
-  - title: User Guide
-    url: /docs/user/
+# Documentation (docs/): one tree, shown in the right column of every page of the documentation.
+docs:
+  - title: Documentation
+    url: /docs/
     children:
-      - title: Installation
-        url: /docs/user/installation/
-      - title: Running EvoAl
-        url: /docs/user/running-evoal/
-      - title: Use Cases
-        url: /docs/user/use-cases/
-      - title: Glossary
-        url: /docs/user/glossary/
-      - title: Languages
-        url: /docs/user/dsl/
-      - title: Optimisers
-        url: /docs/user/optimisers/
-      - title: Search Path
-        url: /docs/user/search-path/
-      - title: ARFF Files
-        url: /docs/user/arff/
-      - title: Provenance of a Run
-        url: /docs/user/provenance-of-a-run/
-      - title: Benchmark Suites
-        url: /docs/user/benchmark-suites/
-      - title: Credits and Licences
-        url: /docs/user/credits-and-licences/
-
-docs-dsl:
-  - title: Languages
-    url: /docs/user/dsl/
-    children:
-      - title: Overview
-        url: /docs/user/dsl/overview/
-      - title: Common File Syntax
-        url: /docs/user/dsl/common-file-syntax/
-      - title: Definition Language
-        url: /docs/user/dsl/definition-language/
-      - title: Data Definition Language
-        url: /docs/user/dsl/data-definition-language/
-      - title: Generator Language
-        url: /docs/user/dsl/generator-language/
-      - title: Machine Learning Language
-        url: /docs/user/dsl/machine-learning-language/
-      - title: Optimisation Language
-        url: /docs/user/dsl/optimisation-language/
-
-docs-optimisers:
-  - title: Optimisers
-    url: /docs/user/optimisers/
-    children:
-      - title: Evolutionary Algorithm
-        url: /docs/user/optimisers/evolutionary-algorithm/
-      - title: Genetic Programming
-        url: /docs/user/optimisers/genetic-programming/
-      - title: Particle Swarm Optimiser
-        url: /docs/user/optimisers/particle-swarm-optimiser/
-
-docs-developer:
-  - title: Concepts
-    url: /docs/developer/documentation/
-    children:
-      - title: Architecture
-        url: /docs/developer/documentation/architecture/
-      - title: Blackboard
-        url: /docs/developer/documentation/blackboard/
-      - title: Getting Started
-        url: /docs/developer/documentation/getting-started/
-      - title: Repository Layout
-        url: /docs/developer/documentation/repository-layout/
-  - title: Extending EvoAl
-    url: /docs/developer/extending-evoal/
-    children:
-      - title: Custom Main
-        url: /docs/developer/extending-evoal/custom-main/
-      - title: Definitions
-        url: /docs/developer/extending-evoal/definitions/
-      - title: Optimisation Algorithm
-        url: /docs/developer/extending-evoal/optimisation-algorithm/
+      - title: User Guide
+        url: /docs/user/
+        children:
+          - title: Installation
+            url: /docs/user/installation/
+          - title: Running EvoAl
+            url: /docs/user/running-evoal/
+          - title: Use Cases
+            url: /docs/user/use-cases/
+          - title: Glossary
+            url: /docs/user/glossary/
+          - title: Languages
+            url: /docs/user/dsl/
+            children:
+              - title: Overview
+                url: /docs/user/dsl/overview/
+              - title: Common File Syntax
+                url: /docs/user/dsl/common-file-syntax/
+              - title: Definition Language
+                url: /docs/user/dsl/definition-language/
+              - title: Data Definition Language
+                url: /docs/user/dsl/data-definition-language/
+              - title: Generator Language
+                url: /docs/user/dsl/generator-language/
+              - title: Machine Learning Language
+                url: /docs/user/dsl/machine-learning-language/
+              - title: Optimisation Language
+                url: /docs/user/dsl/optimisation-language/
+          - title: Optimisers
+            url: /docs/user/optimisers/
+            children:
+              - title: Evolutionary Algorithm
+                url: /docs/user/optimisers/evolutionary-algorithm/
+              - title: Genetic Programming
+                url: /docs/user/optimisers/genetic-programming/
+              - title: Particle Swarm Optimiser
+                url: /docs/user/optimisers/particle-swarm-optimiser/
+          - title: Search Path
+            url: /docs/user/search-path/
+          - title: ARFF Files
+            url: /docs/user/arff/
+          - title: Provenance of a Run
+            url: /docs/user/provenance-of-a-run/
+          - title: Benchmark Suites
+            url: /docs/user/benchmark-suites/
+          - title: Credits and Licences
+            url: /docs/user/credits-and-licences/
+      - title: Developer Documentation
+        url: /docs/developer/
+        children:
+          - title: Concepts
+            url: /docs/developer/documentation/
+            children:
+              - title: Architecture
+                url: /docs/developer/documentation/architecture/
+              - title: Blackboard
+                url: /docs/developer/documentation/blackboard/
+              - title: Getting Started
+                url: /docs/developer/documentation/getting-started/
+              - title: Repository Layout
+                url: /docs/developer/documentation/repository-layout/
+          - title: Extending EvoAl
+            url: /docs/developer/extending-evoal/
+            children:
+              - title: Custom Main
+                url: /docs/developer/extending-evoal/custom-main/
+              - title: Definitions
+                url: /docs/developer/extending-evoal/definitions/
+              - title: Optimisation Algorithm
+                url: /docs/developer/extending-evoal/optimisation-algorithm/

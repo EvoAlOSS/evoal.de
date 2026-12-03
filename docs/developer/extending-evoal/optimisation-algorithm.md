@@ -1,8 +1,6 @@
 ---
 title: "Optimisation Algorithm"
 permalink: /docs/developer/extending-evoal/optimisation-algorithm/
-sidebar:
-  nav: "docs-developer"
 ---
 
 # Writing an Optimisation Algorithm

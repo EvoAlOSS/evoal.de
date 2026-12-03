@@ -1,8 +1,6 @@
 ---
 title: "Blackboard"
 permalink: /docs/developer/documentation/blackboard/
-sidebar:
-  nav: "docs-developer"
 ---
 
 EvoAl uses a central blackboard in combination with CDI to exchange data between different parts of EvoAl. Every plugin is allowed to add any information to the blackboard. The implementation can be found in `de.evoal.core.api.board.Blackboard`. It maps strings to arbitrary objects. Whenever a new value is set in the blackboard, it fires a CDI event of type `de.evoal.core.api.board.BlackboardEntry` containing the entry's name. The class contains the entry names of all entries used by EvoAl's core system.

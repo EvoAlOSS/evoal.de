@@ -1,8 +1,6 @@
 ---
 title: "Particle Swarm Optimiser (PSO)"
 permalink: /docs/user/optimisers/particle-swarm-optimiser/
-sidebar:
-  nav: "docs-optimisers"
 ---
 
 Particle swarm optimisation (PSO; Kennedy and Eberhart 1995, https://doi.org/10.1109/ICNN.1995.488968) moves a swarm of particles through

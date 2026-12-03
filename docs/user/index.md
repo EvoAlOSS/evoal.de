@@ -1,8 +1,6 @@
 ---
 title: "User Guide"
 permalink: /docs/user/
-sidebar:
-  nav: "docs-user"
 ---
 
 This section contains information for users with or without a computer science background, who  wish to use EvoAl for optimisation problems or machine learning analysis.

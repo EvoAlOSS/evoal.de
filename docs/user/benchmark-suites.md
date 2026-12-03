@@ -1,8 +1,6 @@
 ---
 title: "Benchmark Suites"
 permalink: /docs/user/benchmark-suites/
-sidebar:
-  nav: "docs-user"
 ---
 
 The plugins of the repository [evoal-benchmark-suites](https://github.com/EvoAlOSS/evoal-benchmark-suites)

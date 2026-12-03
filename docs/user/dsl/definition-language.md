@@ -1,8 +1,6 @@
 ---
 title: "Definition Language"
 permalink: /docs/user/dsl/definition-language/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 The definition language lets EvoAl extenders specify their extension for the domain-specific languages.

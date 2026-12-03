@@ -1,8 +1,6 @@
 ---
 title: "Repository Layout"
 permalink: /docs/developer/documentation/repository-layout/
-sidebar:
-  nav: "docs-developer"
 ---
 
 The EvoAl repository contains different locations where stuff is stored.

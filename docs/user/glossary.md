@@ -1,8 +1,6 @@
 ---
 title: "Glossary"
 permalink: /docs/user/glossary/
-sidebar:
-  nav: "docs-user"
 ---
 
 There are many terms that are used differently in different domains. In the following, we will give a

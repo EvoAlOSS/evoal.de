@@ -1,8 +1,6 @@
 ---
 title: "Optimisation Language"
 permalink: /docs/user/dsl/optimisation-language/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 An Optimisation Language file describes an optimisation problem and configures one or more

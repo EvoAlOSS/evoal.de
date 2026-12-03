@@ -1,8 +1,6 @@
 ---
 title: "Optimisers"
 permalink: /docs/user/optimisers/
-sidebar:
-  nav: "docs-optimisers"
 ---
 
 EvoAl supports different optimisers, which are described in this section. While the algorithms work differently, they have common aspects. The following describes these common aspects, while the optimiser-specific aspects are described in the corresponding sub-pages: the

@@ -1,8 +1,6 @@
 ---
 title: "Provenance of a Run"
 permalink: /docs/user/provenance-of-a-run/
-sidebar:
-  nav: "docs-user"
 ---
 
 # Provenance of a Run

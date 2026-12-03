@@ -1,8 +1,6 @@
 ---
 title: "Running EvoAl"
 permalink: /docs/user/running-evoal/
-sidebar:
-  nav: "docs-user"
 ---
 
 This page describes how to run EvoAl from the command line: what a release contains, the start

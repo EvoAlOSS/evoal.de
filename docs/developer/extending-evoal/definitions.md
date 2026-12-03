@@ -1,8 +1,6 @@
 ---
 title: "Definitions"
 permalink: /docs/developer/extending-evoal/definitions/
-sidebar:
-  nav: "docs-developer"
 ---
 
 Every component that a configuration can name, e.g. an optimisation function, an operator or a

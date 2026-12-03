@@ -1,8 +1,6 @@
 ---
 title: "Use Cases"
 permalink: /docs/user/use-cases/
-sidebar:
-  nav: "docs-user"
 ---
 
 # Use Cases

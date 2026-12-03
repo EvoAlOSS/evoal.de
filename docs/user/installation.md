@@ -1,8 +1,6 @@
 ---
 title: "Installation"
 permalink: /docs/user/installation/
-sidebar:
-  nav: "docs-user"
 ---
 
 There are different usage scenarios and installation variants which we will describe in the

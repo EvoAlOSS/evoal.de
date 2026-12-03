@@ -1,8 +1,6 @@
 ---
 title: "Search Path"
 permalink: /docs/user/search-path/
-sidebar:
-  nav: "docs-user"
 ---
 
 As EvoAl uses a domain-specific language that supports an import mechanism, it must find the files that are used. Pitifully, the two main use cases have a slightly different lookup strategy.

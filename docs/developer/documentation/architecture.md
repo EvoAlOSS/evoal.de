@@ -1,8 +1,6 @@
 ---
 title: "Architecture"
 permalink: /docs/developer/documentation/architecture/
-sidebar:
-  nav: "docs-developer"
 ---
 
 EvoAl core implementation consists of multiple modules (realised as Maven projects) that provide different APIs and functionality. In the following, we will sketch the currently existing modules, their purpose, and their dependencies (among each other).

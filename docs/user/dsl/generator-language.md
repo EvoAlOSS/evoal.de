@@ -1,8 +1,6 @@
 ---
 title: "Generator Language"
 permalink: /docs/user/dsl/generator-language/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 A Generator Language file describes how EvoAl should create data. It defines a sequence of steps

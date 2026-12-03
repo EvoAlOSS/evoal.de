@@ -1,8 +1,6 @@
 ---
 title: "Extending EvoAl"
 permalink: /docs/developer/extending-evoal/
-sidebar:
-  nav: "docs-developer"
 ---
 
 How to extend EvoAl with a plugin of your own.

@@ -255,12 +255,14 @@ defaults:
       comments: # true
       share: false
       related: true
-  # The documentation (docs/) has a table of contents that stays in view.
+  # The documentation (docs/) has its navigation and a table of contents that stays in view.
   - scope:
       path: "docs"
     values:
       toc: true
       toc_sticky: true
+      sidebar:
+        nav: "docs"
   # The competition pages use formulas, so they load MathJax (see _includes/head/custom.html).
   - scope:
       path: "docs/competition26"

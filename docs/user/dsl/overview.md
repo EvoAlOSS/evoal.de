@@ -1,8 +1,6 @@
 ---
 title: "Domain-Specific Languages"
 permalink: /docs/user/dsl/overview/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 EvoAl is configured with domain-specific languages (DSLs) instead of code: the data of a domain,

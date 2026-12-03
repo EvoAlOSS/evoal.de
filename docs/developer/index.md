@@ -1,8 +1,6 @@
 ---
 title: "Developer Documentation"
 permalink: /docs/developer/
-sidebar:
-  nav: "docs-developer"
 ---
 
 This section contains information for developers either working on the EvoAl core implementation or creating custom EvoAl plugins.

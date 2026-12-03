@@ -1,8 +1,6 @@
 ---
 title: "Machine Learning Language"
 permalink: /docs/user/dsl/machine-learning-language/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 A Machine Learning Language file configures how EvoAl trains a surrogate model. A surrogate model

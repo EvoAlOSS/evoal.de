@@ -78,8 +78,8 @@ $evoal-orange: #e8833a;
 }
 
 /* The right column: navigation of the section and table of contents as two areas of one box.
-   When it sticks, it fits into the window; the section navigation stays whole and the table of
-   contents scrolls. */
+   When it sticks, it fits into the window: the section navigation takes at most half of it, and
+   both areas scroll on their own. */
 .page-aside__box {
   background-color: $background-color;
   border: 1px solid $border-color;
@@ -118,7 +118,14 @@ $evoal-orange: #e8833a;
     flex-direction: column;
     max-height: calc(100vh - 4em);
 
-    .section-nav { flex: none; }
+    .section-nav {
+      position: relative;
+      flex: none;
+      max-height: calc((100vh - 4em) * 0.5);
+      overflow-y: auto;
+
+      header { position: sticky; top: 0; z-index: 1; }
+    }
 
     .toc {
       display: flex;

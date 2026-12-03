@@ -1,8 +1,6 @@
 ---
 title: "Custom Main"
 permalink: /docs/developer/extending-evoal/custom-main/
-sidebar:
-  nav: "docs-developer"
 ---
 
 To create your own application using EvoAl, you can create a custom main class.

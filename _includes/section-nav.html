@@ -1,7 +1,9 @@
 {% comment %}
-  Navigation of a section with several pages, shown in the right column above the table of
-  contents (see _layouts/single.html). include.nav names a list in _data/navigation.yml; the
-  current page is marked. It is not a 'nav.toc', so the theme's scroll spy leaves it alone.
+  Navigation of a section in the right column (see _layouts/single.html), from
+  _data/navigation.yml. Each entry of the navigation becomes a header with its pages. A page with
+  pages of its own lists them below, but only on the branch of the current page, so the tree stays
+  short. The start page of the section opens the first level. When the navigation scrolls, it
+  shows the current page.
 {% endcomment %}
 {% assign navigation = site.data.navigation[include.nav] %}
 {% for section in navigation %}
@@ -9,8 +11,35 @@
   <header><h4 class="nav__title"><i class="fas fa-sitemap"></i> {% if section.url %}<a href="{{ section.url | relative_url }}">{{ section.title }}</a>{% else %}{{ section.title }}{% endif %}</h4></header>
   <ul class="toc__menu">
     {% for child in section.children %}
-    <li><a href="{{ child.url | relative_url }}"{% if child.url == page.url %} class="active" aria-current="page"{% endif %}>{{ child.title }}</a></li>
+    {% assign prefix = page.url | slice: 0, child.url.size %}
+    <li><a href="{{ child.url | relative_url }}"{% if child.url == page.url %} class="active" aria-current="page"{% endif %}>{{ child.title }}</a>
+      {% if child.children and prefix == child.url or child.children and page.url == section.url %}
+      <ul>
+        {% for item in child.children %}
+        <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>
+          {% assign prefix = page.url | slice: 0, item.url.size %}
+          {% if item.children and prefix == item.url %}
+          <ul>
+            {% for leaf in item.children %}
+            <li><a href="{{ leaf.url | relative_url }}"{% if leaf.url == page.url %} class="active" aria-current="page"{% endif %}>{{ leaf.title }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
     {% endfor %}
   </ul>
 </nav>
 {% endfor %}
+<script>
+  (function () {
+    var active = document.currentScript.parentNode.querySelector('.section-nav a.active');
+    var nav = active && active.closest('.section-nav');
+    if (nav && nav.scrollHeight > nav.clientHeight) {
+      nav.scrollTop = active.offsetTop - nav.clientHeight / 3;
+    }
+  })();
+</script>

@@ -1,8 +1,6 @@
 ---
 title: "Concepts"
 permalink: /docs/developer/documentation/
-sidebar:
-  nav: "docs-developer"
 ---
 
 The internal concepts of EvoAl, for developers of the core and of plugins.

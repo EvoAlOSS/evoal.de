@@ -1,8 +1,6 @@
 ---
 title: "Evolutionary Algorithm (EA)"
 permalink: /docs/user/optimisers/evolutionary-algorithm/
-sidebar:
-  nav: "docs-optimisers"
 ---
 
 This page describes how the evolutionary algorithm (EA) of EvoAl represents candidates. The

@@ -1,8 +1,6 @@
 ---
 title: "Data Definition Language"
 permalink: /docs/user/dsl/data-definition-language/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 A Data Definition Language (DDL) file describes the structure of data used by EvoAl. It defines what dimensions your data has,

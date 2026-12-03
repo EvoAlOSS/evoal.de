@@ -1,8 +1,6 @@
 ---
 title: "Common File Syntax"
 permalink: /docs/user/dsl/common-file-syntax/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 All domain-specific languages (DSLs) in EvoAl share a common syntax and base concepts. This document

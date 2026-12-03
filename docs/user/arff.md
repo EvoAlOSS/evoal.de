@@ -1,8 +1,6 @@
 ---
 title: "Attribute-Relation File Format (ARFF)"
 permalink: /docs/user/arff/
-sidebar:
-  nav: "docs-user"
 ---
 
 ARFF (Attribute-Relation File Format) is the file format used by

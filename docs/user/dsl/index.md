@@ -1,8 +1,6 @@
 ---
 title: "Languages"
 permalink: /docs/user/dsl/
-sidebar:
-  nav: "docs-dsl"
 ---
 
 The domain-specific languages of EvoAl. The [overview](/docs/user/dsl/overview/) shows how they work together.
