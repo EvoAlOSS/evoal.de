@@ -37,8 +37,7 @@ our Discord server.
 
 **Source code.** EvoAl's code is on [GitHub](https://github.com/EvoAlOSS/evoal-core). Please
 report bugs there as [issues](https://github.com/EvoAlOSS/evoal-core/issues). The
-documentation is in the
-[wiki on the GitLab server of the University of Bremen](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/home).
+[documentation](/docs/) is part of this website.
 
 ## Licence and citation
 

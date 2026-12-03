@@ -77,18 +77,18 @@ you type.
 
 - **Visual Studio Code:** the EvoAl extension is built in the
   [evoal-ide-extensions](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions)
-  project. The [installation guide](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/User/Installation#working-in-visual-studio-code)
+  project. The [installation guide](/docs/user/installation/#working-in-visual-studio-code)
   describes how to install it.
 - **Eclipse:** every release contains `eclipse-update-site.zip`. The
-  [installation guide](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/User/Installation#eclipse-installation)
+  [installation guide](/docs/user/installation/#eclipse-installation)
   describes how to install the plugins.
 
 ## Where to go next
 
 - [Examples](/pages/examples): one example for every concept, from local search to surrogates.
 - [Features](/pages/features): what EvoAl offers.
-- [Running EvoAl](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/User/Running-EvoAl):
+- [Running EvoAl](/docs/user/running-evoal/):
   all start scripts and settings.
-- [The languages](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/User/DSL):
+- [The languages](/docs/user/dsl/):
   the reference of EvoAl's domain-specific languages.
 - Questions? [Talk to us](/about/#contact).

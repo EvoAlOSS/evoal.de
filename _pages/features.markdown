@@ -6,7 +6,6 @@ toc: true
 toc_sticky: true
 ---
 
-{% assign wiki = "https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis" %}
 
 ## Five languages, one workflow
 
@@ -15,11 +14,11 @@ Each language has a clear task, and the files refer to each other.
 
 | Language | File | Describes |
 | --- | --- | --- |
-| [Data Definition Language]({{ wiki }}/User/DSL/Data-Definition-Language) | `.ddl` | Your data: types, scales, bounds, constraints and correlations. |
-| [Optimisation Language]({{ wiki }}/User/DSL/Optimisation-Language) | `.ol` | The problem (what to search, what to optimise) and the configuration of the algorithm. |
-| [Machine Learning Language]({{ wiki }}/User/DSL/Machine-Learning-Language) | `.mll` | The training and validation of surrogate models. |
-| [Generator Language]({{ wiki }}/User/DSL/Generator-Language) | `.generator` | Pipelines that generate, transform and write data. |
-| [Definition Language]({{ wiki }}/User/DSL/Definition-Language) | `.dl` | The components of EvoAl and its plugins, with their parameters and requirements. |
+| [Data Definition Language](/docs/user/dsl/data-definition-language/) | `.ddl` | Your data: types, scales, bounds, constraints and correlations. |
+| [Optimisation Language](/docs/user/dsl/optimisation-language/) | `.ol` | The problem (what to search, what to optimise) and the configuration of the algorithm. |
+| [Machine Learning Language](/docs/user/dsl/machine-learning-language/) | `.mll` | The training and validation of surrogate models. |
+| [Generator Language](/docs/user/dsl/generator-language/) | `.generator` | Pipelines that generate, transform and write data. |
+| [Definition Language](/docs/user/dsl/definition-language/) | `.dl` | The components of EvoAl and its plugins, with their parameters and requirements. |
 
 A data declaration reads like the description in a paper:
 
@@ -47,12 +46,12 @@ checks cover them as well.
 
 | Optimiser | Highlights |
 | --- | --- |
-| [Evolutionary algorithm]({{ wiki }}/User/Optimisers/Evolutionary-Algorithm-(EA)) | Real, integer, bit, Gray-coded and model chromosomes, also mixed in one genotype. SBX, BLX-α, arithmetic, line, uniform and multi-point crossover. Polynomial, Gaussian, creep, bit-flip and random-reset mutation. Tournament, ranking, roulette-wheel, Boltzmann and stochastic universal sampling. (μ + λ) and (μ, λ) replacement with elitism. |
+| [Evolutionary algorithm](/docs/user/optimisers/evolutionary-algorithm/) | Real, integer, bit, Gray-coded and model chromosomes, also mixed in one genotype. SBX, BLX-α, arithmetic, line, uniform and multi-point crossover. Polynomial, Gaussian, creep, bit-flip and random-reset mutation. Tournament, ranking, roulette-wheel, Boltzmann and stochastic universal sampling. (μ + λ) and (μ, λ) replacement with elitism. |
 | NSGA-II | Multi-objective optimisation with non-dominated sorting and crowding distance. |
 | CMA-ES | Full or diagonal covariance, IPOP and BIPOP restarts. |
-| [Particle swarm optimisation]({{ wiki }}/User/Optimisers/Particle-Swarm-Optimiser-(PSO)) | Inertia weight, constriction factor, fully informed particle swarm (FIPS), attractive–repulsive PSO, global and ring topologies. |
+| [Particle swarm optimisation](/docs/user/optimisers/particle-swarm-optimiser/) | Inertia weight, constriction factor, fully informed particle swarm (FIPS), attractive–repulsive PSO, global and ring topologies. |
 | Local search | Hill climbing, simulated annealing and threshold accepting with linear, geometric, logarithmic and exponential cooling. |
-| [Genetic programming]({{ wiki }}/User/Optimisers/Genetic-Programming-(GP)) | Symbolic regression with ramped half-and-half initialisation, subtree crossover and subtree mutation. |
+| [Genetic programming](/docs/user/optimisers/genetic-programming/) | Symbolic regression with ramped half-and-half initialisation, subtree crossover and subtree mutation. |
 | Random search | Uniform samples of the search space, the baseline of every comparison. |
 
 All optimisers share the same problem description, stopping criteria and statistics, so
@@ -111,7 +110,7 @@ EvoAl wires its components at runtime from the configuration. A plugin adds oper
 algorithms, fitness functions, surrogate models or writers, and its Definition Language file
 makes them part of the languages. Users install a plugin by copying it into their EvoAl
 installation. The [plugin template](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-template)
-and the [developer documentation]({{ wiki }}/Developer) show how to start.
+and the [developer documentation](/docs/developer/) show how to start.
 
 ## Data exchange
 
