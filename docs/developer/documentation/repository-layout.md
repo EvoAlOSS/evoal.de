@@ -1,0 +1,38 @@
+---
+title: "Repository Layout"
+permalink: /docs/developer/documentation/repository-layout/
+sidebar:
+  nav: "docs-developer"
+---
+
+The EvoAl repository contains different locations where stuff is stored.
+This documentation gives a short introduction to the structure and stuff contained.
+
+## ci
+Scripts and files used during GitLab's CI run.
+* `settings.xml`: Configuration file for Maven to download and upload artifacts from EvoAl's package registry.
+* `create-release.sh`: Shell script for assembling a release in the folder `evoal`. This script requires that the code has been packaged (`mvn package`) and can be used for creating a local release for testing purposes.
+* `create-and-upload-release.sh`: Creates the package of EvoAl for one platform from the assembled release and uploads it to the package registry.
+* `publish-github-release.sh`: Publishes the release of a tag on the GitHub mirror with the release notes and the four packages. It also publishes an older release by hand (usage in its header).
+* `push-lfs-to-github.sh`: Pushes the Git LFS objects to the GitHub mirror, which the push mirror does not carry. `push-lfs-to-github-test.sh` tests it with a stub `git`.
+* `change-version-number.sh`: Writes the version of a release tag into the manifests and features of the languages.
+* `auto-merge-branches.sh`: Merges `develop` into `release` through a merge request that GitLab merges when its pipeline succeeds (nightly schedule).
+* `create-pages.py`: Python script for generating the update sites that are hosted with GitLab Pages.
+* `create-sbom-reports.sh`: Turns the SBOMs of the shipped modules into reports for GitLab's dependency scanning.
+* `regressions-in-docker.sh`: Builds EvoAl and runs the regressions in the build image of the CI, i.e., in the same environment as the pipeline.
+* `clean-pipelines.py` and `clean-registry.py`: Delete old pipelines and old packages of deleted branches.
+
+## .github
+The issue forms of the [GitHub mirror](https://github.com/EvoAlOSS/evoal-core) (`ISSUE_TEMPLATE`): bug report, feature request and question. `CONTRIBUTING.md` tells external contributors how issues and pull requests are handled.
+
+## src/languages
+The languages folder contains all Maven projects related to EvoAl's DSLs. Since they are built using Tycho, they create proper Eclipse plugins and an Eclipse Update Site.
+
+## src/evoal
+The EvoAl implementation. You will find the core implementation (`core`) and all default plugins (`plugins`) here; their modules are described in the [Architecture](/docs/developer/documentation/architecture/).
+
+## src/docker
+The Docker images: `evoal` is the runtime image of a release (EvoAl on a Java runtime); the CI builds with `maven-with-bash` (Maven, Java and the native libraries EvoAl needs) and `eclipse-mirror` (Maven with a mirror of the Eclipse update site, since dependency resolution for Tycho projects is slow otherwise); `alpine-with-jq` writes the release notes, runs the automatic merge and publishes the release on GitHub.
+
+## src/xtext
+Currently, Xtext does not fully support Java's module concept. The modules `org.eclipse.xtext` and `org.eclipse.xtext.util` contain classes of the same package, which the module system forbids. Therefore, EvoAl uses its own merged jar: `org.eclipse.xtext` with the classes of `org.eclipse.xtext.util` added. The scripts `merge.sh` and `upload.sh` build and upload it; the `README.md` in the folder describes the steps and the version scheme.
