@@ -37,11 +37,18 @@ layout: default
       {% endunless %}
 
       <section class="page__content" itemprop="text">
-        {% if page.toc or page.sidebar.nav %}
+        {% comment %} The table of contents only when the page has headings (index pages have none). {% endcomment %}
+        {% assign show_toc = false %}
+        {% if page.toc %}
+          {% if content contains '<h1 id=' or content contains '<h2 id=' or content contains '<h3 id=' or content contains '<h4 id=' or content contains '<h5 id=' or content contains '<h6 id=' %}
+            {% assign show_toc = true %}
+          {% endif %}
+        {% endif %}
+        {% if show_toc or page.sidebar.nav %}
           <aside class="sidebar__right page-aside {% if page.toc_sticky %}sticky{% endif %}">
             <div class="page-aside__box">
               {% if page.sidebar.nav %}{% include section-nav.html nav=page.sidebar.nav %}{% endif %}
-              {% if page.toc %}
+              {% if show_toc %}
               <nav class="toc">
                 <header><h4 class="nav__title"><i class="fas fa-{{ page.toc_icon | default: 'file-alt' }}"></i> {{ page.toc_label | default: site.data.ui-text[site.locale].toc_label | default: "On this page" }}</h4></header>
                 {% include toc.html sanitize=true html=content h_min=1 h_max=6 class="toc__menu" skip_no_ids=true %}
