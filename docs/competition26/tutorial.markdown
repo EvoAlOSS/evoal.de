@@ -13,16 +13,6 @@ sidebar:
 In this tutorial, we will walk through the key steps for building an optimizer for the ride-hailing challenge. We will implement a simple greedy optimizer in Java that connects to the simulation server, receives events, and responds with route proposals.
 
 Our optimizer will maintain an internal representation of the road network and react to simulation events (such as vehicles becoming available or new ride requests arriving) by assigning each request to the closest available vehicle.
-## Table of Contents 
--  [Getting Started](#getting-started)
-- [Connecting to the Simulation](#connecting-to-the-simulation)
--  [Events](#events) 
-- [Server Lifecycle Events](#server-lifecycle-initialization-and-reset)
-- [The Road Network](#the-road-network)
-- [Ride Requests](#ride-requests)
-- [Vehicles](#vehicles)  
-- [Planning a Route](#planning-a-route) 
--  [Optimization Strategy](#optimization-strategy) 
 
 ## Getting Started
 Before implementing a client, we will need to be able to run the simulation (server) and UI (visualisation client). Source code for simulation and UI can be found in the [GECCO26-Competition](https://gitlab.informatik.uni-bremen.de/evoal/vehicle-routing-problem/gecco26-competition#) repository. 

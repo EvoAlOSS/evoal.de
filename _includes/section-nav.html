@@ -1,0 +1,16 @@
+{% comment %}
+  Navigation of a section with several pages, shown in the right column above the table of
+  contents (see _layouts/single.html). include.nav names a list in _data/navigation.yml; the
+  current page is marked. It is not a 'nav.toc', so the theme's scroll spy leaves it alone.
+{% endcomment %}
+{% assign navigation = site.data.navigation[include.nav] %}
+{% for section in navigation %}
+<nav class="section-nav" aria-label="{{ section.title | escape }}">
+  <header><h4 class="nav__title"><i class="fas fa-sitemap"></i> {% if section.url %}<a href="{{ section.url | relative_url }}">{{ section.title }}</a>{% else %}{{ section.title }}{% endif %}</h4></header>
+  <ul class="toc__menu">
+    {% for child in section.children %}
+    <li><a href="{{ child.url | relative_url }}"{% if child.url == page.url %} class="active" aria-current="page"{% endif %}>{{ child.title }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endfor %}

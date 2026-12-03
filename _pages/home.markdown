@@ -146,7 +146,7 @@ changing the `configure` block. The problem stays the same.
 
 <ul class="news">
 {% for item in site.data.news limit: 5 %}
-  <li><span class="news__date">{{ item.date }}</span> {{ item.text | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+  <li><span class="news__date">{{ item.date }}</span> <span class="news__text">{{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span></li>
 {% endfor %}
 </ul>
 

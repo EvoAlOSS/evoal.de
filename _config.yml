@@ -253,7 +253,7 @@ defaults:
       author_profile: false
       read_time: false
       comments: # true
-      share: true
+      share: false
       related: true
   # The competition pages use formulas, so they load MathJax (see _includes/head/custom.html).
   - scope:

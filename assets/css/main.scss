@@ -43,6 +43,12 @@ $plex-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Hel
 $global-font-family: $plex-sans;
 $header-font-family: $plex-sans;
 
+/* Page width: the content and one column on the right (see _layouts/single.html). The container
+   grows to 1440px; the right column is 240px wide from 1024px and 300px from 1280px. */
+$max-width: 1440px;
+$right-sidebar-width-narrow: 240px;
+$right-sidebar-width: 300px;
+
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
 @import "minimal-mistakes"; // main partials
 
@@ -54,8 +60,78 @@ $evoal-orange: #e8833a;
    font. */
 .masthead__inner-wrap, .greedy-nav, .btn, .toc, .nav__list, .page__footer, .page__meta,
 .page__lead, .page__hero, .page__share, .page__related, .notice, table, figcaption,
-.archive__item-title, .sidebar, button, input {
+.archive__item-title, .sidebar, .section-nav, button, input {
   font-family: $plex-sans;
+}
+
+/* Two columns on every page: the theme keeps the left column free even when a page has no left
+   sidebar. Our single layout never renders one, so the content takes that width. */
+@include breakpoint($large) {
+  .page { width: 100%; }
+}
+
+/* Tables wider than half of the content column take its full width (assets/js/evoal-tables.js
+   sets the class). As a real table, not the theme's scrolling block, the columns share the width. */
+.page__content table.table--stretch {
+  display: table;
+  width: 100%;
+}
+
+/* The right column: navigation of the section and table of contents as two areas of one box.
+   When it sticks, it fits into the window; the section navigation stays whole and the table of
+   contents scrolls. */
+.page-aside__box {
+  background-color: $background-color;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+
+  .toc, .section-nav {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .nav__title {
+    color: #fff;
+    font-size: $type-size-6;
+    background: $primary-color;
+    border-radius: 0;
+
+    a { color: inherit; text-decoration: none; }
+  }
+
+  > :first-child .nav__title {
+    border-top-left-radius: $border-radius;
+    border-top-right-radius: $border-radius;
+  }
+
+  .section-nav a.active {
+    @include yiq-contrasted($active-color);
+  }
+}
+
+@include breakpoint($large) {
+  .sidebar__right.sticky .page-aside__box {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 4em);
+
+    .section-nav { flex: none; }
+
+    .toc {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .toc .toc__menu {
+      overflow-y: auto;
+      min-height: 0;
+    }
+  }
 }
 
 /* The logo mark and the site title in the masthead use the logo's typeface and colour. */
@@ -115,18 +191,27 @@ pre.evoal-code {
   &.tool   { color: #fff; background: $evoal-blue; border-color: $evoal-blue; }
 }
 
-/* News list on the home page. */
+/* News list on the home page: two columns, the date and the text, so that a text that wraps stays
+   in its own column. On small screens the date stands above the text. */
 .news {
   list-style: none;
   margin-left: 0;
   padding-left: 0;
 
   li { margin-bottom: 0.6em; }
+
+  @include breakpoint($small) {
+    li {
+      display: grid;
+      grid-template-columns: 7em 1fr;
+      column-gap: 1em;
+      align-items: baseline;
+    }
+  }
 }
 
 .news__date {
-  display: inline-block;
-  min-width: 7.5em;
+  display: block;
   color: $gray;
   font-size: 0.85em;
   font-weight: 600;
@@ -136,6 +221,13 @@ pre.evoal-code {
 img[src$="ea-basic-convergence.svg"] {
   width: 100%;
   max-width: 960px;
+}
+
+/* Pictograms in feature rows (the personas on the home page): two thirds of the box, centred. */
+.feature__item .archive__item-teaser img {
+  display: block;
+  width: 66.667%;
+  margin: 0 auto;
 }
 
 /* Feature rows: on wide screens all boxes of a row have the same height, and the buttons sit on
