@@ -134,6 +134,19 @@ $evoal-orange: #e8833a;
   }
 }
 
+/* Mermaid diagrams (assets/js/evoal-diagrams.js): centred, without the frame of a code block. */
+.page__content pre.mermaid {
+  margin: 1.5em 0;
+  padding: 0;
+  overflow-x: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+
+  svg { max-width: 100%; height: auto; }
+}
+
 /* The logo mark and the site title in the masthead use the logo's typeface and colour. */
 .site-logo img {
   height: 2rem;
