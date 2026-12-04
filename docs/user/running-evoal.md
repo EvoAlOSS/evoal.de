@@ -24,9 +24,12 @@ cp -r "$EVOAL_HOME/examples/random-search" . && cd random-search
 bash 01-run-search.sh
 ```
 
-The tag `nightly` is the newest build of the branch `release`. From 2027.4.0 on, `latest` is the
-newest release and a version such as `2027.4.0` a particular release. The image is built for
-amd64 only, so Macs with Apple silicon run it with emulation.
+The tag `nightly` is the newest build of the branch `release`, `latest` the newest release, and a
+version such as `2026.4.0` a particular release (from 2025.4.0 on). `2026.4.0` and `latest` also
+run natively on Macs with Apple silicon, the other tags with emulation. The example scripts of
+releases before 2027.4.0 do not run from a copy. The
+[README of the image](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/docker/evoal/README.md#releases-before-202740)
+shows how to run them.
 
 ## Contents of a release
 
