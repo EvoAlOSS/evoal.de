@@ -71,6 +71,19 @@ compared directly.
 
 The release contains further examples, for example for each type of surrogate model.
 
+## Benchmark suites
+
+The plugins of [evoal-benchmark-suites](https://github.com/EvoAlOSS/evoal-benchmark-suites) bring
+their own examples (see [Benchmark Suites](/docs/user/benchmark-suites/)).
+
+{% assign suites = "https://github.com/EvoAlOSS/evoal-benchmark-suites/tree/release/src" %}
+
+| Example | What it shows |
+| --- | --- |
+| [coco-experiment]({{ suites }}/de.evoal.benchmark.coco/src/main/examples/coco-experiment) | A random search and an evolutionary algorithm on the 24 BBOB functions, compared by COCO's post-processing. |
+| [coco-cma-es]({{ suites }}/de.evoal.benchmark.coco/src/main/examples/coco-cma-es) | EvoAl's CMA-ES compared with the results in the COCO archive. |
+| [lsgo-linkage-crossover]({{ suites }}/de.evoal.benchmark.lsgo/src/main/examples/lsgo-linkage-crossover) | A crossover that keeps the interacting variables of CEC 2013 LSGO f13 together. |
+
 ## Projects that use EvoAl
 
 **Game policies for 2048.** EvoAl searches policies for the game 2048 as models of a metamodel:

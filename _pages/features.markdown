@@ -92,8 +92,11 @@ also estimates the correlations of existing data for the data description.
 ## Benchmarks
 
 EvoAl contains the Ackley, Rastrigin, Rosenbrock, weighted sphere, Forrester and ZDT1
-functions. Plugins for the established benchmark suites COCO (BBOB) and CEC 2013 LSGO are in
-preparation, so that EvoAl's optimisers can be compared with published results.
+functions. The plugins of
+[evoal-benchmark-suites](https://github.com/EvoAlOSS/evoal-benchmark-suites) add the established
+benchmark suites COCO (BBOB) and CEC 2013 LSGO (see [Benchmark Suites](/docs/user/benchmark-suites/)),
+so that EvoAl's optimisers can be compared with published results. Their first release comes
+with EvoAl 2027.4.0.
 
 ## Reproducible runs
 
