@@ -710,7 +710,9 @@ relationship of the kind `influence` names individuals of any earlier iteration 
 how the member was created without being its predecessors, e.g. the personal bests that pulled a
 particle (see [PSO](/docs/user/optimisers/particle-swarm-optimiser/#memory-model)). The member is
 not derived from them. The role of the targets is the property `role` of the relationship,
-e.g. `"kind": "influence"` with `"properties": {"role": "personal-best"}`. The steps version records the same influences as the final version.
+e.g. `"kind": "influence"` with `"properties": {"role": "personal-best"}`. The steps version
+records the influences of the step in which a candidate was created. They are the same as in the
+final version unless the algorithm gives that step influences of its own.
 
 `correlation-statistics` needs correlations in the DDL and has two options.
 `'empirical-correlation'` (default `true`) writes, for the n-th correlation, the number of
