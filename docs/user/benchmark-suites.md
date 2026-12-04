@@ -43,7 +43,7 @@ absolute path to EvoAl, e.g. `EVOAL_VM="-Devoal.coco.library=/opt/coco/libCocoJN
 
 The plugin contains a problem module for every function: the DDL module
 `de.evoal.benchmark.lsgo.f<n>` declares the variables `'x:0'` to `'x:<D-1>'` with the bounds of the
-function, the value `'y:0'` and the subcomponents as building blocks; the OL module of the same
+function, the value `'y:0'` and the subcomponents as building blocks, and the OL module of the same
 name specifies the problem `'lsgo-f<n>'`. A search only needs an algorithm configuration for it,
 in a module of its own (see [Optimisation Language](/docs/user/dsl/optimisation-language/)):
 
@@ -72,7 +72,7 @@ describes the functions, their data and how they were ported.
 
 ## COCO / BBOB
 
-`'coco-function' { function; 'instance'; }` evaluates one BBOB problem in a search of its own; the
+`'coco-function' { function; 'instance'; }` evaluates one BBOB problem in a search of its own. The
 problem modules `de.evoal.benchmark.coco.bbob.d<D>` (D = 2, 3, 5, 10, 20, 40) declare the search
 space of every dimension.
 
@@ -85,7 +85,7 @@ experiment. COCO writes its data to `exdata/<result folder>`, which `cocopp` (Py
 `pip install cocopp`) post-processes:
 
 ```shell
-bash bin/evoal-coco-experiment.sh <folder> d2.ol,d3.ol,d5.ol output -Bcoco:result-folder=my-algorithm
+bin/evoal-coco-experiment.sh <folder> d2.ol,d3.ol,d5.ol output -Bcoco:result-folder=my-algorithm
 python -m cocopp exdata/my-algorithm
 ```
 
@@ -105,7 +105,8 @@ their licences:
 
 - COCO: N. Hansen, A. Auger, R. Ros, O. Mersmann, T. Tušar, D. Brockhoff: COCO: a platform for
   comparing continuous optimizers in a black-box setting. Optimization Methods and Software
-  36(1), 2021; BBOB: N. Hansen, S. Finck, R. Ros, A. Auger: Real-Parameter Black-Box
+  36(1), 2021.
+- BBOB: N. Hansen, S. Finck, R. Ros, A. Auger: Real-Parameter Black-Box
   Optimization Benchmarking 2009: Noiseless Functions Definitions. INRIA RR-6829, 2009.
 - CEC 2013 LSGO: X. Li, K. Tang, M. N. Omidvar, Z. Yang, K. Qin: Benchmark Functions for the
   CEC'2013 Special Session and Competition on Large-Scale Global Optimization. Technical report,
@@ -113,6 +114,6 @@ their licences:
 
 The plugins are licensed under the Apache License 2.0. COCO's C code in the binding is licensed
 under the 3-clause BSD licence and contains SciPy's `brentq` (3-clause BSD licence) and libavl
-(GNU LGPL 3.0 or later); the binding's jar carries the sources of its native library, so that it
+(GNU LGPL 3.0 or later). The binding's jar carries the sources of its native library, so that it
 can be rebuilt with a changed libavl. The code and data of the LSGO benchmark are licensed under
 the Simplified BSD License.
