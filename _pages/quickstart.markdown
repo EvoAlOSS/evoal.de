@@ -16,7 +16,7 @@ Java 25 runtime and a bash shell.
 The Docker image contains Java and EvoAl. Start a shell in it:
 
 ```bash
-docker run --rm -it gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/evoal:{{ site.evoal_docker_tag }}
+docker run --rm -it ghcr.io/evoaloss/evoal:{{ site.evoal_docker_tag }}
 ```
 
 EvoAl is installed in `/opt/evoal`, and the variable `EVOAL_HOME` points to it.

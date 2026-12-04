@@ -19,13 +19,14 @@ Instead of a local installation, you can use the Docker image of EvoAl, which co
 the Linux package (in `/opt/evoal`, with `bin/` on the `PATH`):
 
 ```bash
-docker run --rm -it gitlab.informatik.uni-bremen.de:5005/evoal/source/evoal-core/evoal/evoal:nightly
+docker run --rm -it ghcr.io/evoaloss/evoal:nightly
 cp -r "$EVOAL_HOME/examples/random-search" . && cd random-search
 bash 01-run-search.sh
 ```
 
-The tag `nightly` is the newest build of the branch `release`, `latest` the newest release, and
-a version such as `2027.4.0` a particular release.
+The tag `nightly` is the newest build of the branch `release`. From 2027.4.0 on, `latest` is the
+newest release and a version such as `2027.4.0` a particular release. The image is built for
+amd64 only, so Macs with Apple silicon run it with emulation.
 
 ## Contents of a release
 
