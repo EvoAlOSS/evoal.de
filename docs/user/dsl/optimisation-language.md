@@ -69,7 +69,7 @@ module search {
 ```
 
 ```bash
-$EVOAL_HOME/bin/evoal-search.sh . search.ol output -Bcore:search-path=lib
+bash $EVOAL_HOME/bin/evoal-search.sh . search.ol output -Bcore:search-path=lib
 ```
 
 - An import names a file by its qualified name: `'problems.sphere'` with `"optimisation"` is

@@ -13,7 +13,7 @@ that the licences of the libraries require.
 Run the following command in your EvoAl installation:
 
 ```shell
-bin/evoal-credits.sh
+bash bin/evoal-credits.sh
 ```
 
 It first shows the version of EvoAl and how to cite EvoAl (and every installed plugin that
@@ -53,7 +53,7 @@ whose authors ask for a citation. The following command writes all these citatio
 BibTeX, EvoAl's first:
 
 ```shell
-bin/evoal-credits.sh bibtex > evoal-citations.bib
+bash bin/evoal-credits.sh bibtex > evoal-citations.bib
 ```
 
 The repository and the release also contain the file `CITATION.cff`, which describes how to

@@ -85,7 +85,7 @@ experiment. COCO writes its data to `exdata/<result folder>`, which `cocopp` (Py
 `pip install cocopp`) post-processes:
 
 ```shell
-bin/evoal-coco-experiment.sh <folder> d2.ol,d3.ol,d5.ol output -Bcoco:result-folder=my-algorithm
+bash bin/evoal-coco-experiment.sh <folder> d2.ol,d3.ol,d5.ol output -Bcoco:result-folder=my-algorithm
 python -m cocopp exdata/my-algorithm
 ```
 
