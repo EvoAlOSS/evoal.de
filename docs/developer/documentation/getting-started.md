@@ -4,7 +4,6 @@ permalink: /docs/developer/documentation/getting-started/
 ---
 
 This document describes how the typical development lifecycle looks like for EvoAl core development.
-Please have an additional look at the topics on [release planning](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/Developer/Documentation/Release-Plan) and the  [issue workflows](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/wikis/Developer/Documentation/Issue-Workflow).
 
 ## Prerequisites
 For development, we are using Eclipse and IntelliJ.

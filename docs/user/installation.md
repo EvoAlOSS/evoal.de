@@ -6,7 +6,8 @@ permalink: /docs/user/installation/
 There are different usage scenarios and installation variants which we will describe in the
 following. Currently, external users have to use the [Eclipse Installation](#eclipse-installation).
 If you have developer access, you can already try our [Visual Studio Plugin](#working-in-visual-studio-code).
-Lastly, we are experimenting with a [GitLab Workspaces](#setting-up-gitlab-workspace) version.
+Lastly, we are experimenting with a [GitLab Workspaces](#setting-up-gitlab-workspace) version,
+which is internal to the University of Bremen.
 
 
 ## Eclipse Installation
@@ -66,10 +67,11 @@ A window will show up that allows you to install new plugins for Eclipse.
 ![](/docs/user/installation/screenshot-33.png)
 
 
-Click the `Add ...` button. In the appearing Add Repository dialog use
-`EvoAl` as Name and
-`https://evoal.glpages.informatik.uni-bremen.de/source/evoal-core/develop/`
-as Location.
+The plugins come with every release of EvoAl as `eclipse-update-site.zip`. Download the
+package for your platform from the [releases page](https://github.com/EvoAlOSS/evoal-core/releases)
+and extract it; the file is in its top folder. Click the `Add ...` button. In the appearing
+Add Repository dialog use `EvoAl` as Name, click `Archive...` and select
+`eclipse-update-site.zip` as Location.
 
 ![](/docs/user/installation/screenshot-34.png)
 
@@ -255,6 +257,10 @@ After configuration, open any language file such as `.ol`, `.mll`, `.ddl`, `.dl`
 
 
 ## Setting up GitLab Workspace
+
+**Internal:** this setup needs a GitLab account of the University of Bremen and access to the
+EvoAl projects there; it is not available to external users.
+{: .notice--warning}
 
 To work with EvoAl in a GitLab workspace, you'll need to login with your GitLab account of University of Bremen. Begin by navigating to the GitLab homepage and selecting ``Workspaces`` from the menu. Click on ``New workspace`` to create a new workspace.
 

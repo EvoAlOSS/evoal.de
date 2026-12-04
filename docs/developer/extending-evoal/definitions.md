@@ -137,7 +137,7 @@ the literature of its configuration into `citations.bib` of its output folder; s
 
 ## A plugin outside the core repository
 
-The [EvoAl template](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-template) is a
+The [EvoAl template](https://github.com/EvoAlOSS/evoal-template) is a
 Maven project for a plugin of your own: the module declaration, `beans.xml`, a DL file, a
 component with a unit test, the credits and a usage example. A plugin of the core repository is registered as described in
 [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/#the-plugin).

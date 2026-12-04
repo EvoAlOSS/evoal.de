@@ -109,7 +109,7 @@ preparation, so that EvoAl's optimisers can be compared with published results.
 EvoAl wires its components at runtime from the configuration. A plugin adds operators,
 algorithms, fitness functions, surrogate models or writers, and its Definition Language file
 makes them part of the languages. Users install a plugin by copying it into their EvoAl
-installation. The [plugin template](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-template)
+installation. The [plugin template](https://github.com/EvoAlOSS/evoal-template)
 and the [developer documentation](/docs/developer/) show how to start.
 
 ## Data exchange

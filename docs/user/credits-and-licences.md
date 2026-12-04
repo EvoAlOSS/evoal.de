@@ -84,5 +84,5 @@ A plugin provides the credits of the libraries it ships in two files next to its
 `META-INF/evoal/credits.json` and `META-INF/evoal/credits.bib`; the build adds an SBOM and
 checks that every shipped library is described. `credits.bib` also holds the sources of the
 plugin's DL types (`@Literature`). The
-[plugin template](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-template)
+[plugin template](https://github.com/EvoAlOSS/evoal-template)
 explains the format in its README, section *Credits of your plugin*.

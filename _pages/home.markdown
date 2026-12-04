@@ -63,7 +63,7 @@ persona_row:
     excerpt: "Add an operator, an algorithm or a fitness function as a plugin. EvoAl extends
       its languages with your components, and users only copy your plugin into their
       installation."
-    url: "https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-template"
+    url: "https://github.com/EvoAlOSS/evoal-template"
     btn_label: "Plugin template"
     btn_class: "btn--inverse"
 ---

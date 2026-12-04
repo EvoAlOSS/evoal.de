@@ -14,4 +14,4 @@
 - date: "July 2026"
   text: "The [GECCO'26 competition](/pages/competition26) on explainable ride-sharing optimisation."
 - date: "April 2026"
-  text: "[EvoAl 2026.4.0](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/releases) released."
+  text: "[EvoAl 2026.4.0](https://github.com/EvoAlOSS/evoal-core/releases/tag/2026.4.0) released."

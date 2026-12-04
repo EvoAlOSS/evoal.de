@@ -26,7 +26,7 @@ EvoAl is installed in `/opt/evoal`, and the variable `EVOAL_HOME` points to it.
 
 1. Install a Java 25 runtime and make sure `java` is on your `PATH`.
 2. Download the package for your platform from the
-   [releases page](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-core/-/releases):
+   [releases page](https://github.com/EvoAlOSS/evoal-core/releases):
    `linux-x86_64`, `macosx-arm64`, `macosx-x86_64` or `windows-x86_64`.
 3. Extract it to a folder of your choice and set `EVOAL_HOME` to that folder.
 
