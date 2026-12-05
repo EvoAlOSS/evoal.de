@@ -348,6 +348,11 @@ step {
 }
 ```
 
+`reads` and `writes` name exactly the input and output features of the model, in any order, and
+the model reads and writes them in the order of its model file. A feature that is missing or
+extra stops the run at start, and an output that the model does not predict is an error, as for
+the [surrogate](/docs/user/dsl/optimisation-language/#surrogate) of a search.
+
 ## Filtering Rows
 
 A **filter** is a step that passes on the rows that satisfy its condition and drops the others.

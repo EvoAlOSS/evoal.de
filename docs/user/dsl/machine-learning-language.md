@@ -120,8 +120,11 @@ specify preparation steps [
 
 The model learns on the prepared data, so its settings refer to them, e.g. the length scale σ
 of a kernel refers to the prepared inputs. The SVR additionally standardises its inputs and its
-output itself (mean 0, standard deviation 1), so `'ε' := 0.05` always means 0.05 standard
-deviations of the output it learns on.
+output itself (mean 0, standard deviation 1). For the SVR, σ and the other lengths of its kernel
+are therefore in standard deviations of the prepared inputs, and `'ε' := 0.05` always means 0.05
+standard deviations of the output it learns on. A feature with the standard deviation 0 (a
+constant input or output, or a single training row) is standardised with 1 instead, and a
+warning names it.
 
 ### The Stored Prediction Pipeline
 
@@ -193,7 +196,8 @@ depend on which definition files you have imported. The following models are ava
 | `epsilon-svr`                 | `de.evoal.surrogate.smile.ml`         | Support vector regression          |
 | `gaussian-process`            | `de.evoal.surrogate.smile.ml`         | Gaussian process regression        |
 | `gradient-boosting`           | `de.evoal.surrogate.smile.ml`         | Gradient boosting with regression trees and a prediction interval |
-| `knn`                         | `de.evoal.surrogate.knn.ml`           | k-nearest-neighbour regression with the number of neighbours `'k'` |
+| `identity`                    | `de.evoal.surrogate.simple.ml`        | Predicts the i-th output as the i-th input of the learning task, which need the same number and types of features |
+| `knn`                         | `de.evoal.surrogate.knn.ml`           | [k-nearest-neighbour regression](#k-nearest-neighbour-regression) with the number of neighbours `'k'` and the rule `'tie-breaking'` |
 | `linear-regression`           | `de.evoal.surrogate.simple.ml`        | Linear regression                  |
 | `multi-model`                 | `de.evoal.surrogate.ml`               | One model of its own per part of the outputs (see below) |
 | `simple-quadratic-regression` | `de.evoal.surrogate.simple.ml`        | Simple quadratic regression        |
@@ -208,23 +212,85 @@ SVR and Gaussian processes take a kernel, e.g. `gaussian { 'σ' := 0.2; }` or
 | `gaussian` | `'σ'` > 0 | exp(−‖u − v‖² / (2σ²)) |
 | `laplacian` | `'σ'` > 0 | exp(−‖u − v‖ / σ) |
 | `'matérn'` | `'σ'` > 0, `'ν'` ∈ {0.5, 1.5, 2.5} | Matérn kernel of smoothness ν |
-| `'thin-plate-spline'` | `'σ'` > 0 | (‖u − v‖ / σ)² log(‖u − v‖ / σ) |
 | `'hyperbolic-tangent'` | `scale` γ, `offset` λ (a negative λ gives a warning) | tanh(γ uᵀv + λ) |
 | `pearson` | `'σ'` > 0, `'ω'` > 0 | (1 + 4‖u − v‖² (2^(1/ω) − 1) / σ²)^(−ω) |
-| `hellinger` | – | Σᵢ √(uᵢ vᵢ) |
+| `hellinger` | – (`gaussian-process` only, prepared inputs ≥ 0) | Σᵢ √(uᵢ vᵢ) |
 | `sum`, `product` | `'kernel-1'`, `'kernel-2'` | k₁ + k₂, k₁ · k₂ |
 
 EvoAl checks the hyperparameters when it loads the module (see
 [constraint annotations](/docs/user/dsl/definition-language/#constraint-annotations)): a value that the
-library rejects, such as a degree of 0 or ν = 1.0, is an error; a value that is likely a
-mistake, such as a negative offset of the hyperbolic tangent kernel, is a warning. Some
-mistakes depend on the training data and are logged as warnings during training: an SVR whose ε
-is at least half the range of its standardised output, and a kNN model whose k exceeds the
-number of training rows, are constant. A Gaussian process with
+library rejects, such as a degree of 0, ν = 1.0 or a `'soft-margin'` C of 0, is an error. A value
+that is likely a mistake, such as a negative offset of the hyperbolic tangent kernel, is a
+warning. Some mistakes depend on the training data and are logged as warnings during training:
+an SVR whose ε is at least half the range of its standardised output, and a kNN model whose k is
+at least the number of complete training rows, are constant. A Gaussian process with
 `'iterations' > 0` fits the hyperparameters of its kernel (e.g. the length scale σ) and the
 noise to the training data; the configured values are starting values, and the model file
 stores the fitted ones. A Gaussian process also gives the predictive standard deviation of its
 prediction, which the surrogate adaption step `'prediction-interval'` uses.
+
+`hellinger` (Vedaldi and Zisserman 2012) is meant for non-negative features such as histograms.
+For probability vectors (non-negative, sum 1) it equals 1 − H²(u, v), with H the Hellinger
+distance. It needs non-negative inputs after the preparation steps, so it can only be used in a
+`gaussian-process`, also inside `sum` and `product`. The SVR standardises its inputs, which makes
+some of them negative, and EvoAl rejects `hellinger` there when it loads the module. A Gaussian
+process stops at the start of the training if a prepared training input is negative. In a
+search, a candidate whose prepared input is negative stops the run with the input named, so the
+search space must keep the prepared inputs non-negative.
+
+Before EvoAl 2027.4.0, the kernel `'thin-plate-spline'` existed. It is removed because its
+k(u, u) is not defined and its matrices are never positive semi-definite, so an MLL file with it
+no longer loads. A `'soft-margin'` of 0 was accepted and gave a constant model. `hellinger` turned
+into a linear kernel in a Gaussian process, an SVR with a constant feature predicted NaN, a
+`knn` model predicted only its first output, and `identity` predicted 0.0.
+
+Literature: Vedaldi and Zisserman 2012 (https://doi.org/10.1109/TPAMI.2011.153).
+
+### k-Nearest-Neighbour Regression
+
+`knn` predicts every output as the mean of the outputs of the k training rows nearest to the
+input, all outputs from the same neighbours. The distance is the Euclidean distance on the
+prepared inputs, without a scaling of its own, so inputs of different ranges should be scaled by
+a preparation step such as `'z-score-normalisation'`. A training row with a missing value in any
+input or output is left out for all outputs. A training without a complete row is an error, and
+so is an input that is not a finite number. The model file stores the training rows.
+
+```text
+specify model 'knn' {
+  'k'            := 3;
+  'tie-breaking' := 'stone' {};
+}
+```
+
+`'tie-breaking'` is required and decides how the rows at the distance of the k-th nearest row
+count. Without ties, every rule gives the mean of the k nearest rows:
+
+| Rule | Rows that count | Source |
+|---|---|---|
+| `'stone' {}` | the rows nearer than the k-th distance get the weight 1/k each, and the rows at the k-th distance share the remaining weight equally | Stone 1977, formula (3) of Devroye et al. 1994 |
+| `'all-tied' {}` | every row within the k-th distance, in an unweighted mean | not from the regression literature. R's `class::knn` includes every candidate tied for the k-th nearest vector in its classification vote |
+| `'by-indices' {}` | the rows at the k-th distance that come first in the training data fill the remaining places | Devroye 1981, Devroye et al. 1994, who call the rule unstable |
+| `'randomisation' {}` | every training row i has a uniform number Zᵢ and the query a number z, and the rows at the k-th distance with the smaller \|Zᵢ − z\| fill the remaining places | Devroye et al. 1994 |
+
+- Two squared distances a and b count as tied if |a − b| ≤ 10⁻¹² · max(a, b), so rows whose
+  distances differ only by rounding, e.g. on a decimal grid, are tied.
+- `'stone'` and `'all-tied'` do not depend on the order of the training rows. With
+  `'by-indices'`, the prediction after a shuffled [resampling](#resampling) depends on the
+  random order of the rows.
+- `'randomisation'` draws the numbers once at training from a random stream of the run's seed
+  (`EVOAL_SEED`) and stores them in the model file. Devroye et al. draw a new z for every query.
+  EvoAl keeps one z, so the model is deterministic and a loaded model predicts like the trained
+  one.
+- A model file written before EvoAl 2027.4.0 names no rule. It is read with `'by-indices'`, the
+  rule it was trained with, and a warning.
+
+The example `training.knn` of the plugin surrogate.knn uses `'by-indices'`, the example
+`training.resampling` uses `'stone'`.
+
+Literature: Stone 1977 (https://doi.org/10.1214/aos/1176343886), Devroye 1981
+(https://doi.org/10.1214/aos/1176345647), Devroye et al. 1994
+(https://doi.org/10.1214/aos/1176325633), Ripley, R package class
+(https://CRAN.R-project.org/package=class).
 
 ### Gradient Boosting with a Prediction Interval
 
@@ -338,9 +404,18 @@ interval, e.g. `gradient-boosting`; the bounds are converted by the
 they are undefined, not stored, and a warning is logged. Read together: a high `picp` with a
 small `mpiw` is an informative interval, a high `picp` with a large `mpiw` may only be wide.
 
-`specify gof` can also list calculators that describe the training data for a surrogate
-adaption, e.g. `'kernel-density-estimation'(0.05)` or `'predictive-error'()` of the
-`de.evoal.surrogate.adaption` plugin. They run only while learning, never on test data.
+`specify gof` can also list calculators of the `de.evoal.surrogate.adaption` plugin that describe
+the training data for a surrogate adaption. `'kernel-density-estimation'(0.05)` stores a kernel
+density estimate with Gaussian kernels of the standard deviation h = 0.05 in the unit of each
+feature (Rosenblatt 1956, Parzen 1962). `'gaussian-density-estimation'()` stores a normal
+distribution per feature with the sample mean and the sample standard deviation.
+`'predictive-error'()` stores the prediction errors. The density estimations need at least two
+complete training rows. The calculators run only while learning, never on test data. Before
+EvoAl 2027.4.0, `'gaussian-density-estimation'` took a bandwidth that it did not use. An MLL file
+that still passes one no longer loads.
+
+Literature: Rosenblatt 1956 (https://doi.org/10.1214/aoms/1177728190), Parzen 1962
+(https://doi.org/10.1214/aoms/1177704472).
 
 ### Stored Goodness-of-Fit Values
 

@@ -140,11 +140,14 @@ line, the function and the parameter. A requirement on data (`@RequiresScale`,
 `@RequiresRepresentation`, `@RequiresBoundaries`) on a parameter starts its path at the data
 of the argument, so `features := path "."` checks the data itself, e.g. the features of
 `correlation` must be at least ordinal. `@Literature` names the sources of a
-type or function by their BibTeX keys; a type also has the literature of its super types. The
-full entries are in `META-INF/evoal/credits.bib` of the plugin (or of a module it depends on),
-and every optimisation run lists the literature of the types and functions its configuration
-uses (see [Literature of a run](/docs/user/dsl/optimisation-language/#literature-of-a-run)). The
-documentation of a type names the source briefly, e.g. "(Harik and Goldberg 1997, section 2)".
+type or function by their BibTeX keys, and a type also has the literature of its super types.
+The full entries are in `META-INF/evoal/credits.bib` of the plugin (or of a module it depends
+on). Every run lists the literature of the types its configuration uses, and an optimisation run
+also that of the functions the data description of its problem calls, e.g. `'building-block'`
+(see [Literature of a run](/docs/user/dsl/optimisation-language/#literature-of-a-run)). The
+literature of other called functions, e.g. `'kernel-density-estimation'` in an MLL file, is
+listed by `--credits` only. The documentation of a type names the source briefly, e.g. "(Harik
+and Goldberg 1997, section 2)".
 
 ## Constraint annotations
 These annotations of `de.evoal.core.constraints` are checked when EvoAl loads a configuration,

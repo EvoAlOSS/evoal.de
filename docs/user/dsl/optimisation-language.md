@@ -1448,6 +1448,24 @@ Evaluates candidates using a previously trained machine learning model:
 };
 ```
 
+- `'input-space'` and `'output-space'` name exactly the input and output features of the model,
+  in any order. The model reads and writes them in the order of its model file, so
+  `[data 'x:1', data 'x:0']` predicts the same as `[data 'x:0', data 'x:1']`.
+- The inputs must be search variables and the outputs optimisation features. The problem may
+  have more features than the model, e.g. in a [mixed function](#mixed-function), and the
+  surrogate sets only its own outputs.
+- A feature that is missing, extra or outside the search or optimisation space stops the run at
+  start with the surrogate and the features named. A foreign ONNX model stores no feature
+  names, so its spaces are used in the order given.
+- An output that the model does not predict is an error that names the model and the feature.
+  The outputs are cleared before every prediction, so an old value never passes for a
+  prediction.
+
+The generator step [`'trained-model'`](/docs/user/dsl/generator-language/#using-a-trained-model)
+follows the same rules for its `reads` and `writes`. Before EvoAl 2027.4.0, the spaces were not
+checked, a model wrote into the first optimisation features whatever they were, and an output
+that the model did not predict became 0.0.
+
 ##### Problem Function
 
 References the function already defined in the `specify problem` block, avoiding duplication:
@@ -1548,16 +1566,18 @@ change the fitness of a prediction depending on how reliable it is. They are con
 | Step                    | Reliability measured by                                       |
 | ----------------------- | ------------------------------------------------------------- |
 | `prediction-interval`   | The width of the prediction interval of the surrogate (see below) |
-| `gaussian-density`      | The Gaussian density of the training data around the candidate |
-| `kernel-density`        | The kernel density of the training data around the candidate   |
+| `gaussian-density`      | The normal density of each feature, fitted to the training data with `'gaussian-density-estimation'()` |
+| `kernel-density`        | The kernel density of each feature with Gaussian kernels of width h, stored by `'kernel-density-estimation'(h)` |
 
 The density steps take `kind`, a literal of the enum `'density-kind'` (`'source-based'`,
 `'target-based'` or `both`, e.g. `kind := 'density-kind.both';`), `exponent` and
 `'root-exponent'`. The information they need (density, prediction error) is calculated during
-training and stored with the model; a model without it fails at the start of the run. Only
-objectives with a `minimise` or `maximise` goal can be adapted, and the steps must run before
-`scaling`. The formulas are those of the former fitness decorators and will be redefined
-(issue #288).
+training and stored with the model. A model without it, or with the density of the other step,
+fails at the start of the run with the feature and the estimation it needs. Only objectives
+with a `minimise` or `maximise` goal can be adapted, and the steps must run before `scaling`.
+The formulas are those of the former fitness decorators and will be redefined (issue #288).
+Before EvoAl 2027.4.0, `gaussian-density` used the logarithm of the density as a probability,
+which gave huge, infinite or NaN fitness values.
 
 `prediction-interval` takes the interval from the surrogate, in this order:
 
