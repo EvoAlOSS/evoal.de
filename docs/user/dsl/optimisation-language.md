@@ -933,8 +933,8 @@ every operator.
 | `creep-mutation`         | integer         | Adds a value from -`step`, ..., -1, 1, ..., `step` (default 1)  |
 | `bit-flip-mutation`      | bit, Gray       | Flips the bit                                                  |
 | `single-choice-mutation` | all its `children` have in common | Applies exactly one of its `children`, chosen by `weights` (one per child) |
-| `correlation-aware-mutation` | those of its `mutation` | Applies `mutation` and propagates the changes to correlated features (see below) |
-| `linkage-crossover`      | those of its `crossover` | Applies `crossover` and keeps building blocks and correlated features together (see below) |
+| `correlation-aware-mutation` | those of its `mutation`, not models | Applies `mutation` and propagates the changes to correlated features (see below) |
+| `linkage-crossover`      | those of its `crossover`, not models | Applies `crossover` and keeps building blocks and correlated features together (see below) |
 
 Every operator has a `probability` (default 1.0): a recombination fires once per pair, a
 mutation once per child. A mutation changes every gene of its chromosome with
@@ -946,9 +946,12 @@ copies.
 
 Two operators use the [correlations of the DDL](/docs/user/dsl/data-definition-language/#correlations). Both
 wrap another operator, whose `probability` and representations apply, and use every
-correlation whose absolute coefficient is at least `'minimum-correlation'` (default 0). They
-work on the features, so a correlation can connect features of different chromosomes and
-representations.
+correlation whose absolute coefficient is at least `'minimum-correlation'` (default 0). The
+default `gene-probability` of a `correlation-aware-mutation` and the check of the chromosome
+are those of the wrapped operator. Both operators apply to double, integer, bit and Gray
+chromosomes. A `'model-chromosome'` with one of them is rejected when the configuration is
+loaded. They work on the features, so a correlation can connect features of different
+chromosomes and representations.
 
 ```text
 // in a chromosome
@@ -995,9 +998,12 @@ recombination := [
 A ranged correlation applies only while the features lie in its ranges. The memory model
 records the properties `primary-features` and `propagated-features` (e.g. `x:2 from x:1
 (0.9)`) on a mutated child and `linked-features` (e.g. `x:2 with x:0` or `x:7, x:12 with x:0`)
-on a recombined one. The `correlation-aware-mutation` ignores building blocks, since they
-have no coefficient. The writer [`correlation-statistics`](#documentation) compares the
-declared correlations with the population.
+on a recombined one. A `correlation-aware-mutation` records `primary-features` and
+`propagated-features` only if it uses at least one correlation of the DDL. Otherwise it only
+applies the wrapped mutation, records neither, and the start of the run logs a warning. The
+`correlation-aware-mutation` ignores building blocks, since they have no coefficient. The
+writer [`correlation-statistics`](#documentation) compares the declared correlations with the
+population.
 
 When the DDL declares building blocks or correlations, the evolutionary algorithm also counts
 how often its recombinations preserve them: a group is preserved in a child if all its
@@ -1131,8 +1137,9 @@ gives the details and the literature.
 Particle swarm optimisation maintains a swarm of candidates that move through the search space
 influenced by their own best position and their neighbours' best positions. Import
 `de.evoal.optimisation.pso.optimisation` to use this algorithm. It needs real search variables
-of at least cardinal scale; a configuration with other variables is rejected when it is loaded
-([requirement annotations](/docs/user/dsl/definition-language/#constraint-annotations)).
+of at least cardinal scale with a lower and an upper boundary each, because the movers limit the
+velocity to the range of a variable. A configuration with other variables is rejected when it
+is loaded ([requirement annotations](/docs/user/dsl/definition-language/#constraint-annotations)).
 
 ```text
 configure 'particle-swarm-optimisation' for 'example-search' {
@@ -1158,9 +1165,9 @@ The key parameters are:
 
 | Parameter               | Description                                                          |
 | ----------------------- | -------------------------------------------------------------------- |
-| `size-of-population`    | Number of particles in the swarm                                     |
+| `size-of-population`    | Number of particles in the swarm, at least 1                         |
 | `swarm`                 | Swarm configuration strategy                                         |
-| `neighborhood-size`     | Number of particles in the neighbourhood of a ring topology, including the particle itself |
+| `neighborhood-size`     | Number of particles in the neighbourhood of a ring topology, including the particle itself, at least 1 and at most `size-of-population` (required for every topology) |
 | `mover`                 | Strategy controlling how particles move through the search space     |
 | `topology`              | Defines the neighbourhood structure of the swarm                     |
 | `initialisation`        | Strategy for creating the initial swarm                              |
@@ -1174,15 +1181,15 @@ The key parameters are:
 | Swarm           | Description                                                                         |
 | --------------- | ----------------------------------------------------------------------------------- |
 | `default-swarm` | Standard swarm with no additional adaptation                                        |
-| `arpso-swarm`   | Attracting-Repelling PSO swarm. Uses diversity thresholds to switch between attracting and repelling phases. Controlled by `diversity-low` and `diversity-high`. Requires the `arpso-mover` and a lower and an upper boundary for every search variable; both are checked when the configuration is loaded |
+| `arpso-swarm`   | Attracting-Repelling PSO swarm. Uses diversity thresholds to switch between attracting and repelling phases. Controlled by `diversity-low` and `diversity-high`, which lie in [0, 0.5) with `diversity-low` less than `diversity-high`. The diversity is the mean distance of the particles from their mean position relative to the diagonal of the search space, so it is at most 0.5. Requires the `arpso-mover`, which is checked when the configuration is loaded |
 
 ##### Mover Strategies
 
 | Mover          | Description                                                                          |
 | -------------- | ------------------------------------------------------------------------------------ |
-| `fips-mover`   | Fully Informed Particle Swarm mover, controlled by a single parameter `phi` (at least 4) |
-| `basic-mover`  | Classic PSO mover with inertia weight and acceleration coefficients `c1` and `c2`    |
-| `constriction-factor-mover` | PSO mover with the constriction factor of Clerc and Kennedy; `c1 + c2` must be at least 4 |
+| `fips-mover`   | Fully Informed Particle Swarm mover, controlled by a single parameter `phi` (greater than 4) |
+| `basic-mover`  | Classic PSO mover with inertia weight and acceleration coefficients `c1` and `c2` (each at least 0, their sum greater than 0) |
+| `constriction-factor-mover` | PSO mover with the constriction factor of Clerc and Kennedy. `c1` and `c2` are at least 0, and `c1 + c2` must be greater than 4 |
 | `arpso-mover`  | Attracting-Repelling PSO mover. Uses the same parameters as `basic-mover` but adapts behaviour based on the swarm's diversity |
 
 All movers accept a `boundary-type` parameter that controls how particles behave when they reach
@@ -1195,7 +1202,10 @@ the boundary of the search space. The examples use `boundary-handling.bounce`.
 | `boundary-handling.stick`    | Set to the boundary                        | Component set to 0     |
 
 The inertia weight of `basic-mover` and `arpso-mover` changes linearly from `inertia-start` to
-`inertia-end` within `inertia-iterations` iterations and stays at `inertia-end` afterwards:
+`inertia-end` within `inertia-iterations` iterations and stays at `inertia-end` afterwards. Both
+weights are greater than -1. For a constant weight w, -1 < w < 1 is necessary for a stable
+swarm, and the stable region also depends on `c1 + c2` (Trelea 2003, Poli 2009). A decreasing
+schedule may start above 1:
 
 ```text
 'mover' := 'basic-mover' {
@@ -1395,7 +1405,7 @@ configure 'cma-es' for 'example-search' {
 | `parent-number` | μ, optional; default ⌊λ / 2⌋; at most λ / 2, so that every parent has a positive weight (checked when the configuration is loaded if both are set) |
 | `covariance-model` | `full-covariance` or `diagonal-covariance` (sep-CMA-ES: only the variances, linear time per candidate, for many variables) |
 | `restart-strategy` | `no-restart`, `ipop-restart` (the population grows by `population-factor` per restart) or `bipop-restart` (large and small restarts alternate); `maximum-restarts` is optional (unset: no limit; 0: no restart) |
-| `learning-rates` | optional, replaces the defaults: `c-sigma`, `d-sigma`, `c-c`, `c-1`, `c-mu`, `c-m` |
+| `learning-rates` | optional, replaces the defaults: `c-sigma`, `d-sigma`, `c-c`, `c-1`, `c-mu`, `c-m`. A configured rate is used unchanged with both covariance models. A rate that is not set keeps its default, which is derived from the configured rates where table 1 of the tutorial uses them (`d-sigma` from `c-sigma`, `c-mu` from `c-1`), for the population size of every run of a restart strategy. A configured `c-mu` whose sum with the default `c-1` exceeds 1 is rejected at the start |
 | `termination` | the termination criteria of a CMA-ES run: `tol-fun` (1e-12), `tol-x` (1e-12, relative to σ₀), `tol-x-up` (1e4), `condition-cov` (1e14), and `no-effect-axis`, `no-effect-coord`, `equal-fun-values`, `stagnation` (all on); optionally `maximum-iterations`, the largest number of iterations of a run (see below) |
 | `record-all-correlations` | records the correlation of every pair of variables (default `false`) |
 

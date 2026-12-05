@@ -63,19 +63,26 @@ best g of the neighbours and uniform random numbers r1 and r2 in [0, 1):
 | Mover | New velocity |
 |---|---|
 | `basic-mover` | w v + c1 r1 (p - x) + c2 r2 (g - x), the update of Kennedy and Eberhart (1995) with the inertia weight w of Shi and Eberhart (1998, https://doi.org/10.1109/ICEC.1998.699146) |
-| `constriction-factor-mover` | χ (v + c1 r1 (p - x) + c2 r2 (g - x)) with the constriction factor χ = 2 / \|2 - φ - √(φ² - 4φ)\| and φ = c1 + c2 ≥ 4 (Clerc and Kennedy 2002, https://doi.org/10.1109/4235.985692) |
-| `fips-mover` | χ (v + (φ / K) Σ_k r_k (p_k - x)) over the personal bests p_k of all K neighbours, χ as above with the given φ ≥ 4 (fully informed particle swarm, Mendes, Kennedy and Neves 2004, https://doi.org/10.1109/TEVC.2004.826074) |
+| `constriction-factor-mover` | χ (v + c1 r1 (p - x) + c2 r2 (g - x)) with the constriction factor χ = 2 / \|2 - φ - √(φ² - 4φ)\| and φ = c1 + c2 > 4 (Clerc and Kennedy 2002, https://doi.org/10.1109/4235.985692) |
+| `fips-mover` | χ (v + (φ / K) Σ_k r_k (p_k - x)) over the personal bests p_k of all K neighbours, χ as above with the given φ > 4 (fully informed particle swarm, Mendes, Kennedy and Neves 2004, https://doi.org/10.1109/TEVC.2004.826074) |
 | `arpso-mover` | w v + d (c1 r1 (p - x) + c2 r2 (g - x)) with d = 1 in the attraction phase and d = -1 in the repulsion phase (Riget and Vesterstrøm 2002, EVALife Technical Report 2002-02, University of Aarhus) |
 
 Every velocity component is limited to the range of its variable. The inertia weight w of
 `basic-mover` and `arpso-mover` falls linearly from `'inertia-start'` to `'inertia-end'` within
 `'inertia-iterations'` iterations. A falling inertia lets the swarm explore first and converge
-later.
+later. Both weights are greater than -1. For a constant weight, -1 < w < 1 is necessary for a
+stable swarm, and the stable region also depends on c1 + c2 (Trelea 2003,
+https://doi.org/10.1016/S0020-0190(02)00447-7, Poli 2009,
+https://doi.org/10.1109/TEVC.2008.2011744). At φ = 4 the constriction factor is 1 and
+constricts nothing, so φ is greater than 4.
 
 The `arpso-swarm` measures the diversity of the swarm, the mean distance of the particles from
 their centre relative to the diagonal of the search space. Below `'diversity-low'` it switches to
 repulsion, above `'diversity-high'` back to attraction, so a swarm that has collapsed spreads out
-again.
+again. The diversity is at most 0.5, because the mean distance of the particles from their centre
+is at most half the diagonal. Both thresholds therefore lie in [0, 0.5), and `'diversity-low'` is
+less than `'diversity-high'`. A higher `'diversity-high'` would never be reached, and the swarm
+would repel to the end of the run.
 
 ## Topologies
 

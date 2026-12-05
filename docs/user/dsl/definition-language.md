@@ -160,7 +160,7 @@ before the run starts:
 | `@MinimumNumberOfElements { bound := n; }` | an array | has at least `n` elements |
 | `@MaximumNumberOfElements { bound := n; }` | an array | has at most `n` elements |
 | `@Scale { scale := 'measurement-scale.cardinal'; }` | an attribute | no check; states the scale of measurement of the attribute (see below) |
-| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' >= 4.0`; it can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
+| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0`. It can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
 | `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean or string data as listed |
 | `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean data is always bounded |
