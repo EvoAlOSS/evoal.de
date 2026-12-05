@@ -186,7 +186,8 @@ annotations on a type must all hold.
 
 An attribute that is optional and has no default has no value when a configuration does not set
 it, so `self.'a'` cannot be read then. `exists(path "a")` tells whether it has a value, and
-`AND`/`OR` stop at the operand that decides the result, e.g. for CMA-ES:
+`AND`/`OR` stop at the operand that decides the result (see [Logic and
+Comparison](/docs/user/dsl/common-file-syntax/#logic-and-comparison)), e.g. for CMA-ES:
 
 ```
 @MultiVariateConstraint { 'expression' := !exists(path "parent-number") OR !exists(path "population-size")

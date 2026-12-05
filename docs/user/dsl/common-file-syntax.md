@@ -103,6 +103,23 @@ Before EvoAl 2027.4.0, only `e` started an exponent: `1E-7` was read as 1 exa mi
 error, and the prefix letters were keywords that had to be quoted as names. Write exponents with
 `e` and quote single-letter names if your files have to work with older releases.
 
+## Logic and Comparison
+
+Conditions, such as the `'expression'` of a constraint, combine comparisons with `AND`, `OR`, `XOR`
+and `!`:
+
+- **The operands must be boolean:** a comparison, `exists(...)` or `true`/`false`. Anything else,
+  e.g. `1 AND 0`, or an operand without a value, is an error.
+- **`AND` and `OR` stop at the operand that decides the result:** in `!exists(path "a") OR
+  self.'a' > 0` the second operand is only read when `a` has a value.
+- **`XOR` is true for an odd number of true operands:** `true XOR false` is true, and
+  `true XOR true XOR true` is true as well.
+- **`=` and `!=` compare numbers by value:** `1 = 1.0` is true, also between an integer and a real.
+  `NaN` equals nothing, not even itself. Other values, e.g. strings, are equal if they are the same.
+
+Before EvoAl 2027.4.0, `XOR` gave the opposite result, `1 = 1.0` was false, and an operand that
+is not boolean counted as true if it had any value.
+
 ## File Layout
 
 EvoAl derives the expected file location from a module's name. For example, the module `com.example`

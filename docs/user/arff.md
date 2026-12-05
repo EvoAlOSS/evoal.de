@@ -56,7 +56,8 @@ A missing value (`?`) stays missing:
 | ARFF   | `?`                                   | `0`, `false`, `''`                               |
 
 When EvoAl trains a model, a row with a missing value in a feature that the training uses is
-left out, with a warning that gives the number of such rows.
+left out, with a warning that gives the number of such rows. Which numbers and booleans a CSV
+file may contain is described under [CSV](/docs/user/glossary/#csv) in the glossary.
 
 ## Using an ARFF File Directly
 
