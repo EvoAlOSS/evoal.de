@@ -33,6 +33,19 @@ Therefore, you have to go to the Eclipse settings, search for the `Target Platfo
 ### Changing Code
 Simply do your changes and test them by starting an Eclipse that include the changes (`Run As` > `Eclipse`).
 
+### Regenerating the Grammars
+The Maven build compiles the generated parser code (`src-gen`) as it is committed.
+After changing a grammar (`.xtext`) or a workflow (`Generate*.mwe2`), regenerate the code of all languages in Eclipse (`Run As` > `MWE2 Workflow`) or on the command line in the `src/languages` folder:
+
+```bash
+mvn -P regenerate -Dtycho.localArtifacts=ignore clean flatten:flatten install
+```
+
+The profile `regenerate` runs the MWE2 workflows of the six languages before they are compiled.
+Always build the whole folder and never in parallel (`-T`): every language inherits the base grammar and reads it from the same build, and the workflows run in Maven's process.
+Commit the regenerated code together with the grammar.
+The Java code of the metamodels (`.ecore`) is still generated in Eclipse, from the `.genmodel` with `Generate Model Code`.
+
 ### Installing Changed Languages for the Execution Environment
 For using the changes in the EvoAl execution environment, you have to install your changes to your local maven repository by executing `mvn flatten:flatten install` in the `src/languages` folder.
 The `flatten:flatten` parameter is necessary to replace some variables used in the `pom.xml` files by their concrete values to allow the downstream maven projects (those from the EvoAl execution environment) to use them without problems.

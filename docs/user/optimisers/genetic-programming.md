@@ -66,8 +66,8 @@ A variable type has no attribute. A constant type has exactly one real attribute
 its boundaries and scale. A constant is an ephemeral random constant: its value is drawn when
 the tree is built and then changed only by mutations (`'gaussian-mutation'`,
 `'random-reset-mutation'`); a fixed constant has equal boundaries. A tree may contain every
-concrete subtype of `'expression'` of the loaded modules. `'expression'` and `'c'` are written
-in quotes: `expression` is a keyword, and `c` is the unit prefix centi.
+concrete subtype of `'expression'` of the loaded modules. `'expression'` is written in quotes
+because `expression` is a keyword.
 
 A variable type and a data must not have the same qualified name: a type `x0` in a DL module
 `'gp-example'` and a data `'x0'` in a DDL module `'gp-example'` clash. The example therefore

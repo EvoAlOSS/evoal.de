@@ -539,8 +539,7 @@ The blocks of a block cross-validation are required:
 | `'grid-blocks' { intervals := 4; }` | the range of every input cut into equal intervals; each non-empty cell is a block (a warning is logged if there are more blocks than half the rows) |
 | `'given-blocks' { feature := data 'site'; }` | rows with the same value of a feature form a block; the feature is read from the training files and must not be an input or output feature |
 
-`'k'` is quoted because `k` is a keyword (the unit prefix kilo). Each scheme may be stated once,
-since its name is the name of its data set.
+Each scheme may be stated once, since its name is the name of its data set.
 
 For each scheme, EvoAl derives the *resampling* use case unless the module writes it out:
 

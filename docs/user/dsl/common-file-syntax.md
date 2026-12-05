@@ -79,6 +79,29 @@ Wherever a value is expected, you can write an expression instead of a single nu
   `1.0e-4`.
 - **Operators may repeat:** `10 - 3 - 2` is 5, `2 * 5 * 4` is 40, and `- - 4` is 4.
 - **Array elements are expressions:** `[-1.0, 2 * 3, 1 / 2]`.
+- **Exponents:** `e` and `E` both start an exponent, so `1e-7` and `1E-7` are 0.0000001, and `1E7`
+  is 10000000.
+- **SI prefixes:** an SI prefix after a number scales it, directly or after a space: `100µ` and
+  `100 µ` are 0.0001, `2.5k` is 2500, and `5M` is 5000000. A whole result stays an integer.
+
+  | Prefix | `Y`  | `Z`  | `E`  | `P`  | `T`  | `G` | `M` | `k` | `h` | `da` |
+  |--------|------|------|------|------|------|-----|-----|-----|-----|------|
+  | Factor | 10²⁴ | 10²¹ | 10¹⁸ | 10¹⁵ | 10¹² | 10⁹ | 10⁶ | 10³ | 10² | 10¹  |
+
+  | Prefix | `d`  | `c`  | `m`  | `µ`  | `n`  | `p`   | `f`   | `a`   | `z`   | `y`   |
+  |--------|------|------|------|------|------|-------|-------|-------|-------|-------|
+  | Factor | 10⁻¹ | 10⁻² | 10⁻³ | 10⁻⁶ | 10⁻⁹ | 10⁻¹² | 10⁻¹⁵ | 10⁻¹⁸ | 10⁻²¹ | 10⁻²⁴ |
+
+  Micro may be written with the micro sign `µ` or the Greek letter `μ`. Exa needs a space
+  (`2 E`), since `2E` starts an exponent. Any other name after a number is an error, e.g.
+  `100 kg`.
+- **Single letters are names:** the prefixes are no keywords, so `k`, `c` or `E` can name a type,
+  a data or a loop variable without quotes. The VS Code extension does not know this yet and marks
+  such names as errors, and quoted names (`'k'`) work everywhere.
+
+Before EvoAl 2027.4.0, only `e` started an exponent: `1E-7` was read as 1 exa minus 7 without an
+error, and the prefix letters were keywords that had to be quoted as names. Write exponents with
+`e` and quote single-letter names if your files have to work with older releases.
 
 ## File Layout
 
