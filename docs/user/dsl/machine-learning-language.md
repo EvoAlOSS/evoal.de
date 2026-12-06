@@ -331,8 +331,9 @@ specify model 'gradient-boosting' {
 The three models are fitted separately, so their values can cross at a point; EvoAl sorts them
 (rearrangement, Chernozhukov, Fernández-Val and Galichon 2010). With `median` the middle value
 is the prediction and the outer ones are the bounds; with `mean` only the bounds are sorted, and
-the prediction may lie outside the interval. The rows of the trees are drawn from the random
-stream `de.evoal.surrogate.smile.ml.gradient-boosting` (with `independent` rows, one stream per
+the prediction may lie outside the interval. The rows of the trees are drawn from a random
+stream named after the model and the path of its configuration,
+`de.evoal.surrogate.smile.ml.gradient-boosting@<path>` (with `independent` rows, one stream per
 model), so a run with the same seed trains the same model.
 
 The ONNX file holds the three models as one `TreeEnsemble` graph (ai.onnx.ml opset 5) in double

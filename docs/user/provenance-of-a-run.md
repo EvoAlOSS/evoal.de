@@ -22,19 +22,55 @@ methods it used.
 
 A later run with the same configuration file, or for the ARFF tools with the same output file
 name, replaces the record. The record is written when the
-application finished without an error.
+application finished without an error. If the record cannot be written, EvoAl logs an error
+and the run still ends with exit code 0.
 
 ## What the record contains
 
 | File | Content |
 |---|---|
-| `environment.json` | EvoAl's version, the git commit it was built from, the commit time and whether the build had uncommitted changes (`dirty`); the application and its arguments; the seed; start and end; Java version and vendor; the operating system and its architecture; the `EVOAL_*` environment variables; every jar of the installation (`modules`) with its Java module, version and SHA-256. |
+| `environment.json` | EvoAl's version, the git commit it was built from, the commit time and whether the build had uncommitted changes (`dirty`). The application and its arguments, the seed, start and end. Java version and vendor, the operating system and its architecture. The `EVOAL_*` environment variables. Every jar of the installation (`modules`) with its Java module, version and SHA-256. |
 | `files.json` | Every file of the run with its role (`configuration`, `input` or `output`), size and SHA-256: the configuration files and their imports, the data files the run read (e.g. training data, a model file of a surrogate, a template) and the files it wrote (e.g. a model file, generated data). |
-| `configuration/` | Copies of the configuration files and the files they import, with their paths relative to the execution folder; a file outside the execution folder is copied to `configuration/external/`. |
+| `configuration/` | Copies of the configuration files and the files they import, see [Copies of the configuration files](#copies-of-the-configuration-files). |
 
-All paths are relative to the execution folder, the jars relative to the installation. The record
-holds no user name, no host name and no absolute path; `EVOAL_HOME` is not recorded for this
-reason.
+### Paths in the record
+
+The record holds no absolute path, which could contain a user name. EvoAl records neither the
+user name nor the host name nor `EVOAL_HOME`. The jars of `modules` are relative to the
+installation. The arguments and the `EVOAL_*` variables of `environment.json` keep relative
+paths as they are and write an absolute path as follows:
+
+| Absolute path | Recorded as |
+|---|---|
+| below the execution folder | relative to it, e.g. `data/train.csv` |
+| below the installation | `${EVOAL_HOME}/…` |
+| below the user's home | `~/…` |
+| any other path | `<absolute>/<file name>` |
+
+If a path lies below several of these folders, e.g. with the execution folder in the home, the
+innermost folder counts. EvoAl rewrites the value after the `=` of an argument, every word of
+`EVOAL_VM` and every entry of a path list such as `core:search-path`, also a path with a space below
+the three folders.
+
+The files of `files.json` keep their paths relative to the execution folder, also above it,
+e.g. `../shared/x.ddl`. Only a path that would enter the user's home or the installation from
+outside is written as `~/…` or `${EVOAL_HOME}/…`, and a file on another drive as
+`<absolute>/<file name>`.
+
+### Copies of the configuration files
+
+`configuration/` holds a copy of every configuration file of the run and of the files it
+imports. A file in the execution folder keeps its relative path. A file outside it is copied
+below `configuration/external/`, whose first folder says where the rest of the path starts:
+
+| First folder | File | In `files.json` | Copy |
+|---|---|---|---|
+| `up-<n>` | above the execution folder, `<n>` is the number of `..` | `../shared/x.ddl` | `configuration/external/up-1/shared/x.ddl` |
+| `home` | in the user's home, with the execution folder outside it | `~/models/x.ddl` | `configuration/external/home/models/x.ddl` |
+| `installation` | in the installation, with the execution folder outside it | `${EVOAL_HOME}/models/x.ddl` | `configuration/external/installation/models/x.ddl` |
+| `drive-<d>` | on another drive, e.g. `D:\models\x.ddl` | `<absolute>/x.ddl` | `configuration/external/drive-D/models/x.ddl` |
+
+So two files of one name never share a copy.
 
 The definitions of the plugins (`.dl` files) are not copied: they are part of the jars, whose
 hashes the record holds.
@@ -62,11 +98,14 @@ citations the plugins ask for. For a search, see
    `sha256sum modules/*.jar plugins/*/*.jar`. Two builds of the same commit give the same jars,
    so a build from the recorded `commit` (with `dirty` false) can be checked this way as well.
    A SNAPSHOT version alone does not identify a build: compare the commit and the hashes.
-2. **Same configuration.** Run from a copy of `configuration/` as the execution folder.
+2. **Same configuration.** Run from a copy of `configuration/` as the execution folder. Put the
+   copies below `configuration/external/` at the places that `files.json` names.
 3. **Same data.** Check the `input` files of `files.json` against their hashes.
-4. **Same seed.** Pass the recorded `seed`, e.g. `EVOAL_SEED=42`, and the recorded `arguments`.
+4. **Same seed.** Pass the recorded `seed`, e.g. `EVOAL_SEED=42`, also a seed that EvoAl chose,
+   and the recorded `arguments`. Replace `${EVOAL_HOME}`, `~` and `<absolute>` in them by the
+   folders of your machine.
 
 EvoAl's own computations give the same results on every platform. Libraries with native code can
-differ between platforms, e.g. the linear algebra of some surrogate models; compare `os` and
+differ between platforms, e.g. the linear algebra of some surrogate models. Compare `os` and
 `java` of the record in that case. Compare the `output` files of `files.json` with the files of
 the repeated run to confirm the repetition.

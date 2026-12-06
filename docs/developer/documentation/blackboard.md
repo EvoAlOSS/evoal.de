@@ -3,11 +3,13 @@ title: "Blackboard"
 permalink: /docs/developer/documentation/blackboard/
 ---
 
-EvoAl uses a central blackboard in combination with CDI to exchange data between different parts of EvoAl. Every plugin is allowed to add any information to the blackboard. The implementation can be found in `de.evoal.core.api.board.Blackboard`. It maps strings to arbitrary objects. Whenever a new value is set in the blackboard, it fires a CDI event of type `de.evoal.core.api.board.BlackboardEntry` containing the entry's name. The class contains the entry names of all entries used by EvoAl's core system.
+EvoAl uses a central blackboard in combination with CDI to exchange data between different parts of EvoAl. Every plugin is allowed to add any information to the blackboard. The implementation can be found in `de.evoal.core.api.board.Blackboard`. It maps strings to arbitrary objects. Whenever a new value is set in the blackboard, it fires a CDI event of type `de.evoal.core.api.board.BlackboardEntry` containing the entry's name. `de.evoal.core.api.board.CoreBlackboardEntries` contains the names of the entries of EvoAl's core.
 
 # Setting entries using the command line
 
-Using a parameter starting with `-B`, you can set any blackboard value from the command line, such as the name of the main class. An equals sign delimit the value to set: `-Bcore:main=search`.
+A parameter of the form `-B<key>=<value>` binds the string `<value>` to the entry `<key>`, e.g. `-Bcore:main=heuristic-search` selects the application. The command line can set only `core:main` and the entries that a field with `@Commandline` of an installed plugin declares (see [Custom Main](/docs/developer/extending-evoal/custom-main/)). Entries that a plugin binds while it runs need no declaration.
+
+EvoAl checks all parameters before it binds any of them. A parameter of another form, an unknown key, an unknown level of `core:logging`, and a missing or unknown application end EvoAl with exit code 2 and a message on standard error. For an unknown key, the message proposes the closest known keys. A key given twice keeps its last value. EvoAl sets the logging level of `core:logging` before it binds the entries, so that binding them is logged at the chosen level.
 
 # Injecting blackboard bindings
 
@@ -15,15 +17,16 @@ You can access blackboard values using two different mechanisms. First of all, y
 
 ```java
 import jakarta.inject.Inject;
+
 import de.evoal.core.api.board.Blackboard;
-import de.evoal.core.api.board.BlackboardEntry;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 
 class Example {
     @Inject
     private Blackboard board;
 
     public void someMethod() {
-        String nameOfMain = board.get(BlackboardEntry.MAIN);
+        String nameOfMain = board.get(CoreBlackboardEntries.MAIN);
 
         // do something
     }
@@ -33,14 +36,13 @@ class Example {
 Since you are not interested in the blackboard most of the time, you can directly ask CDI for a binding stored in the blackboard:
 ```java
 import jakarta.inject.Inject;
-import de.evoal.core.api.board.Blackboard;
-import de.evoal.core.api.board.BlackboardEntry;
+
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.cdi.BlackboardValue;
 
 class Example {
-    @Inject @BlackboardValue(BlackboardEntry.MAIN)
+    @Inject @BlackboardValue(CoreBlackboardEntries.MAIN)
     private String nameOfMain;
-
 }
 ```
 

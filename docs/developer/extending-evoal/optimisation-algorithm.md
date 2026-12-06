@@ -98,7 +98,7 @@ enforces the evaluation budget.
 | `@Inject EvaluationService` | evaluates candidates with the configured `'optimisation-function'` |
 | `@Inject @Named("search-space") Space` | the search variables of the problem |
 | `@Inject AttributeHelper` | reads attributes of the configuration (`lookup(configuration, "name")`) |
-| `@Inject RandomService` | named, seeded random streams: `random("my-plugin/purpose")` for decisions of the algorithm, `taskRandom("my-plugin/purpose")` for values drawn while a candidate is evaluated (a new generator per evaluation, derived from the evaluation index, so the values do not depend on the order or thread of the evaluations) |
+| `@Inject RandomService` | named, seeded random streams: `random(name)` for decisions of the algorithm, `taskRandom(name)` for values drawn while a candidate is evaluated (a new generator per evaluation, derived from the evaluation index, so the values do not depend on the order or thread of the evaluations). A configured component names its stream with `RandomService.streamName("my-plugin.my-algorithm", configuration)`, its name, `@` and the path of its configuration, so two instances of it draw different numbers. A suffix such as `"/purpose"` separates the streams of one instance. |
 
 ## Parallel evaluation
 

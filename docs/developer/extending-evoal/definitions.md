@@ -100,7 +100,9 @@ public class SumOfSquares extends OptimisationFunctionImpl {
   fails with an `InaccessibleObjectException`.
 * An optimisation function is evaluated in parallel only if `isThreadSafe()` returns `true`: then
   `evaluate` may only read what `init` set up and has to draw random numbers from the task stream
-  of the evaluation (`RandomService.taskRandom`). The
+  of the evaluation (`RandomService.taskRandom`). Name the stream in `init` with
+  `RandomService.streamName(<name of the function>, configuration)`, so that two instances of
+  the function draw different numbers. The
   [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#thread-safe-optimisation-functions)
   lists the rules.
 * An optional attribute without a default that is not set has no value: test it with `eIsSet`

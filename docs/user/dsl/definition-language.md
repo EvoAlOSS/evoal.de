@@ -14,8 +14,8 @@ A constant is a non-changeable value that can be used in any DSL, e.g. the const
 Therefore, we can define it using the following specification in a definition module:
 
 ```
-module de.evoal.core.math {
-  const real PI := 3.1415926535;
+module 'de.evoal.core.math' {
+  const real PI := 3.141592653589793;
 }
 ```
 
@@ -23,8 +23,8 @@ This example specifies the module `de.evoal.core.math`, which must be stored in 
 As described in the [common file syntax page](/docs/user/dsl/common-file-syntax/), we can also use the name π itself:
 
 ```
-module de.evoal.core.math {
-  const real 'π' := 3.1415926535;
+module 'de.evoal.core.math' {
+  const real 'π' := 3.141592653589793;
 }
 ```
 
@@ -39,7 +39,7 @@ EvoAl pre-defines a limited set of basic data types to use: `boolean`, `int`, `r
 Additionally, every type can be used in an array as well as shown in the following example:
 
 ```
-import "definitions" from de.evoal.core.math;
+import "definitions" from 'de.evoal.core.math';
 
 module com.example {
 

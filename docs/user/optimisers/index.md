@@ -67,7 +67,7 @@ command-line option `-Bcore:evaluation-threads=<n>`; the default is the number o
 processors:
 
 ```bash
-EVOAL_THREADS=4 bash $EVOAL_HOME/bin/evoal-search.sh . search.ol output
+EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output
 ```
 
 The result does not depend on the number of threads: with the same seed (`EVOAL_SEED`),

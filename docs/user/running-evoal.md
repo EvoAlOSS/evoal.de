@@ -11,9 +11,9 @@ scripts, the settings of a run and where the results go.
 * **Java 25.** The start scripts call `java`, so a Java 25 runtime has to be on the `PATH`.
 * **A bash shell.** The start scripts are bash scripts.
 * **A release of EvoAl** for your platform (`linux-x86_64`, `macosx-arm64`, `macosx-x86_64` or
-  `windows-x86_64`; the packages differ in their native libraries), see the
-  [Installation](/docs/user/installation/#evoal-installation). Extract it to a folder of your choice;
-  the scripts find the release by their own location.
+  `windows-x86_64`, which differ in their native libraries), see the
+  [Installation](/docs/user/installation/#evoal-installation). Extract it to a folder of your
+  choice, also one with a space in its path. The scripts find the release by their own location.
 
 Instead of a local installation, you can use the Docker image of EvoAl, which contains Java and
 the Linux package (in `/opt/evoal`, with `bin/` on the `PATH`):
@@ -38,7 +38,7 @@ shows how to run them.
 | `bin/` | the start scripts |
 | `examples/` | the examples, one folder each with a README and a script `01-run-*.sh` |
 | `plugins/`, `modules/` | the plugins and the core of EvoAl with their libraries |
-| `definitions/` | the DL files of all plugins, e.g. for an editor; EvoAl itself reads them from the plugins |
+| `definitions/` | the DL files of all plugins, e.g. for an editor. EvoAl itself reads them from the plugins |
 | `licenses/`, `LICENSE.md`, `NOTICE`, `sbom.json`, `CITATION.cff` | licences, the bill of materials and how to cite EvoAl, see [Credits and Licences](/docs/user/credits-and-licences/) |
 | `eclipse-update-site.zip` | the Eclipse plugins for editing the DSL files |
 
@@ -56,24 +56,48 @@ to try next. The [Use Cases](/docs/user/use-cases/) page lists the examples.
 
 ## Start scripts
 
-Every script takes the folder to run in (the *execution folder*) as its first argument; the
+Every script takes the folder to run in (the *execution folder*) as its first argument. The
 other paths are relative to it.
 
 | Script | Arguments | Runs |
 | ------ | --------- | ---- |
-| `evoal-search.sh` | `<execution-folder> <ol-file> <output-folder>` | an optimisation |
-| `evoal-evaluate-search.sh` | `<execution-folder> <ol-file> <output-folder> <number-of-runs>` | repeated runs of one optimisation, e.g. to compare algorithms (`heuristic-search-evaluation`) |
-| `evoal-search-with-surrogate.sh` | `<execution-folder> <ol-file> <mll-file> <pre-trained.pson> <training-points.json> <output> [parameters]` | an optimisation with a trained surrogate and its training data |
-| `evoal-training.sh` | `<execution-folder> <mll-file> [parameters]` | the training of a surrogate ([Machine Learning Language](/docs/user/dsl/machine-learning-language/)) |
-| `evoal-pipeline.sh` | `<execution-folder> <generator-file> [parameters]` | a data pipeline ([Generator Language](/docs/user/dsl/generator-language/)) |
-| `evoal-arff-to-ddl.sh` | `<execution-folder> <input.arff> <output.ddl> [parameters]` | derives a DDL file from an ARFF file ([ARFF](/docs/user/arff/)) |
-| `evoal-convert-arff.sh` | `<execution-folder> <input.arff> <specification.ddl> <output.json\|.csv\|.arff> [parameters]` | converts an ARFF file to JSON, CSV or ARFF |
+| `evoal-search.sh` | `<execution-folder> <ol-file> <output-folder> [EvoAl parameters]` | an optimisation |
+| `evoal-evaluate-search.sh` | `<execution-folder> <ol-file> <output-folder> <number-of-runs> [EvoAl parameters]` | repeated runs of one optimisation, e.g. to compare algorithms (`heuristic-search-evaluation`) |
+| `evoal-search-with-surrogate.sh` | `<execution-folder> <ol-file> <mll-file> <pre-trained.pson> <training-points.json> <output-folder> [EvoAl parameters]` | an optimisation with a trained surrogate and its training data |
+| `evoal-training.sh` | `<execution-folder> <mll-file> [EvoAl parameters]` | the training of a surrogate ([Machine Learning Language](/docs/user/dsl/machine-learning-language/)) |
+| `evoal-pipeline.sh` | `<execution-folder> <pipeline-file> [EvoAl parameters]` | a data pipeline ([Generator Language](/docs/user/dsl/generator-language/)) |
+| `evoal-arff-to-ddl.sh` | `<execution-folder> <input.arff> <output.ddl> [EvoAl parameters]` | derives a DDL file from an ARFF file ([ARFF](/docs/user/arff/)) |
+| `evoal-convert-arff.sh` | `<execution-folder> <input.arff> <specification.ddl> <output.json\|.csv\|.arff> [EvoAl parameters]` | converts an ARFF file to JSON, CSV or ARFF |
 | `evoal-credits.sh` | see [Credits and Licences](/docs/user/credits-and-licences/) | lists the libraries and the literature |
 | `evoal-print-help.sh` | – | prints all parameters of EvoAl |
 
-Parameters of the form `-B<name>=<value>` set further options, e.g.
-`-Bcore:search-path=<folders>` for the [search path](/docs/user/search-path/) of the imports;
-`evoal-print-help.sh` lists them all.
+EvoAl parameters of the form `-B<name>=<value>` after the file arguments set further options,
+e.g. `-Bcore:search-path=<folders>` for the [search path](/docs/user/search-path/) of the
+imports. `evoal-print-help.sh` lists them all. The scripts quote their arguments, so the
+installation, the execution folder and the files may have spaces in their paths.
+
+## Parameters and exit codes
+
+EvoAl checks all parameters before it reads a configuration file. It stops with exit code 2 and
+a message on standard error if
+
+* a parameter is not of the form `-B<name>=<value>`, e.g. `-Bcore:seed` or `core:seed=42`,
+* no installed plugin knows the name of a parameter. The message proposes the closest known
+  names, e.g. `core:seed` for `-Bcore:sed=42`,
+* the logging level of `core:logging` is unknown, or
+* `-Bcore:main` is missing or names an application that is not installed. The message lists
+  the installed applications. The scripts set it themselves.
+
+A parameter given twice keeps its last value. The scripts pass the parameters of the
+environment variables and of their file arguments after the EvoAl parameters, so these win
+over an EvoAl parameter of the same name.
+
+| Exit code | Meaning |
+| --------- | ------- |
+| 0 | the run succeeded |
+| 1 | the application failed, e.g. because a file cannot be read, and the log names the application. A script also ends with 1 if its arguments do not match its usage, which it prints. |
+| 2 | a parameter is wrong, see above |
+| 3 | a configuration file has errors, which EvoAl prints |
 
 ## Settings of a run
 
@@ -81,16 +105,33 @@ The scripts read these environment variables:
 
 | Variable | Effect |
 | -------- | ------ |
-| `EVOAL_HOME` | the release to use; by default the release that contains the script |
-| `EVOAL_SEED` | the seed of the random numbers (`-Bcore:seed`); the same seed gives the same results |
+| `EVOAL_HOME` | the release to use, by default the release that contains the script |
+| `EVOAL_SEED` | the seed of the random numbers (`-Bcore:seed`). The same seed gives the same results. |
 | `EVOAL_THREADS` | the number of threads that evaluate candidates in parallel (`-Bcore:evaluation-threads`), see [Running a Search in Parallel](/docs/user/optimisers/#running-a-search-in-parallel) |
-| `EVOAL_LOGGING` | the logging level `ERROR`, `WARN`, `INFO` or `DEBUG` (`-Bcore:logging`) |
+| `EVOAL_LOGGING` | the logging level `TRACE`, `DEBUG`, `INFO`, `WARN` (also `WARNING`), `ERROR` or `OFF`, in any case (`-Bcore:logging`). An empty value is the default `ERROR`. |
 | `EVOAL_DEBUG` | if set, Java waits for a debugger on port 1044 before EvoAl starts |
-| `EVOAL_VM` | further options for the Java virtual machine |
+| `EVOAL_VM` | further options for the Java virtual machine, separated by spaces |
 
 ```bash
-EVOAL_SEED=42 EVOAL_THREADS=4 bash $EVOAL_HOME/bin/evoal-search.sh . search.ol output
+EVOAL_SEED=42 EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output
 ```
+
+## Random numbers
+
+If a run draws random numbers and has no seed, EvoAl chooses one and prints it on standard error
+with the way to repeat the run:
+
+```text
+EvoAl uses the random seed 123. Pass -Bcore:seed=123 or set EVOAL_SEED=123 to repeat the run.
+```
+
+The [record of the run](/docs/user/provenance-of-a-run/) holds the seed as well. A component of
+a configuration that draws random numbers, e.g. the initialisation, an operator of an
+evolutionary algorithm or a noisy function, has a stream of its own, named after the component
+and the path of its configuration. So two instances of a component, e.g. two noisy parts of a
+mixed function, draw different numbers. With the same seed, a component draws other numbers if
+it moves to another place of the configuration, e.g. to another position of a list, or if a
+new version of EvoAl renames an attribute on its path.
 
 ## Results
 

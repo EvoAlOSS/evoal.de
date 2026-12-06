@@ -69,7 +69,7 @@ module search {
 ```
 
 ```bash
-bash $EVOAL_HOME/bin/evoal-search.sh . search.ol output -Bcore:search-path=lib
+bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output -Bcore:search-path=lib
 ```
 
 - An import names a file by its qualified name: `'problems.sphere'` with `"optimisation"` is
@@ -1502,8 +1502,9 @@ value.
 Evaluates another optimisation function and adds Gaussian noise with mean 0 and the
 `'standard-deviation'` to every objective: `'noise-model.additive'` (the default) adds it,
 `'noise-model.multiplicative'` scales the objective by 1 plus the noise. The noise of an
-evaluation depends only on the seed, the run and the evaluation, not on the threads. The
-objectives have to be real-valued.
+evaluation depends only on the seed, the run, the evaluation and the place of the function in
+the configuration, not on the threads. So two noisy parts of a mixed function draw different
+noise. The objectives have to be real-valued.
 
 ```text
 'optimisation-function' := 'noisy-function' {
