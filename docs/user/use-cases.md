@@ -141,9 +141,13 @@ datasets for a variety of purposes:
 
 EvoAl supports several data formats, making it straightforward to integrate with external tools:
 
-- **[ARFF](/docs/user/arff/)** files can be imported from and exported to [WEKA](https://www.cs.waikato.ac.nz/~ml/weka/),
+- **[ARFF](/docs/user/arff/)** files can be imported from and exported to [WEKA](https://ml.cms.waikato.ac.nz/weka/),
   enabling EvoAl to be used as part of a broader machine learning workflow
 - **[CSV](/docs/user/glossary/#csv)** files provide a simple, widely supported format for exchanging data with
   spreadsheet tools, databases, and other data processing pipelines
 - **JSON** files serve as EvoAl's native data format and can be used with any tool that
   supports JSON
+
+The extension of a data file selects its format, in any case (`data.CSV` is a CSV file). Every
+format can be compressed with GZIP for reading and writing, e.g. `data.csv.gz` or
+`data.arff.gz`.

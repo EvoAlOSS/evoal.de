@@ -66,8 +66,8 @@ other paths are relative to it.
 | `evoal-search-with-surrogate.sh` | `<execution-folder> <ol-file> <mll-file> <pre-trained.pson> <training-points.json> <output> [parameters]` | an optimisation with a trained surrogate and its training data |
 | `evoal-training.sh` | `<execution-folder> <mll-file> [parameters]` | the training of a surrogate ([Machine Learning Language](/docs/user/dsl/machine-learning-language/)) |
 | `evoal-pipeline.sh` | `<execution-folder> <generator-file> [parameters]` | a data pipeline ([Generator Language](/docs/user/dsl/generator-language/)) |
-| `evoal-arff-to-ddl.sh` | `<execution-folder> <input.arff> <output.ddl>` | derives a DDL file from an ARFF file ([ARFF](/docs/user/arff/)) |
-| `evoal-convert-arff.sh` | `<execution-folder> <input.arff> <specification.ddl> <output.json>` | converts an ARFF file to JSON |
+| `evoal-arff-to-ddl.sh` | `<execution-folder> <input.arff> <output.ddl> [parameters]` | derives a DDL file from an ARFF file ([ARFF](/docs/user/arff/)) |
+| `evoal-convert-arff.sh` | `<execution-folder> <input.arff> <specification.ddl> <output.json\|.csv\|.arff> [parameters]` | converts an ARFF file to JSON, CSV or ARFF |
 | `evoal-credits.sh` | see [Credits and Licences](/docs/user/credits-and-licences/) | lists the libraries and the literature |
 | `evoal-print-help.sh` | – | prints all parameters of EvoAl |
 

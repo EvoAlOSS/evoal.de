@@ -5,9 +5,10 @@ permalink: /docs/user/provenance-of-a-run/
 
 # Provenance of a Run
 
-Every search, training and pipeline run of EvoAl records what it used, so that you can verify its
-results later and repeat the run: the EvoAl build, the environment, the configuration files and
-the data files. It also writes the literature of the methods it used.
+Every search, training and pipeline run of EvoAl, and every run of the ARFF tools, records what
+it used, so that you can verify its results later and repeat the run: the EvoAl build, the
+environment, the configuration files and the data files. It also writes the literature of the
+methods it used.
 
 ## Where the record is
 
@@ -16,8 +17,11 @@ the data files. It also writes the literature of the methods it used.
 | Search (`evoal-search.sh`, `evoal-evaluate-search.sh`) | `<output>/<name of the OL file>/provenance/` | `citations.bib` in `<output>/<name of the OL file>/` |
 | Training (`evoal-training.sh`) | `provenance/<name of the MLL file>/` in the execution folder | `citations.bib` in the folder of the record |
 | Pipeline (`evoal-pipeline.sh`) | `provenance/<name of the generator file>/` in the execution folder | `citations.bib` in the folder of the record |
+| ARFF conversion (`evoal-convert-arff.sh`) | `provenance/<name of the output file>/` in the execution folder | `citations.bib` in the folder of the record |
+| DDL from an ARFF file (`evoal-arff-to-ddl.sh`) | `provenance/<name of the DDL file>/` in the execution folder | `citations.bib` in the folder of the record |
 
-A later run with the same configuration file replaces the record. The record is written when the
+A later run with the same configuration file, or for the ARFF tools with the same output file
+name, replaces the record. The record is written when the
 application finished without an error.
 
 ## What the record contains
@@ -50,6 +54,7 @@ citations the plugins ask for. For a search, see
   the types of its training (`definitions`) and of its prediction pipeline. A model file written
   before the types were recorded gives only the method and the prediction pipeline.
 - A **pipeline** run cites the types of its components, e.g. a copula or a Sobol' sequence.
+- A run of the **ARFF tools** cites EvoAl and WEKA, which reads the ARFF file.
 
 ## Repeating a run
 

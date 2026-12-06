@@ -61,7 +61,8 @@ specify learning-task {
 
 - **`input features`** — the data dimensions used as inputs to the model
 - **`output features`** — the data dimensions the model is trained to predict
-- **`learning from`** — a list of data files to train from
+- **`learning from`** — a list of data files to train from, JSON, CSV or ARFF by their
+  extension, also compressed (`data.csv.gz`)
 - **`testing with`** (optional) — a list of data files the trained model is
   [tested](#testing) on; the model never sees them while learning
 - **`assessing with`** (optional) — a list of [resampling schemes](#resampling) that assess the
