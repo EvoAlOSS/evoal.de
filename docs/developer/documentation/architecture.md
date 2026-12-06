@@ -25,7 +25,7 @@ flowchart LR
     surrogate.adaption
 
     core.arff --> core.main
-    core.junit --> core.main
+    core.main -.->|test| core.junit
 
     generator.main --> core.main
     generator.main --> optimisation.api
@@ -53,7 +53,7 @@ flowchart LR
 The module `core.main` contains the most fundamental concepts of EvoAl, such as the [Blackboard](/docs/developer/documentation/blackboard/), the CDI orchestration, model handling, and DSL handling. This module contains no optimisation or machine-learning-specific code to keep EvoAl as flexible as possible.
 
 ### core.junit
-The module `core.junit` contains some helpers for unit testing, such as resource loading, DSL configuration, and DSL loading from the `src/test/resources` folder (for regression testing).
+The module `core.junit` contains the helpers for unit tests: `LanguageHelper` loads and parses DSL files, `ResourceUtils` copies test resources into a folder. It depends only on the languages. core.main and the plugins use it in test scope (the dotted edge), see [Unit tests with DSL files](/docs/developer/extending-evoal/definitions/#unit-tests-with-dsl-files).
 
 ### releng.jacoco and releng.regressions
 The modules `releng.jacoco` and `releng.regressions` (not shown in the overview) are technical: `releng.jacoco` collects the code coverage of all modules, and `releng.regressions` runs the regressions and the examples of all plugins against a local release and compares their output with the stored references.

@@ -143,3 +143,38 @@ The [EvoAl template](https://github.com/EvoAlOSS/evoal-template) is a
 Maven project for a plugin of your own: the module declaration, `beans.xml`, a DL file, a
 component with a unit test, the credits and a usage example. A plugin of the core repository is registered as described in
 [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/#the-plugin).
+
+### Unit tests with DSL files
+
+The module `core.junit` of EvoAl loads the DSL files of a unit test. Add it in test scope (the
+template inherits the version of EvoAl from its parent `core.plugin`):
+
+```xml
+<dependency>
+    <groupId>de.evoal</groupId>
+    <artifactId>core.junit</artifactId>
+    <version>${project.parent.version}</version>
+    <scope>test</scope>
+</dependency>
+```
+
+`LanguageHelper` reads a file of the test's class path (`src/test/resources`) or parses a text.
+The extension of the file name selects the language (`ddl`, `dl`, `generator`, `mll`, `ol`):
+
+```java
+final OptimisationModule search = LanguageHelper.loadFromClasspath("com/example/search.ol");
+
+final DataDescriptionModule data = LanguageHelper.parse("data.ddl", """
+        module 'data' {
+            data:
+                quotient real data 'x';
+        }
+        """);
+```
+
+Both resolve all references, also those of imported files, and fail with the file, the line and
+the text of each syntax or linking error. `loadFromFile(path)` reads a file of the file system,
+whose imports still come from the class path, and the variants `loadFromClasspathAllowingErrors` and `parseAllowingErrors` return the module of
+a file that is broken on purpose. The helper does not validate the model: the checks of a run,
+e.g. of annotations and scales, are not applied. `ResourceUtils.copyFromClasspath` copies test
+resources into a folder for code that reads files.
