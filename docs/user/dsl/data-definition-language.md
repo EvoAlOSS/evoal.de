@@ -27,6 +27,9 @@ the following structure:
 <scale> <representation> data <name>;
 ```
 
+Data of a data type takes its scale from the type and is declared as
+`<representation> data <name> of type <type>;` (see [Data Types](#data-types)).
+
 ## Scales
 
 The scale describes the mathematical properties of a dimension's values. EvoAl supports four
@@ -38,6 +41,9 @@ scale types:
 | Ordinal    | `ordinal`  | Values have a defined order, but differences are not meaningful, e.g. rankings |
 | Cardinal   | `cardinal` | Values have a meaningful order and differences, but no true zero, e.g. temperatures in Celsius |
 | Quotient   | `quotient` | Values have a meaningful order, differences, and a true zero, e.g. distances |
+
+The scales follow Stevens (1946, https://doi.org/10.1126/science.103.2684.677): `cardinal` is
+his interval scale and `quotient` his ratio scale.
 
 ## Representation Types
 
@@ -75,6 +81,149 @@ Note that boundary annotations require the corresponding constraint definitions 
 ```text
 import "definitions" from 'de.evoal.core.constraints';
 ```
+
+## Data Types
+
+A data type gives several data the same scale and the same bounds, e.g. all temperatures in
+degrees Celsius. The types of a module are declared in a `types:` section before the `data:`
+section, and data uses a type with `of type`:
+
+```text
+<annotations> <scale> type <name>;
+<annotations> <representation> data <name> of type <type>;
+```
+
+```text
+import "definitions" from 'de.evoal.core.constraints';
+
+module 'coffee' {
+  types:
+    /**
+     * Temperatures in degrees Celsius, not below the absolute zero.
+     */
+    @LowerBoundary { 'boundary' := -273.15; 'inclusive' := true; }
+    cardinal type celsius;
+
+  data:
+    real data 'water temperature' of type celsius;
+    integer data 'room temperature' of type celsius;
+}
+```
+
+A type can be used in the module that declares it and in every module that imports this module
+with `import "data" from '<module>';`, e.g. the [SI unit types](#the-si-unit-types) of
+`de.evoal.core.si`.
+
+### What a Type Gives its Data
+
+- **The scale.** Data of a type has no scale keyword of its own
+  (`quotient real data 'x' of type meter;` is a syntax error): its scale is the scale of its
+  type. It counts wherever the scale of data counts, e.g. for `@RequiresScale` (see [constraint
+  annotations](/docs/user/dsl/definition-language/#constraint-annotations)) and for
+  [correlations](#correlations).
+- **The bounds.** The annotations `@LowerBoundary` and `@UpperBoundary` of the type (from
+  `de.evoal.core.constraints`) are bounds of every data of the type. Data may add its own
+  annotations, and on each side the tighter bound wins: data can narrow the bounds of its type
+  but not widen them. At the same value an exclusive bound is tighter than an inclusive one. If
+  the resulting bounds contradict each other, i.e. no value lies between them, EvoAl stops with
+  an error that names the data.
+
+The bounds of a type count as bounds of the data like the data's own: the optimisers use them,
+they satisfy `@RequiresBoundaries`, and the generator step
+[`constraint-validation`](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-the-data-description)
+checks them. Bounds need numbers, so EvoAl stops if boolean or string data has a type with
+bounds.
+
+### Real and Integer Data of a Type
+
+The representation (`real`, `integer`, …) belongs to the data, not to the type, so one type
+serves real and integer data. Real data takes the bounds of its type as they are. For integer
+data, the bounds of the type are rounded inwards to whole numbers and become inclusive: the
+lower bound is rounded up and the upper bound down, and an exclusive bound that is a whole
+number moves by one (`> 0` becomes `>= 1`). The rounded bounds allow the same integers as the
+original ones, e.g. the lower bound −273.15 of `celsius` becomes −273 (inclusive) for the integer
+data `'room temperature'` of the example above.
+
+The data's own bounds are not rounded, since they are written for that data. They must fit its
+representation: a bound of `0.5` on integer data stops EvoAl with an error that names the data.
+
+### The SI Unit Types
+
+The module `de.evoal.core.si` comes with EvoAl and declares units of the International System of
+Units (SI) as data types, after the SI Brochure (BIPM 2019, 9th edition,
+https://doi.org/10.59161/AUEZ1291):
+
+```text
+import "data" from 'de.evoal.core.si';
+```
+
+| Type | Quantity | Unit | Scale | Lower bound |
+| ---- | -------- | ---- | ----- | ----------- |
+| `second` | time interval (duration) | second (s) | `quotient` | 0 |
+| `meter` | length | metre (m) | `quotient` | 0 |
+| `kilogram` | mass | kilogram (kg) | `quotient` | 0 |
+| `ampere` | electric current | ampere (A) | `quotient` | none |
+| `kelvin` | thermodynamic temperature | kelvin (K) | `quotient` | 0 |
+| `mole` | amount of substance | mole (mol) | `quotient` | 0 |
+| `candela` | luminous intensity | candela (cd) | `quotient` | 0 |
+| `hertz` | frequency of a periodic phenomenon | hertz (Hz = s⁻¹) | `quotient` | 0 |
+| `newton` | force | newton (N = kg·m/s²) | `quotient` | none |
+| `pascal` | absolute pressure | pascal (Pa = N/m² = kg/(m·s²)) | `quotient` | 0 |
+| `speed` | speed, the magnitude of a velocity | metre per second (m/s) | `quotient` | 0 |
+| `area` | area | square metre (m²) | `quotient` | 0 |
+| `celsius` | Celsius temperature, t = T − 273.15 K | degree Celsius (°C) | `cardinal` | −273.15 |
+
+Every lower bound is inclusive, and no type has an upper bound. The scale follows Stevens
+(1946, https://doi.org/10.1126/science.103.2684.677): a quantity with a natural zero, whose
+ratios are meaningful, is `quotient`, and a quantity whose zero is a convention is `cardinal`.
+This is why `celsius` is cardinal although a degree Celsius is as large as a kelvin, and its
+lower bound is the absolute zero. A quantity that cannot be negative has the lower bound 0.
+`ampere` and `newton` have none, since they are signed: a current flows through a surface with
+a reference direction and is negative against it, and a component of a force is negative
+against its axis. For the magnitude of a force, give the data a lower bound of 0.
+
+Some related quantities need a type of their own, which the module does not declare: a point
+in time such as a date (its zero is a convention, so it is cardinal, unlike the duration
+`second`), a gauge pressure or a mechanical stress (both can be negative, unlike the absolute
+pressure `pascal`), and a component of a velocity (it can be negative, unlike `speed`). The
+type `meter` keeps the US spelling of the metre.
+
+The following module declares real and integer data of SI types and narrows the bounds of two
+of them:
+
+```text
+import "definitions" from 'de.evoal.core.constraints';
+import "data" from 'de.evoal.core.si';
+
+module 'si-units' {
+  data:
+    real data 'temperature' of type kelvin;
+    real data 'room temperature' of type celsius;
+    integer data 'rounded temperature' of type celsius;
+    real data 'force' of type newton;
+
+    @LowerBoundary { 'boundary' := 0.0; 'inclusive' := true; }
+    real data 'magnitude of the force' of type newton;
+
+    @UpperBoundary { 'boundary' := 2.0; 'inclusive' := true; }
+    integer data 'length' of type meter;
+}
+```
+
+| Data | Representation | Bounds |
+| ---- | -------------- | ------ |
+| `'temperature'` | real | at least 0 |
+| `'room temperature'` | real | at least −273.15 |
+| `'rounded temperature'` | integer | at least −273 |
+| `'force'` | real | none |
+| `'magnitude of the force'` | real | at least 0 (its own bound) |
+| `'length'` | integer | 0 (from `meter`) to 2 (its own bound) |
+
+The import of `de.evoal.core.constraints` is only needed for the data's own annotations.
+
+Before EvoAl 2027.4.0, the types of `de.evoal.core.si` stated their bounds as statements
+(`with constraints: value >= 0.0`), which gave the optimisers no bounds, `ampere` and `newton`
+could not be negative, and `newton` was cardinal.
 
 ## Constraints
 
