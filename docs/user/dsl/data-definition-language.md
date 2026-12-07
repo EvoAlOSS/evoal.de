@@ -354,6 +354,9 @@ module search {
   searched; strings, longs and floats cannot.
 - The scale of an attribute is the annotation `https://evoal.de/v202704/models/core/scale` with
   the detail `scale` (e.g. `ordinal`); without it the attribute is nominal.
+- An annotation of an attribute or reference whose source starts with `https://evoal.de/` but is
+  unknown is probably misspelled. EvoAl ignores it and logs a warning, which you see with the
+  logging level `warn` (`EVOAL_LOGGING=warn`).
 - A plugin that brings generated Java code for the metamodel registers its packages; a listed
   file with the namespace URI of such a package is then only compared with it, and the models
   consist of the generated classes.

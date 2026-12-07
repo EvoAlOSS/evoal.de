@@ -84,17 +84,18 @@ Wherever a value is expected, you can write an expression instead of a single nu
 - **SI prefixes:** an SI prefix after a number scales it, directly or after a space: `100µ` and
   `100 µ` are 0.0001, `2.5k` is 2500, and `5M` is 5000000. A whole result stays an integer.
 
-  | Prefix | `Y`  | `Z`  | `E`  | `P`  | `T`  | `G` | `M` | `k` | `h` | `da` |
-  |--------|------|------|------|------|------|-----|-----|-----|-----|------|
-  | Factor | 10²⁴ | 10²¹ | 10¹⁸ | 10¹⁵ | 10¹² | 10⁹ | 10⁶ | 10³ | 10² | 10¹  |
+  | Prefix | `Q`  | `R`  | `Y`  | `Z`  | `E`  | `P`  | `T`  | `G` | `M` | `k` | `h` | `da` |
+  |--------|------|------|------|------|------|------|------|-----|-----|-----|-----|------|
+  | Factor | 10³⁰ | 10²⁷ | 10²⁴ | 10²¹ | 10¹⁸ | 10¹⁵ | 10¹² | 10⁹ | 10⁶ | 10³ | 10² | 10¹  |
 
-  | Prefix | `d`  | `c`  | `m`  | `µ`  | `n`  | `p`   | `f`   | `a`   | `z`   | `y`   |
-  |--------|------|------|------|------|------|-------|-------|-------|-------|-------|
-  | Factor | 10⁻¹ | 10⁻² | 10⁻³ | 10⁻⁶ | 10⁻⁹ | 10⁻¹² | 10⁻¹⁵ | 10⁻¹⁸ | 10⁻²¹ | 10⁻²⁴ |
+  | Prefix | `d`  | `c`  | `m`  | `µ`  | `n`  | `p`   | `f`   | `a`   | `z`   | `y`   | `r`   | `q`   |
+  |--------|------|------|------|------|------|-------|-------|-------|-------|-------|-------|-------|
+  | Factor | 10⁻¹ | 10⁻² | 10⁻³ | 10⁻⁶ | 10⁻⁹ | 10⁻¹² | 10⁻¹⁵ | 10⁻¹⁸ | 10⁻²¹ | 10⁻²⁴ | 10⁻²⁷ | 10⁻³⁰ |
 
   Micro may be written with the micro sign `µ` or the Greek letter `μ`. Exa needs a space
   (`2 E`), since `2E` starts an exponent. Any other name after a number is an error, e.g.
-  `100 kg`.
+  `100 kg`. The VS Code extension does not know `Q`, `R`, `r` and `q` yet and marks them as
+  errors.
 - **Single letters are names:** the prefixes are no keywords, so `k`, `c` or `E` can name a type,
   a data or a loop variable without quotes. The VS Code extension does not know this yet and marks
   such names as errors, and quoted names (`'k'`) work everywhere.
