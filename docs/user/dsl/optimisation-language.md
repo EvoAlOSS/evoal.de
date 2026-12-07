@@ -368,7 +368,8 @@ The `comparator` finally compares the fitness of two candidates.
 weights are not negative and at least one is greater than 0. With
 `normalise := true` (the default), the weights are divided by their sum, which only changes the
 scale of the fitness, not the order of the candidates. The scale matters for simulated
-annealing and threshold accepting, which compare fitness differences.
+annealing and threshold accepting, which compare fitness differences and need a fitness with
+one component.
 
 A weighted sum cannot find candidates on a part of the Pareto front that is not convex,
 whatever the weights are (Das and Dennis 1997, https://doi.org/10.1007/BF01197559). The
@@ -1277,8 +1278,8 @@ show the movers, the topologies, and the ARPSO swarm.
 
 #### Local Search
 
-Local search algorithms start from one or more candidates and iteratively move to neighbouring
-solutions. EvoAl supports hill climbing, threshold accepting, and simulated annealing as
+A local search starts from one candidate and iteratively moves to a neighbouring solution. EvoAl
+supports hill climbing, threshold accepting, and simulated annealing as
 accepting strategies under the `local-search` algorithm. Import
 `de.evoal.optimisation.local_search.optimisation` to use this algorithm. Since threshold
 accepting and simulated annealing also move to worse candidates, the last candidate is not
@@ -1304,7 +1305,7 @@ The key parameters are:
 | ------------------------------ | --------------------------------------------------------------- |
 | `neighbour-choosing-strategy`  | Strategy for identifying and evaluating neighbouring solutions  |
 | `accepting-strategy`           | Strategy for deciding whether to move to a neighbouring solution |
-| `initialisation`               | Starting candidate or candidates                                |
+| `initialisation`               | Source of the start: the search uses its first candidate        |
 | `comparator`                   | How candidates are ranked against each other                    |
 | `optimisation-function`        | The function used to evaluate candidates                        |
 | `stopping-criteria`            | Conditions under which the algorithm stops                      |
@@ -1313,11 +1314,12 @@ The key parameters are:
 ##### Neighbour Choosing Strategy
 
 The neighbour choosing strategy controls how the algorithm explores the neighbourhood of the
-current candidate. The `manual-strategy` searches in all directions by increasing or decreasing
-each variable by a fixed step size:
+current candidate. The `moore-neighbourhood` searches in all directions: it decreases every
+numeric variable by its step size, keeps it, or increases it. All combinations except the
+unchanged candidate are neighbours:
 
 ```text
-'neighbour-choosing-strategy' := 'manual-strategy' {
+'neighbour-choosing-strategy' := 'moore-neighbourhood' {
   'step-size' := [
     'variable' { var := data 'x:0'; val := 0.1; },
     'variable' { var := data 'x:1'; val := 0.1; }
@@ -1325,6 +1327,16 @@ each variable by a fixed step size:
   'neighbour-order' := 'neighbour-order.random';
 };
 ```
+
+- `'step-size'` has an entry for every variable, at most 19. `m` variables that can change give
+  `3^m - 1` neighbours.
+- Variables that are not numeric, e.g. boolean ones, and variables with a step size of 0 keep
+  their value. The value of the entry of a non-numeric variable is not used.
+- Neighbours outside the boundaries of a variable are skipped. If no neighbour is left, the search
+  ends.
+
+The name comes from cellular automata (Zaitsev 2017, https://doi.org/10.1016/j.tcs.2016.11.002).
+Before EvoAl 2027.4.0, it was `manual-strategy`.
 
 Hill climbing and threshold accepting move to the first neighbour that the accepting strategy
 accepts. The parameter `neighbour-order` decides in which order the neighbours are offered:
@@ -1348,18 +1360,26 @@ solve the same problem with each of them.
 
 ###### Hill Climbing
 
-Accepts only better neighbours. The search ends in the first local minimum:
+Accepts only better neighbours and moves to the first one ("first improvement", Hoos and Stützle
+2005, https://doi.org/10.1016/B978-155860872-6/50019-6). If no neighbour is better, the search
+ends in a local optimum:
 
 ```text
 'accepting-strategy' := 'hill-climber' {};
 ```
 
+With noise, a later evaluation could find a rejected neighbour better after all. The search ends
+nevertheless, also with the evaluation strategies `resampling` and `re-evaluation`. The same holds
+for threshold accepting.
+
 ###### Threshold Accepting
 
-Accepts better and equal neighbours, and a worse neighbour if it is worse than the current
-solution by less than a threshold. The threshold decreases over time according to a decreasing
-function. If all neighbours of an iteration are rejected, the search ends, because the threshold
-only falls and the neighbours would be rejected in every later iteration, too:
+Accepts a better neighbour, and a worse neighbour if it is worse than the current solution by less
+than a threshold (Dueck and Scheuer 1990, https://doi.org/10.1016/0021-9991%2890%2990201-B). An equal
+neighbour is accepted as long as the threshold is above 0. The threshold decreases over time
+according to a decreasing function. If all neighbours of an iteration are rejected, the search
+ends, because the threshold only falls (Nissen and Paul 1995,
+https://doi.org/10.1007/BF01719267):
 
 ```text
 'accepting-strategy' := 'threshold-accepting' {
@@ -1370,12 +1390,15 @@ only falls and the neighbours would be rejected in every later iteration, too:
 
 ###### Simulated Annealing
 
-As in the textbook version, every iteration tests a single neighbour, chosen at random. A better
-neighbour is always accepted, a worse one with the probability `exp(-Δ / T)`, which decreases as
-the temperature `T` cools. If the neighbour is rejected, the search keeps its candidate and tries
-again in the next iteration at a lower temperature until a stopping criterion is met. Since every
-iteration evaluates only one neighbour, simulated annealing needs many iterations (the example uses
-3000). The cooling schedule and acceptance probability function are configurable:
+Every iteration tests a single neighbour, chosen at random. A better or equal neighbour is always
+accepted, a worse one with the probability `exp(-Δ / T)`, which decreases as the temperature `T`
+cools (`metropolis-criterion`, Metropolis et al. 1953, https://doi.org/10.1063/1.1699114). At a
+temperature of 0, no worse neighbour is accepted. If the neighbour is rejected, the search keeps
+its candidate and tries again in the next iteration at a lower temperature until a stopping
+criterion is met. The original versions test many neighbours at each temperature (Kirkpatrick et
+al. 1983, https://doi.org/10.1126/science.220.4598.671, Černý 1985,
+https://doi.org/10.1007/BF00940812). EvoAl tests one, so simulated annealing needs many iterations
+(the example uses 3000):
 
 ```text
 'accepting-strategy' := 'simulated-annealing' {
@@ -1383,20 +1406,34 @@ iteration evaluates only one neighbour, simulated annealing needs many iteration
   'decreasing-function' := 'geometric-decrease' {
     'decrease-rate' := 0.95;
   };
-  'acceptance-probability' := 'exponential-probability' {};
+  'acceptance-probability' := 'metropolis-criterion' {};
 };
 ```
 
-The available decreasing functions are:
+Before EvoAl 2027.4.0, the `metropolis-criterion` was called `exponential-probability`.
+
+##### Decreasing Functions
+
+They lower the threshold or the temperature. `T(k)` is the value after `k` iterations, `T0` the
+initial value:
 
 | Function               | Description                                                           |
 | ---------------------- | --------------------------------------------------------------------- |
 | `linear-decrease`      | Reduces the value by a fixed amount each iteration, so that it reaches 0 after `iterations` iterations: `T(k) = T0 - k · T0 / iterations` |
 | `geometric-decrease`   | Multiplies the value by a `decrease-rate` each iteration: `T(k) = T(k-1) · rate`. A rate below `1.0` causes gradual cooling |
-| `arithmetic-decrease`  | Reduces the value by a growing amount: `T(k) = T(k-1) - rate · k`     |
+| `arithmetic-decrease`  | Reduces the value by `rate` each iteration, not below 0: `T(k) = T(k-1) - rate`. The same line as `linear-decrease`, given by its slope instead of its end |
 | `logarithmic-decrease` | `T(k) = T0 / ln(k + e)`, i.e., it starts at `T0` and falls slowly      |
-| `exponential-decrease` | `T(k) = T0 · exp(-k^(1/N))` for `N` search variables                  |
 
+The sources are Nourani and Andresen 1998 (linear, https://doi.org/10.1088/0305-4470/31/41/011),
+Kirkpatrick et al. 1983 (geometric, https://doi.org/10.1126/science.220.4598.671), Franzin and
+Stützle 2019 (arithmetic, https://doi.org/10.1016/j.cor.2018.12.015), and Geman and Geman 1984 and
+Hajek 1988 (logarithmic, https://doi.org/10.1109/TPAMI.1984.4767596,
+https://doi.org/10.1287/moor.13.2.311). What the literature calls exponential cooling is
+`geometric-decrease`. Before EvoAl 2027.4.0, `arithmetic-decrease` subtracted `rate · k` in
+iteration `k`, and there was an `exponential-decrease`.
+
+The settings are checked when the configuration is loaded: `rate` and `initial-threshold` must not
+be negative, `initial-temperature` must be above 0, and `decrease-rate` from 0 to 1.
 
 
 #### Random Search
@@ -1705,7 +1742,7 @@ module 'search' {
   }
 
   configure 'local-search' for 'example-search' {
-    'neighbour-choosing-strategy' := 'manual-strategy' {
+    'neighbour-choosing-strategy' := 'moore-neighbourhood' {
       'step-size' := [
         'variable' { var := data 'x:0'; val := 0.01; },
         'variable' { var := data 'x:1'; val := 0.01; }
@@ -1717,7 +1754,7 @@ module 'search' {
       'decreasing-function' := 'geometric-decrease' {
         'decrease-rate' := 0.95;
       };
-      'acceptance-probability' := 'exponential-probability' {};
+      'acceptance-probability' := 'metropolis-criterion' {};
     };
 
     'initialisation' := 'specify-candidates' {

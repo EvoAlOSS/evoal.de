@@ -61,7 +61,7 @@ The genotype defines how a [candidate](#candidate) is represented internally in 
 Goodness-of-fit measures evaluate how well a trained [surrogate model](#surrogate-function) fits the training data and, with `testing with [...]`, how well it predicts held-out test data. Examples include R² and RMSE. GoF measures are configured in the [Machine Learning Language](/docs/user/dsl/machine-learning-language/) using the `specify gof` block.
 
 ##### Local Search
-Local search is an [optimisation algorithm](#optimisation-algorithm) that starts from one or more [candidates](#candidate) and iteratively moves to neighbouring solutions. EvoAl supports hill climbing, threshold accepting and simulated annealing as accepting strategies within its local search implementation.
+Local search is an [optimisation algorithm](#optimisation-algorithm) that starts from one [candidate](#candidate) and iteratively moves to neighbouring solutions. EvoAl supports hill climbing, threshold accepting and simulated annealing as accepting strategies within its local search implementation.
 
 ##### Machine Learning Language (MLL)
 The Machine Learning Language is the EvoAl DSL used to configure the training of [surrogate models](#surrogate-function). It specifies the input and output features, the model type, goodness-of-fit measures, and the learning and prediction pipelines. MLL files use the `.mll` file ending. See the [MLL documentation](/docs/user/dsl/machine-learning-language/) for details.

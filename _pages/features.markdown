@@ -48,7 +48,7 @@ checks cover them as well.
 | NSGA-II | Multi-objective optimisation with non-dominated sorting and crowding distance. |
 | CMA-ES | Full or diagonal covariance, IPOP and BIPOP restarts. |
 | [Particle swarm optimisation](/docs/user/optimisers/particle-swarm-optimiser/) | Inertia weight, constriction factor, fully informed particle swarm (FIPS), attractive–repulsive PSO, global and ring topologies. |
-| Local search | Hill climbing, simulated annealing and threshold accepting with linear, geometric, logarithmic and exponential cooling. |
+| Local search | Hill climbing, simulated annealing and threshold accepting with linear, arithmetic, geometric (exponential) and logarithmic cooling. |
 | [Genetic programming](/docs/user/optimisers/genetic-programming/) | Symbolic regression with ramped half-and-half initialisation, subtree crossover and subtree mutation. |
 | Random search | Uniform samples of the search space, the baseline of every comparison. |
 
