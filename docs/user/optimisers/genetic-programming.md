@@ -102,9 +102,10 @@ when the error is minimised.
 
 ## Check `'uses-variable'`
 
-`'uses-variable' { model := data 'f'; count := 1; }` fails a new candidate whose expression uses
-fewer than `count` different variable types, e.g. a constant expression. Its reactions are
-`warn`, `replace` and `resample`.
+`'uses-variable' { model := data 'f'; count := 1; reaction := ...; 'replacement-source' := ...; }`
+fails a new candidate whose expression uses fewer than `count` different variable types, e.g. a
+constant expression. Its reactions are `warn`, `replace` and `resample`. A `'random-population'`
+as `'replacement-source'` needs a `method`, e.g. the one of the `'initialisation'`.
 
 ## Example
 

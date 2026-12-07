@@ -258,6 +258,27 @@ first one that is used up stops the search:
 ];
 ```
 
+A search has at most one budget per counted evaluations, also inside `any-of` or `all-of`. Two
+budgets that count the same evaluations end the search at its start with an error.
+
+If the budget runs out in the middle of an iteration, `'exhaustion'` decides what happens:
+
+- `'budget-exhaustion.finish-iteration'` (default): the iteration is finished, so the search can
+  use a few more evaluations than the budget. The search stops after the iteration.
+- `'budget-exhaustion.cut-off'`: the search never uses more evaluations than the budget. It stops
+  at once and records the interrupted iteration. Its ranks hold the population as it was before
+  the iteration, e.g. without the offspring of an evolutionary algorithm. The candidates that the
+  iteration evaluated within the budget still compete for the best candidate so far. The steps
+  version of the memory model (`'memory-model' { 'steps' := true; }`, see
+  [Documentation](#documentation)) holds all of them, the final version only the one that becomes
+  the best candidate so far. The iteration has the metric `interrupted` with the value 1.
+
+```text
+'stopping-criteria' := [
+  'evaluation-budget' { 'maximum-evaluations' := 300; 'exhaustion' := 'budget-exhaustion.cut-off'; }
+];
+```
+
 `target-value` measures how many iterations and evaluations an algorithm needs to get close to
 a known optimum, e.g. "stop after 1000 iterations or as soon as `y:0` is below 0.001":
 
@@ -506,10 +527,12 @@ of new candidates with the reactions `warn` and `resample` (a candidate that is 
 its distribution would bias its update); random search and particle swarm optimisation offer
 none yet.
 
-Replacements come from `'replacement-source'` (any initialisation strategy; default
-`'random-population' {}`). With `'random-population'` every replacement is a new random
-candidate; `'specify-candidates'` and `'candidates-from-file'` repeat their candidates, which
-the log warns about.
+Replacements come from `'replacement-source'` (any initialisation strategy). Every check states
+it, also one that never replaces, but only the reaction `replace` and a `replace` fallback of a
+repair use it. With `'random-population'` every replacement is a new random candidate. In a
+search space with models, the `'random-population'` needs a `method`, as in the
+`'initialisation'`. `'specify-candidates'` and `'candidates-from-file'` repeat their candidates,
+which the log warns about.
 
 | Check         | Check point | Reactions          | Fails a candidate                                         |
 | ------------- | ----------- | ------------------ | --------------------------------------------------------- |
@@ -565,7 +588,7 @@ does not declare is rejected; a group that nothing handles is reported as a warn
 
 | Handling                                     | Where                     | Effect |
 | -------------------------------------------- | ------------------------- | ------ |
-| `constraint-check { group; reaction; ... }`  | `'candidate-checks'`      | Tests new candidates before their evaluation; only groups without constraints on objectives |
+| `constraint-check { group; reaction; 'replacement-source'; ... }` | `'candidate-checks'` | Tests new candidates before their evaluation, only groups without constraints on objectives |
 | `constraint-penalty { group; weight; }`      | `'fitness-pipeline'`      | Static penalty: adds `weight` times the violation to every fitness component |
 | `feasibility-comparator { group; }`          | `'comparator'`            | Feasible before infeasible; two feasible by fitness, two infeasible by violation (K. Deb, 2000) |
 | `epsilon-comparator { group; epsilon; }`     | `'comparator'`            | Like the feasibility rules, but a violation up to `epsilon` counts as feasible, and equal violations are compared by fitness (Takahama and Sakai, 2006) |
@@ -588,6 +611,7 @@ default, keeps the unrepaired candidate; `replace`; `resample`).
   'constraint-check' {
     group := "budget";
     reaction := 'check-reaction.repair';
+    'replacement-source' := 'random-population' {};
     repair := 'projection-repair' {};
     'repair-fallback' := 'check-reaction.replace';
     'maximum-attempts' := 3;
@@ -631,8 +655,8 @@ document := [
 | `memory-model`                 | `memory-model/*.json`              | The whole run: candidates with objectives and fitness, their origin, ranks, metrics, and the best candidate so far (`bestSoFar`) |
 | `model-xmi`                    | `models/<data>/*.xmi`              | The models of structured data of an Ecore metamodel as XMI files (see below) |
 | `reference-values-per-individual` | `reference-values-per-individual.csv` | The values of a reference function at the candidates of `candidates-per-iteration` (see below) |
-| `stopping-per-candidates-per-generation` | `stopping-per-candidates-per-generation.csv` | Per iteration: which of the given stopping `criteria` are satisfied (1 or 0) |
-| `stopping-per-candidates-per-iteration` | `stopping-per-candidates-per-iteration.csv` | Per iteration and candidate: which of the given candidate-based stopping `criteria` are satisfied |
+| `stopping-criteria-per-iteration` | `stopping-criteria-per-iteration.csv` | Per iteration: which of the given stopping `criteria` are satisfied (1 or 0), see below |
+| `stopping-criteria-per-individual` | `stopping-criteria-per-individual.csv` | Per iteration and member of the population: which of the given `criteria` it satisfies (1 or 0), only criteria that judge single candidates such as `target-value`, see below |
 | `none`                         | nothing                            | Disables the output                                   |
 
 The CSV writers show the objectives (the output of the optimisation function). The
@@ -786,6 +810,32 @@ uses no evaluation budget, is neither a real nor a surrogate evaluation, and the
 change when the writer is added. The number of reference evaluations is the execution metric
 `evaluations.reference` of the memory model. The reference has to be deterministic: a function
 that draws random numbers during its evaluation (e.g. `random-fitness`) fails as reference.
+
+`stopping-criteria-per-iteration` and `stopping-criteria-per-individual` show when stopping
+criteria would be met without stopping the search. They check their own `criteria`, which do
+not affect the run: the search stops by its `'stopping-criteria'` only, and an
+`evaluation-budget` in a writer does not limit the evaluations. The column `criterion-<n>` holds
+1 if the n-th criterion is met and 0 otherwise. `stopping-criteria-per-iteration` writes one row
+per iteration with the column `iteration`. `stopping-criteria-per-individual` writes one row per
+member of the population with the columns `iteration` and `individual-id` and takes only
+criteria that judge single candidates, today `target-value`: a candidate meets it if it is
+feasible and strictly better than the target. Both need at least one criterion.
+
+```text
+document [
+  'stopping-criteria-per-iteration' {
+    criteria := [ stagnation { iterations := 20; measure := 'best-fitness' {}; },
+                  'target-value' { 'objective' := data 'y:0'; 'target' := 0.001; } ];
+  },
+  'stopping-criteria-per-individual' {
+    criteria := [ 'target-value' { 'objective' := data 'y:0'; 'target' := 0.001; } ];
+  }
+].
+```
+
+If a CSV file cannot be written, e.g. on a full disk, the search goes on. EvoAl logs an error
+and writes no further rows to this file, also not in the later runs of
+`heuristic-search-evaluation`, so the file has no gap.
 
 ### Literature of a run
 Every run writes `citations.bib` into its output folder (`<output>/<name of the OL file>/`),

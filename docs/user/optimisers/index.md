@@ -63,7 +63,7 @@ of the Optimisation Language describes them in detail.
 
 EvoAl evaluates the candidates of an iteration on several threads. The number of threads
 is set with the environment variable `EVOAL_THREADS` of the start scripts or with the
-command-line option `-Bcore:evaluation-threads=<n>`; the default is the number of
+command-line option `-Bcore:evaluation-threads=<n>`. The default is the number of
 processors:
 
 ```bash
@@ -71,13 +71,14 @@ EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output
 ```
 
 The result does not depend on the number of threads: with the same seed (`EVOAL_SEED`),
-a search gives the same output with 1 or 64 threads. Random search, particle swarm
-optimisation and CMA-ES evaluate in parallel; local search evaluates one neighbour after the other.
-Optimisation functions that are not thread-safe are evaluated one after the other. A
-surrogate is thread-safe if its prediction pipeline is: every model of EvoAl, the
-preparation steps with fitted parameters and `'model-prediction'` are thread-safe; a
-surrogate whose predicting use case contains another step is evaluated one after the
-other. Details are in the [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#parallel-evaluation).
+a search gives the same output with 1 or 64 threads. Random search, the evolutionary
+algorithm (also with genetic programming), particle swarm optimisation and CMA-ES evaluate
+in parallel, local search evaluates one neighbour after the other. Several samples of a
+noisy evaluation are evaluated in parallel as well. Optimisation functions that are not
+thread-safe are evaluated one after the other. A surrogate is thread-safe if its prediction
+pipeline is: every model of EvoAl, the preparation steps with fitted parameters and
+`'model-prediction'` are thread-safe. A surrogate whose predicting use case contains another
+step is evaluated one after the other. Details are in the [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#parallel-evaluation).
 
 ## Initial Population Generation
 All population-based optimisation algorithms require an initial population. The generation of this population depends on your use case, and different strategies can be followed. The most straightforward approach is to generate the individuals randomly.
