@@ -26,11 +26,9 @@ A data declaration reads like the description in a paper:
 /**
  * Month of the year, coded by the ordinal number of the month.
  */
-ordinal integer data month
-with constraints:
-  value >= 1;
-  value <= 12;
-;
+@LowerBoundary { boundary := 1; }
+@UpperBoundary { boundary := 12; }
+ordinal integer data month;
 ```
 
 ## Checked configurations

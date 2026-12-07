@@ -392,10 +392,9 @@ step logs how many passed rows violated each constraint) and `stop` (EvoAl stops
 the violated constraint). If a row violates several constraints, `stop` takes precedence over
 `drop`, and `drop` over `keep`.
 
-EvoAl stops before generating data if a constraint compares data the step does not read, if a
-constraint is an equality (generated data almost never satisfies it exactly; compute the dependent
-data in a step instead), or if a data description has a constraint that is no annotation
-(`with constraints: ...`). EvoAl never checks the data description on its own; only a
+EvoAl stops before generating data if a constraint compares data the step does not read or if a
+constraint is an equality. Generated data almost never satisfies an equality exactly, so compute the
+dependent data in a step instead. EvoAl never checks the data description on its own, only a
 `constraint-validation` step does. The example `generator-constraints` keeps the normally
 distributed points that lie in the triangle `x >= 0`, `y >= 0`, `x + y <= 1`.
 

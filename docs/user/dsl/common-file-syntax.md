@@ -67,6 +67,10 @@ Some examples:
 If you need more expressive names, EvoAl allows any character sequence as long as you enclose it in
 single quotes. For example, `'my special name'` is a valid name in EvoAl.
 
+A keyword of the language, e.g. `data` or `type`, needs the quotes as well to be a name. `value` and
+`tree` are no keywords since EvoAl 2027.4.0. The VS Code extension still marks `value` without
+quotes as an error, and quoted names (`'value'`) work everywhere.
+
 ## Numbers and Arithmetic
 
 Wherever a value is expected, you can write an expression instead of a single number, e.g.

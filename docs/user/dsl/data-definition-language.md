@@ -223,7 +223,8 @@ The import of `de.evoal.core.constraints` is only needed for the data's own anno
 
 Before EvoAl 2027.4.0, the types of `de.evoal.core.si` stated their bounds as statements
 (`with constraints: value >= 0.0`), which gave the optimisers no bounds, `ampere` and `newton`
-could not be negative, and `newton` was cardinal.
+could not be negative, and `newton` was cardinal. EvoAl 2027.4.0 removes `with constraints:`.
+Write the bounds of your own data and types as annotations instead.
 
 ## Constraints
 
@@ -244,6 +245,10 @@ module search {
     'standard-deviation'(data 'x:0', 0.05);
 }
 ```
+
+The section contains only such declarations. Anything else, e.g. `data 'x:0' < 1.0;` or two
+declarations joined by `AND`, is a syntax error. Before EvoAl 2027.4.0, EvoAl ignored it or read
+only the first declaration.
 
 `'standard-deviation'` declares the measurement uncertainty of a dimension, which the
 `'tolerance-measure'` uses. How the optimisers measure and handle the groups is described in the

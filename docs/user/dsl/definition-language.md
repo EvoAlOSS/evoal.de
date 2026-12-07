@@ -160,7 +160,7 @@ before the run starts:
 | `@MinimumNumberOfElements { bound := n; }` | an array | has at least `n` elements |
 | `@MaximumNumberOfElements { bound := n; }` | an array | has at most `n` elements |
 | `@Scale { scale := 'measurement-scale.cardinal'; }` | an attribute | no check; states the scale of measurement of the attribute (see below) |
-| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0`. It can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
+| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0` (see [below](#reading-attributes-with-self)). It can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
 | `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean or string data as listed |
 | `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean data is always bounded |
@@ -186,17 +186,6 @@ A configuration that violates one stops with the file, the line, the path of the
 the data or the selection, e.g. "'particle-swarm-optimisation' needs data of at least cardinal
 scale, but 'x:1' is ordinal". Alternatives of `@Requires` are a union in the path; several
 annotations on a type must all hold.
-
-An attribute that is optional and has no default has no value when a configuration does not set
-it, so `self.'a'` cannot be read then. `exists(path "a")` tells whether it has a value, and
-`AND`/`OR` stop at the operand that decides the result (see [Logic and
-Comparison](/docs/user/dsl/common-file-syntax/#logic-and-comparison)), e.g. for CMA-ES:
-
-```
-@MultiVariateConstraint { 'expression' := !exists(path "parent-number") OR !exists(path "population-size")
-                                          OR 2 * self.'parent-number' <= self.'population-size'; }
-type 'cma-es' extends 'algorithm' { … }
-```
 
 The number of fitness components follows from the goals of the problem and the steps of the
 `'fitness-pipeline'` (a scalarisation such as `'weighted-sum'` makes one), so
@@ -225,6 +214,42 @@ The step `'constraint-validation'` of the
 [generator language](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-the-data-description) checks the same annotations on every generated row and
 chooses its reaction by the severity.
 
+### Reading attributes with self
+In a `@MultiVariateConstraint`, `self` is the instance that is checked:
+
+| Reference | Reads |
+|---|---|
+| `self.'a'` | the attribute `a` of the instance, also one that its type inherits |
+| `self.'a'.'b'` | the attribute `b` of the instance in the attribute `a` |
+
+For example, a constraint can compare its own attribute with one of the instance in `range`:
+
+```
+@MultiVariateConstraint { 'expression' := self.'start' >= self.'range'.'lower'; }
+type 'sampler' {
+  start : real;
+  range : instance 'range';
+}
+```
+
+An attribute that a configuration does not set has its default. Every name must be an attribute of
+the type before it, so `self` does not reach the elements of an array or an attribute that only a
+subtype has. Use a [path expression](#path-expressions) for those. `self` can only be used in
+annotations on a type. Anything else is an error when EvoAl loads the file.
+
+An attribute that is optional and has no default has no value when a configuration does not set
+it, so `self.'a'` cannot be read then. `exists(path "a")` tells whether it has a value, and
+`AND`/`OR` stop at the operand that decides the result (see [Logic and
+Comparison](/docs/user/dsl/common-file-syntax/#logic-and-comparison)), e.g. for CMA-ES:
+
+```
+@MultiVariateConstraint { 'expression' := !exists(path "parent-number") OR !exists(path "population-size")
+                                          OR 2 * self.'parent-number' <= self.'population-size'; }
+type 'cma-es' extends 'algorithm' { … }
+```
+
+Before EvoAl 2027.4.0, `self` did not find inherited attributes, and `self.'a'.'b'` read the
+attribute `b` of the *type* `a`.
 
 ### Annotations of model attributes
 When a DL type describes a model that is searched (structured data `data 'x' of instance T` in the

@@ -136,22 +136,14 @@ module weather {
       * Average air temperature for the weather data
       *   set, measured in °C.
       */
-    cardinal real data temperature
-    with constraints:
-      value > -273.15;
-      value < 1k;
-    ;
+    cardinal real data temperature;
 
     /**
      * Month of the year, coded by the ordinal number of
      *   the month. January is represented by 1 and
      *   December is represented by 12, respectively.
      */
-    ordinal integer data month
-    with constraints:
-      value >= 1;
-      value <= 12;
-    ;
+    ordinal integer data month;
 
     /**
      * City of the measure temperature, represented by
@@ -177,7 +169,12 @@ Click `Open` and then `Finish`. Afterwards, you can add the
 ```
 import "definitions" from 'de.evoal.core.constraints';
 ```
-to your .ddl file.
+to your .ddl file and restrict the values of your data, for instance:
+```
+@LowerBoundary { boundary := 1; }
+@UpperBoundary { boundary := 12; }
+ordinal integer data month;
+```
 
 
 ![](/docs/user/installation/screenshot-41.png)
