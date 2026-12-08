@@ -32,7 +32,7 @@ optimisation algorithm (see [Writing an Optimisation Algorithm](/docs/developer/
 Its documentation comments describe the component for the users.
 
 ```text
-import "definitions" from de.evoal.optimisation.core;
+import "definitions" from 'de.evoal.optimisation.core';
 
 module com.example.functions {
   /**

@@ -22,8 +22,8 @@ An MLL file consists of imports and a module. Inside the module, you provide the
 learning task and the model. All other sections are optional, but their order is fixed:
 
 ```text
-import "definitions" from de.evoal.surrogate.ml;
-import "data" from surrogate;
+import "definitions" from 'de.evoal.surrogate.ml';
+import "data" from 'surrogate';
 
 module training {
   specify learning-task { ... }
@@ -691,11 +691,11 @@ uses the default learning, predicting and testing use cases:
 
 ```text
 import "definitions" from 'de.evoal.pipeline.base';
-import "definitions" from de.evoal.surrogate.ml;
+import "definitions" from 'de.evoal.surrogate.ml';
 import "definitions" from 'de.evoal.surrogate.pipeline';
-import "definitions" from de.evoal.surrogate.smile.ml;
+import "definitions" from 'de.evoal.surrogate.smile.ml';
 
-import "data" from surrogate;
+import "data" from 'surrogate';
 
 module 'training' {
   specify learning-task {

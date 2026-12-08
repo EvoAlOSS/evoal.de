@@ -21,7 +21,7 @@ An OL file consists of imports and a module. The module contains a problem speci
 algorithm configuration, or both:
 
 ```text
-import "definitions" from de.evoal.optimisation.core;
+import "definitions" from 'de.evoal.optimisation.core';
 
 module com.example {
   specify problem 'my-problem' {
@@ -79,10 +79,8 @@ bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output -Bcore:search-path=lib
   plugins. Keep imported modules in folders below a search path entry rather than in
   subfolders of the working directory: a module in a subfolder of the working directory does
   not find its own imports.
-- Write the imported name in single quotes. Unquoted, a keyword in the name cuts it short:
-  `import "data" from problems.data;` imports `problems.ddl`, while
-  `import "data" from 'problems.data';` imports `problems/data.ddl`. A module whose name
-  contains a keyword is declared with quotes as well: `module 'problems.data' { … }`.
+- A module whose name contains a keyword is declared with quotes, like the names in imports:
+  `module 'problems.data' { … }`.
 - The algorithm refers to the problem by its name (`'sphere'`) or by its qualified name
   (`problems.sphere.'sphere'`). A name that cannot be resolved stops the search with
   "Couldn't resolve reference to ProblemInstance …".
@@ -1748,12 +1746,12 @@ The following example minimises the Rosenbrock function using simulated annealin
 from two specified candidates:
 
 ```text
-import "definitions" from de.evoal.core.math;
-import "definitions" from de.evoal.optimisation.core;
-import "definitions" from de.evoal.pipeline.base;
-import "definitions" from de.evoal.pipeline.benchmarks;
-import "definitions" from de.evoal.pipeline.optimisation;
-import "definitions" from de.evoal.optimisation.local_search.optimisation;
+import "definitions" from 'de.evoal.core.math';
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.benchmarks';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
 
 import "data" from 'search';
 

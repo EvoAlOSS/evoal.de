@@ -237,7 +237,7 @@ constraint compares two arithmetic expressions over the searched dimensions and 
 with `<`, `<=`, `>`, `>=` or `=`, and belongs to a named group:
 
 ```text
-import "definitions" from de.evoal.optimisation.constraint;
+import "definitions" from 'de.evoal.optimisation.constraint';
 
 module search {
   data:

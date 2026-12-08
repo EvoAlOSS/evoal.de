@@ -21,17 +21,20 @@ between the curly braces belongs to this module. In this example, the function `
 to the module `com.example`.
 
 To use the contents of another module, you must `import` it. The example below imports everything
-from a definitions file containing the module `com.example.foo`. Since it is just an example, the
-imported contents are not used.
+from a definitions file containing the module `com.example.foo`. The name of the imported module is
+written in one pair of single quotes. Since it is just an example, the imported contents are not
+used.
 
 ```text
-import "definitions" from com.example.foo;
+import "definitions" from 'com.example.foo';
 
 module com.example {
   // Declares a function named helloWorld that returns nothing (void)
   def void helloWorld();
 }
 ```
+
+Before EvoAl 2027.4.0, the quotes were optional. Now an import without them is a syntax error.
 
 <details markdown="1">
 <summary>Why do we need modules?</summary>
@@ -153,14 +156,14 @@ appends when looking up the corresponding file.
 <details markdown="1">
 <summary>Import categories and file endings</summary>
 
-The following import categories exist and map to these file endings:
+The following import categories exist and map to these file endings. EvoAl stops with an error for
+any other category:
 
 | Category     | File Ending |
 | ------------ | ----------- |
 | data         | .ddl        |
 | definitions  | .dl         |
 | optimisation | .ol         |
-| surrogate    | .mll        |
 
 </details>
 

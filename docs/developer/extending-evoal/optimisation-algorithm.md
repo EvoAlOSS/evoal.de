@@ -26,7 +26,7 @@ Declare a type that extends `'algorithm'` in a `.dl` file of your plugin. The ty
 `'candidate-checks'`, among others. Add the options of your algorithm:
 
 ```text
-import "definitions" from de.evoal.optimisation.core;
+import "definitions" from 'de.evoal.optimisation.core';
 
 module com.example.optimisation {
   type 'new-algorithm' extends 'algorithm' {

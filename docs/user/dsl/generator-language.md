@@ -683,7 +683,7 @@ distributed input values, evaluates the Ackley function, and then adds noise to 
 import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.pipeline.benchmarks';
 import "definitions" from 'de.evoal.pipeline.distributions';
-import "data" from ackley;
+import "data" from 'ackley';
 
 module ackley {
   pipeline 'main-pipeline' [
