@@ -264,7 +264,8 @@ annotations of its attributes also describe the values the search draws:
   an array of a model needs `@MaximumNumberOfElements`.
 - `@Scale` states the scale of measurement (nominal < ordinal < cardinal < quotient) that the scale
   of DDL data states; an attribute without `@Scale` is nominal, an attribute of an enum has the
-  scale of its enum.
+  scale of its enum, which is `nominal` or `ordinal`. `cardinal` and `quotient` before `enum` are
+  syntax errors since EvoAl 2027.4.0, which the VS Code extension does not show yet.
 
 # Path expressions
 A path expression selects objects of the configuration tree, starting at the instance it is

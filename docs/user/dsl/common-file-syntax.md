@@ -71,9 +71,10 @@ A keyword of the language, e.g. `data` or `type`, needs the quotes as well to be
 language reserves only the words it uses: `real` is a keyword of the Definition Language, but a name
 in the Optimisation Language. `self` is a keyword of all languages.
 
-Before EvoAl 2027.4.0, the languages had more keywords, e.g. `value`, `tree` and, in the Optimisation
-Language, `real`, and `^data` was another way to write the name `'data'`. The VS Code extension still
-marks `value` without quotes as an error. Quoted names (`'value'`) work everywhere.
+Before EvoAl 2027.4.0, the languages had more keywords, e.g. `value`, `tree`, in the Optimisation
+Language `real`, and in the Definition Language `cardinal` and `quotient`, and `^data` was another way
+to write the name `'data'`. The VS Code extension still marks `value` without quotes as an error.
+Quoted names (`'value'`) work everywhere.
 
 ## Numbers and Arithmetic
 

@@ -561,6 +561,29 @@ pipelines (see [Filtering Rows](#filtering-rows)). The pipelines of `executing [
 the other on every row, so a pipeline can hold only a filter and be combined with others, e.g.
 `executing ['grid', 'training-region', 'function']`.
 
+The sample count is an expression, e.g. the variable of a loop, a constant or a calculation. The
+following loop writes three data sets of different sizes, each with test data:
+
+```text
+begin
+  for n in [100, 1000, 10000] begin
+    write "training-${n}.csv" with n samples from executing ['my-pipeline'];
+    write "test-${n}.csv" with n / 4 samples from executing ['my-pipeline'];
+  end
+end
+```
+
+`${n}` in the file name is the value of the loop variable. Every `write` draws its own rows, also in a
+loop, so the smaller data sets are no part of the larger ones. The count has to be a whole number from 0
+to 2147483647. Any other value stops EvoAl before the file is created, with the file and the value in
+the message. An expression without a value, e.g. the call of a function or `5 % 0`, stops EvoAl as well,
+with a message that does not name the file. Reals are not rounded: `0.8 * 1000` is 800, but `0.29 * 100`
+is 28.999999999999996, so write `29 * 100 / 100` instead. The example `generator-sample-counts` of the
+generator plugin writes such data sets.
+
+Before EvoAl 2027.4.0, the count was a whole number. The VS Code extension still expects one and marks
+anything else as an error.
+
 `with all samples` instead of a count writes until a finite component has no more rows, e.g. every
 row of the file of a `reader`:
 
@@ -584,7 +607,8 @@ begin
 end
 ```
 
-`execute` also runs an array of steps, which needs no pipeline of its own:
+`execute` does nothing for an empty pipeline. It also runs an array of steps, which needs no pipeline of
+its own and starts with the first step behind empty pipelines:
 
 ```text
 begin

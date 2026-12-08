@@ -18,8 +18,8 @@ Use the Machine Learning Language when you want to:
 
 ## Basic Structure
 
-An MLL file consists of imports and a module. Inside the module, you provide five `specify`
-sections and, optionally, a `use cases` block:
+An MLL file consists of imports and a module. Inside the module, you provide the
+learning task and the model. All other sections are optional, but their order is fixed:
 
 ```text
 import "definitions" from de.evoal.surrogate.ml;
@@ -27,10 +27,10 @@ import "data" from surrogate;
 
 module training {
   specify learning-task { ... }
-  specify validation steps [ ... ]
-  specify preparation steps [ ... ]
+  specify validation steps [ ... ]   // optional
+  specify preparation steps [ ... ]  // optional
   specify model 'model-name' { ... }
-  specify gof begin ... end
+  specify gof begin ... end          // optional
   use cases                          // optional
     specify learning begin ... end;    // optional
     specify predicting begin ... end;  // optional
@@ -72,14 +72,15 @@ specify learning-task {
 
 ## Specifying Validation and Preparation Steps
 
-The `specify validation steps` and `specify preparation steps` blocks define optional pipeline
+The `specify validation steps` and `specify preparation steps` blocks define pipeline
 steps that are run before training. They follow the same step syntax as the Generator Language.
-If no steps are needed, provide an empty list:
+Leave a block out if no steps are needed. EvoAl then uses an empty pipeline, so a
+[use case](#specifying-use-cases) can still run `pipeline 'validation'` or
+`pipeline 'preparation'`, which does nothing.
 
-```text
-specify validation steps []
-specify preparation steps []
-```
+Before EvoAl 2027.4.0, both blocks were required, and a module without steps contained
+`specify validation steps []` and `specify preparation steps []`. The VS Code extension does not know
+this yet and marks a missing block as an error.
 
 ### Preparation Steps
 
@@ -384,6 +385,9 @@ specify gof begin
   'R²'();
 end
 ```
+
+The block is optional. Without it, no measures are computed, and the model file holds no data of the
+calculators for a surrogate adaption (see below).
 
 Available measures depend on which definition files you have imported. The module
 `de.evoal.surrogate.ml` provides the following ones. They are computed for every output feature
@@ -703,9 +707,6 @@ module 'training' {
 
     serialise to "output/gaussian-process.pson" and "output/gof.json"
   }
-
-  specify validation steps []
-  specify preparation steps []
 
   // σ and the noise are starting values; with 'iterations' > 0 they are fitted
   specify model 'gaussian-process' {

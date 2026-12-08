@@ -45,6 +45,10 @@ scale types:
 The scales follow Stevens (1946, https://doi.org/10.1126/science.103.2684.677): `cardinal` is
 his interval scale and `quotient` his ratio scale.
 
+The values of an enum are categories, so an enum is `nominal` or `ordinal`, e.g.
+`ordinal enum size (small, medium, large);`. `cardinal` and `quotient` before `enum` are syntax
+errors since EvoAl 2027.4.0, which the VS Code extension does not show yet.
+
 ## Representation Types
 
 The representation type describes how values are stored. EvoAl supports four representation types:
