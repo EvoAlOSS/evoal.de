@@ -213,6 +213,9 @@ list, with repetition, or always taken in order, starting again after the last o
 };
 ```
 
+The value of an [enum](/docs/user/dsl/data-definition-language/#enums) is one of its literals, e.g.
+`'variable' { var := data 'frame'; val := 'material.steel'; }`.
+
 #### Candidates from a File
 `'candidates-from-file'` takes the starting candidates from the file `'candidate-file'`, read
 by the reader of its extension (e.g. `.json`); `random` works as for `'specify-candidates'`:
@@ -220,6 +223,9 @@ by the reader of its extension (e.g. `.json`); `random` works as for `'specify-c
 ```text
 'initialisation' := 'candidates-from-file' { 'candidate-file' := "start.json"; };
 ```
+
+A candidate without a value is left out with a warning. If the missing value is that of an enum, the
+run stops and names the candidate.
 
 ### Stopping Criteria
 All algorithms require at least one stopping criterion, e.g. by terminating after a given number of iterations/generations:
@@ -715,6 +721,10 @@ expressions as their source text. An optional attribute without a value is `null
 without a value is empty (`[]`). File names,
 e.g. `'candidate-file'`, are written as in the OL file; the files themselves are not copied.
 
+`searchSpace` and `optimisationSpace` of the file list the features with their `type`. An
+[enum](/docs/user/dsl/data-definition-language/#enums) has the type `enum` and lists its `literals` in
+their order. The values of the candidates are the names of the literals, `null` for a missing one.
+
 The `memory-model` writer has one option, `'steps'`, which selects one of two versions of the
 memory model. Both versions use the same individual ids. The run records the steps only if a
 writer writes them, so a run without `'steps' := true` is faster.
@@ -927,9 +937,9 @@ The key parameters are:
 | `optimisation-function` | The function used to evaluate candidates                             |
 | `stopping-criteria`     | Conditions under which the algorithm stops                           |
 
-Every search variable that is not boolean needs a lower and an upper bound, and every chromosome
-needs features of its kind (real, integer, or for bit and Gray chromosomes also boolean); both are
-checked when the configuration is loaded. The EA offers both
+Every search variable that is neither boolean nor an enum needs a lower and an upper bound, and every
+chromosome needs features of its kind (real, integer, enum, or for bit and Gray chromosomes also
+boolean); both are checked when the configuration is loaded. The EA offers both
 check points of [candidate checks](#candidate-checks), and it can `resample` a child that
 fails a check of new candidates: it recombines the parents again and mutates the child again,
 at most `'maximum-attempts'` times (default 10). The `'fitness-pipeline'` applies as for the
@@ -943,6 +953,7 @@ A genotype maps every search variable to exactly one chromosome:
 | -------------------- | ------------------------------------------- | ---------------------- |
 | `double-chromosome`  | One real value per variable                 | real                   |
 | `integer-chromosome` | One integer per variable                    | integer                |
+| `categorical-chromosome` | One literal per variable                | [enum](/docs/user/dsl/data-definition-language/#enums), nominal or ordinal |
 | `bit-chromosome`     | 1 bit per boolean, `precision` bits (default 16) per real or integer, standard binary code | boolean, integer, real |
 | `gray-chromosome`    | Like `bit-chromosome`, real and integer variables in Gray code | boolean, integer, real |
 
@@ -963,6 +974,11 @@ genotype := genotype {
       features      := [data 'n:0'];
       recombination := [ 'uniform-crossover' {} ];
       mutation      := [ 'creep-mutation' { step := 1; } ];
+    },
+    'categorical-chromosome' {
+      features      := [data 'frame', data 'size'];
+      recombination := [ 'uniform-crossover' {} ];
+      mutation      := [ 'random-reset-mutation' { 'allow-same-value' := false; } ];
     }
   ];
 };
@@ -987,10 +1003,10 @@ every operator.
 | `line-crossover`         | double          | A point on the line through both parents, extended by `extension` (default 0.25) |
 | `arithmetic-crossover`   | double          | Weighted mean of the parents, `alpha` (default 0.5)            |
 | `blx-alpha-crossover`    | double          | Uniform in the interval of the parents, extended by `alpha` (default 0.5) |
-| `random-reset-mutation`  | double, integer | A new uniform value within the bounds                          |
+| `random-reset-mutation`  | double, integer, categorical | A new uniform value within the bounds, or one of the literals of an enum. `'allow-same-value' := false` excludes the value that the gene already has (see below) |
 | `gaussian-mutation`      | double          | Adds a normal value with standard deviation `sigma` times the range (default 0.1) |
 | `polynomial-mutation`    | double          | Polynomial mutation, `distribution-index` (default 20)         |
-| `creep-mutation`         | integer         | Adds a value from -`step`, ..., -1, 1, ..., `step` (default 1)  |
+| `creep-mutation`         | integer, categorical | Adds a value from -`step`, ..., -1, 1, ..., `step` (default 1). An ordinal enum moves by this many literals |
 | `bit-flip-mutation`      | bit, Gray       | Flips the bit                                                  |
 | `single-choice-mutation` | all its `children` have in common | Applies exactly one of its `children`, chosen by `weights` (one per child) |
 | `correlation-aware-mutation` | those of its `mutation`, not models | Applies `mutation` and propagates the changes to correlated features (see below) |
@@ -1002,15 +1018,25 @@ mutation once per child. A mutation changes every gene of its chromosome with
 gene per mutation; Mühlenbein 1992, Bäck 1993). A pair that is not recombined passes on two
 copies.
 
+`random-reset-mutation` draws from all values by default, so a mutated gene may keep its value. With
+`'allow-same-value' := false`, it draws from the other values only (Doerr, Doerr and Kötzing 2016,
+https://doi.org/10.1145/2908812.2908891). This applies to integers and enums, in models also to
+booleans, and has no effect on real values. A gene with only one possible value keeps it.
+
+`creep-mutation` needs variables with an order. This is checked for all variables of a chromosome, so
+a nominal enum needs another `categorical-chromosome` than the ordinal ones. The `'boundary-handling'`
+keeps the values among the literals, where `wrap` joins the first and the last literal. The example
+`ea-enums` searches a nominal and an ordinal enum.
+
 ##### Correlation-Aware Operators
 
 Two operators use the [correlations of the DDL](/docs/user/dsl/data-definition-language/#correlations). Both
 wrap another operator, whose `probability` and representations apply, and use every
 correlation whose absolute coefficient is at least `'minimum-correlation'` (default 0). The
 default `gene-probability` of a `correlation-aware-mutation` and the check of the chromosome
-are those of the wrapped operator. Both operators apply to double, integer, bit and Gray
-chromosomes. A `'model-chromosome'` with one of them is rejected when the configuration is
-loaded. They work on the features, so a correlation can connect features of different
+are those of the wrapped operator. Both operators apply to every chromosome but a
+`'model-chromosome'`, which is rejected when the configuration is loaded. They work on the features,
+so a correlation can connect features of different
 chromosomes and representations.
 
 ```text
@@ -1035,8 +1061,8 @@ recombination := [
   change(g) = rho * change(f) / range(f) * range(g), where the range is given by the bounds of
   the DDL. An integer feature without bounds uses the range of its type; a pair with an
   unbounded real feature is skipped (both are reported in the log). For an ordinal feature
-  the change applies to its rank. The new value is rounded for integer features and kept in
-  the bounds. `'propagation-depth'` (default 1) is the number of steps: with 2, the changed
+  the change applies to its rank. The values of an ordinal enum are the positions of its literals. The new value is rounded for integer features and enums and kept
+  in the bounds. `'propagation-depth'` (default 1) is the number of steps: with 2, the changed
   correlated features pass their change on once more. The correlations are visited in the
   order of the DDL, the first one wins, and every feature changes at most once; the features
   that `mutation` changed are not changed again. The propagation uses no random numbers.
@@ -1324,8 +1350,8 @@ The key parameters are:
 
 The neighbour choosing strategy controls how the algorithm explores the neighbourhood of the
 current candidate. The `moore-neighbourhood` searches in all directions: it decreases every
-numeric variable by its step size, keeps it, or increases it. All combinations except the
-unchanged candidate are neighbours:
+numeric variable by its step size, keeps it, or increases it. An ordinal enum moves by its step size
+in the order of its literals. All combinations except the unchanged candidate are neighbours:
 
 ```text
 'neighbour-choosing-strategy' := 'moore-neighbourhood' {
@@ -1339,10 +1365,13 @@ unchanged candidate are neighbours:
 
 - `'step-size'` has an entry for every variable, at most 19. `m` variables that can change give
   `3^m - 1` neighbours.
-- Variables that are not numeric, e.g. boolean ones, and variables with a step size of 0 keep
-  their value. The value of the entry of a non-numeric variable is not used.
-- Neighbours outside the boundaries of a variable are skipped. If no neighbour is left, the search
-  ends.
+- The step size of an [enum](/docs/user/dsl/data-definition-language/#enums) is a whole number of
+  literals, e.g. `'variable' { var := data 'size'; val := 1; }`. A nominal enum has no order, so its
+  step size has to be 0. EvoAl stops at start-up otherwise.
+- Other variables, e.g. boolean ones, and variables with a step size of 0 keep their value. The value
+  of the entry of a boolean variable is not used.
+- Neighbours outside the boundaries of a variable, or beyond the first or the last literal of an enum,
+  are skipped. If no neighbour is left, the search ends.
 
 The name comes from cellular automata (Zaitsev 2017, https://doi.org/10.1016/j.tcs.2016.11.002).
 Before EvoAl 2027.4.0, it was `manual-strategy`.
@@ -1606,12 +1635,20 @@ References the function already defined in the `specify problem` block, avoiding
 
 A function with a known optimum, e.g. for tests: for every `mapping` from a search variable to
 an objective, the objective gets the absolute difference between the variable and its `target`
-value.
+value. The distance of a nominal enum is 0 for the target and 1 for any other literal (Wilson and
+Martinez 1997, https://doi.org/10.1613/jair.346), that of an ordinal enum the difference of the
+positions of the literals.
 
 ```text
 'optimisation-function' := 'search-space-distance' {
-  target  := [ variable { var := data 'x:0'; val := 1.5; } ];
-  mapping := [ mapping { input := data 'x:0'; output := data 'y:0'; } ];
+  'target' := [
+    variable { var := data 'x:0'; val := 1.5; },
+    variable { var := data 'frame'; val := 'material.steel'; }
+  ];
+  mapping := [
+    mapping { input := data 'x:0'; output := data 'y:0'; },
+    mapping { input := data 'frame'; output := data 'y:1'; }
+  ];
 };
 ```
 

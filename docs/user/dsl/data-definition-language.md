@@ -28,7 +28,8 @@ the following structure:
 ```
 
 Data of a data type takes its scale from the type and is declared as
-`<representation> data <name> of type <type>;` (see [Data Types](#data-types)).
+`<representation> data <name> of type <type>;` (see [Data Types](#data-types)). Data of an enum
+takes its scale from the enum and is declared as `data <name> of enum <enum>;` (see [Enums](#enums)).
 
 ## Scales
 
@@ -45,9 +46,9 @@ scale types:
 The scales follow Stevens (1946, https://doi.org/10.1126/science.103.2684.677): `cardinal` is
 his interval scale and `quotient` his ratio scale.
 
-The values of an enum are categories, so an enum is `nominal` or `ordinal`, e.g.
-`ordinal enum size (small, medium, large);`. `cardinal` and `quotient` before `enum` are syntax
-errors since EvoAl 2027.4.0, which the VS Code extension does not show yet.
+The values of an [enum](#enums) are categories, so an enum is `nominal` or `ordinal`. `cardinal` and
+`quotient` before `enum` are syntax errors since EvoAl 2027.4.0, which the VS Code extension does not
+show yet.
 
 ## Representation Types
 
@@ -59,6 +60,55 @@ The representation type describes how values are stored. EvoAl supports four rep
 | Integer   | `integer` | Whole numbers, e.g. `42`            |
 | Boolean   | `boolean` | True or false values                |
 | String    | `string`  | Text values                         |
+
+## Enums
+
+An enum lists the categories that a dimension can have, its literals. The `types` section declares
+the enums of a module, and `data <name> of enum <enum>;` declares a dimension that takes its values
+from one:
+
+```text
+module bicycles {
+  types:
+    nominal enum 'material' ( steel, aluminium, carbon );
+    ordinal enum 'frame-size' ( small, medium, large, 'extra large' );
+
+  data:
+    data 'frame' of enum 'material';
+    data 'size' of enum 'frame-size';
+}
+```
+
+The scale comes from the enum. The literals of a nominal enum are only equal or not, and those of an
+ordinal enum also have an order, the one in which they are listed. The enum can belong to another
+module that is imported with `import "data" from '<module>';`. A dimension of an enum has no bounds,
+and `@LowerBoundary` or `@UpperBoundary` on it stops EvoAl.
+
+A data file contains the name of the literal, e.g. `extra large`, in CSV, JSON and
+[ARFF](/docs/user/arff/) files. A name that the enum does not have stops the run with the file, the
+place and the dimension named. In an EvoAl file, a literal is written with its enum, e.g.
+`'material.steel'` or `'frame-size.extra large'`.
+
+Enums can be used as follows:
+
+| Where | Nominal | Ordinal |
+| ----- | ------- | ------- |
+| [Evolutionary algorithm](/docs/user/dsl/optimisation-language/#genotype) with a `categorical-chromosome` | yes | yes |
+| `random-population`, random search | yes | yes |
+| [`search-space-distance`](/docs/user/dsl/optimisation-language/#search-space-distance) | yes | yes |
+| [`moore-neighbourhood`](/docs/user/dsl/optimisation-language/#neighbour-choosing-strategy) of the local search | only with the step size 0 | yes |
+| [`categorical-distribution`](/docs/user/dsl/generator-language/#generating-data-from-a-statistical-distribution) of the generator | yes | yes |
+| Comparisons with `=` and `!=`, e.g. in a [`condition-filter`](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-a-condition) | yes | yes |
+| Comparisons with `<`, `<=`, `>` and `>=` | no | yes |
+| [`correlation`](#correlations) | no | yes |
+| PSO, CMA-ES, objectives, `constraint`, `'ranged-correlation'`, [machine learning models](/docs/user/dsl/machine-learning-language/), calculating steps of the generator | no | no |
+
+EvoAl stops with an error if an enum is used where it is not supported.
+
+> **Note:** The VS Code extension does not know `data <name> of enum <enum>;` yet and marks it as an
+> error. EvoAl itself accepts it since 2027.4.0. Before, the declaration had a representation, e.g.
+> `string data 'frame' of enum 'material';`, but no search and no pipeline could use it. This form is
+> a syntax error now.
 
 ## Annotations
 
@@ -234,7 +284,8 @@ Write the bounds of your own data and types as annotations instead.
 
 The `constraints` section after the dimensions declares constraints between dimensions. Each
 constraint compares two arithmetic expressions over the searched dimensions and the objectives
-with `<`, `<=`, `>`, `>=` or `=`, and belongs to a named group:
+with `<`, `<=`, `>`, `>=` or `=`, and belongs to a named group. It can only use numbers, so a
+constraint on an [enum](#enums) stops EvoAl:
 
 ```text
 import "definitions" from 'de.evoal.optimisation.constraint';
@@ -276,7 +327,9 @@ constraints:
 | `'ranged-correlation'(f, range(l, u), g, range(l, u), rho)` | Like `correlation`, but only while both features lie in their ranges (bounds included) |
 
 The coefficient is the Pearson correlation for cardinal and quotient features and the Spearman
-rank correlation if a feature is ordinal. Nominal features have no order, so a correlation with
+rank correlation if a feature is ordinal. An ordinal [enum](#enums) counts the positions of its
+literals, but only in `correlation`, since the ranges of a `'ranged-correlation'` are numbers. Nominal
+features have no order, so a correlation with
 a nominal feature stops EvoAl when the file is loaded. Both
 declarations come from `de.evoal.optimisation.constraint`. How the evolutionary algorithm uses
 them is described in the

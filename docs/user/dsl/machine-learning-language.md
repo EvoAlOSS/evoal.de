@@ -60,7 +60,10 @@ specify learning-task {
 ```
 
 - **`input features`** — the data dimensions used as inputs to the model
-- **`output features`** — the data dimensions the model is trained to predict
+- **`output features`** — the data dimensions the model is trained to predict. The inputs and
+  outputs can be neither [enums](/docs/user/dsl/data-definition-language/#enums) nor structured data
+  (`data … of instance …`), and EvoAl stops when it
+  loads such a module
 - **`learning from`** — a list of data files to train from, JSON, CSV or ARFF by their
   extension, also compressed (`data.csv.gz`)
 - **`testing with`** (optional) — a list of data files the trained model is
@@ -622,7 +625,7 @@ The blocks of a block cross-validation are required:
 |--------|---------|
 | `'k-means-blocks' { 'k' := 5; }` | clusters of the inputs (min-max normalised on the training data) by k-means (Lloyd 1982) with k-means++ seeding; each non-empty cluster is a block |
 | `'grid-blocks' { intervals := 4; }` | the range of every input cut into equal intervals; each non-empty cell is a block (a warning is logged if there are more blocks than half the rows) |
-| `'given-blocks' { feature := data 'site'; }` | rows with the same value of a feature form a block; the feature is read from the training files and must not be an input or output feature |
+| `'given-blocks' { feature := data 'site'; }` | rows with the same value of a feature form a block; the feature is read from the training files and must not be an input or output feature, an enum or structured data |
 
 Each scheme may be stated once, since its name is the name of its data set.
 

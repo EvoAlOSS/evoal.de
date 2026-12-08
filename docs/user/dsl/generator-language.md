@@ -119,7 +119,7 @@ loads the file: a σ of 0, or a mode outside [a, b], stops the run before it sta
 The following distributions give whole numbers. Write them to integer data, e.g.
 `quotient integer data 'defects';`, and all other distributions to real data. The values of a
 categorical distribution name categories, so they need nominal or ordinal integer data, e.g.
-`nominal integer data 'variant';`. EvoAl checks all this when the pipeline starts, as well as
+`nominal integer data 'variant';`, or data of an enum (see below). EvoAl checks all this when the pipeline starts, as well as
 that the distributions give exactly one value per written data.
 
 | Distribution | Parameters | Values | Typical use |
@@ -127,7 +127,20 @@ that the distributions give exactly one value per written data.
 | `bernoulli-distribution` | `'p'` in [0, 1] | 1 with probability p, else 0 | a switch that is on or off |
 | `binomial-distribution` | `'n'` ≥ 0, `'p'` in [0, 1] | 0 to n, mean np | successes in n trials |
 | `poisson-distribution` | mean `'λ'` > 0 | 0, 1, 2, … | events per interval, e.g. defects per part |
-| `categorical-distribution` | `'values'` (whole numbers), `'probabilities'` (one per value, sum 1) | the values | variants of a design |
+| `categorical-distribution` | `'values'` (whole numbers or literals of one enum), `'probabilities'` (one per value, sum 1) | the values | variants of a design |
+
+The values of a categorical distribution can also be the literals of an
+[enum](/docs/user/dsl/data-definition-language/#enums). `distribution-based-data` writes them to data of
+this enum:
+
+```text
+'categorical-distribution' {
+  'values'        := ['material.steel', 'material.aluminium', 'material.carbon'];
+  'probabilities' := [0.2, 0.5, 0.3];
+}
+```
+
+The example `generator-enums` draws, filters and reads enums.
 
 μ and σ of the truncated normal distribution belong to the normal distribution before the
 truncation; the mean of the generated data lies closer to the middle of [lower, upper]. For a
@@ -311,6 +324,10 @@ step {
 Note that the same dimension can appear in both `reads` and `writes`, meaning the noise is
 applied in place.
 
+The steps that calculate (`noise-data`, `constants`, `sequence-generator` and the benchmarks) need
+numbers. EvoAl stops at start-up if one of them reads or writes data of an
+[enum](/docs/user/dsl/data-definition-language/#enums).
+
 ### Reading from a File
 
 The `reader` component reads existing data from a file instead of generating it. This is useful
@@ -331,6 +348,9 @@ no more rows, wherever the reader is in the pipeline. `write ... with all sample
 [The Begin/End Block](#the-beginend-block)) writes every row of the file this way. With
 `write ... with n samples`, a file that ends before n rows are written stops the run with a message
 that names the file and both counts.
+
+A value that is missing in the file is missing in the row, too, e.g. an empty cell of a CSV file is
+written as an empty cell again. Before EvoAl 2027.4.0, a missing number became 0.0.
 
 ### Using a Trained Model
 
@@ -414,6 +434,18 @@ step {
 }
 ```
 
+Data of an [enum](/docs/user/dsl/data-definition-language/#enums) is compared with the literals of this
+enum:
+
+| Comparison | Nominal enum | Ordinal enum |
+|---|---|---|
+| `data 'frame' = 'material.steel'`, `data 'frame' != data 'other-frame'` | yes | yes |
+| `data 'size' >= 'frame-size.medium'` | stops the run | in the order of the literals |
+
+A comparison with a string, a number or a literal of another enum stops the run. If a row has no value
+for the enum, `=` is false and `!=` is true, and a comparison of the order stops the run. A missing
+number still counts as 0.0 in a condition.
+
 The example `surrogate.adaption-training` generates a grid on [0, 1] once and uses two filters:
 one keeps the training data outside the gap (0.69, 0.81), the other the test data inside it.
 
@@ -473,8 +505,11 @@ step {
 
 - The kind of a pair follows from the scales in the DDL: the Pearson correlation for cardinal and
   quotient data, the Spearman rank correlation (average ranks for ties) if one of the two is
-  ordinal. Pairs with nominal data are skipped; other data that is not numeric (e.g. an ordinal
-  enum) is rejected.
+  ordinal. Pairs with nominal data are skipped. The value of an ordinal enum is the position of its
+  literal. Other data that is not numeric is rejected.
+- The range of an ordinal enum consists of positions, starting at 0, e.g. 1 to 2 for the second and the
+  third literal. The estimate cannot become a `'ranged-correlation'` of the data description, which
+  accepts no enums.
 - A row without a value for one of the two data is left out for that pair only.
 - Every estimate has the number of rows `n`, the `coefficient` and a confidence interval by
   Fisher's z-transformation with the variance 1/(n−3) for Pearson. For Spearman,

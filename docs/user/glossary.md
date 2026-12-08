@@ -106,7 +106,7 @@ Particle swarm optimisation (PSO, Kennedy and Eberhart 1995, https://doi.org/10.
 A pipeline is a named sequence of processing steps defined in the [Generator Language](#generator-language-generator) or [Machine Learning Language](#machine-learning-language-mll). Each step reads data dimensions, processes them using a component, and writes the results to data dimensions. Steps are executed in order.
 
 ##### Representation Type
-A representation type defines how a data dimension's values are stored. EvoAl supports four representation types: `real` (floating-point numbers), `integer` (whole numbers), `boolean` (true or false), and `string` (text). Representation types are specified in [DDL](#data-description-language-ddl) files.
+A representation type defines how a data dimension's values are stored. EvoAl supports four representation types: `real` (floating-point numbers), `integer` (whole numbers), `boolean` (true or false), and `string` (text). Data of an [enum](/docs/user/dsl/data-definition-language/#enums) has its literals as values: its representation is `enum`, which is not written before `data`. Representation types are specified in [DDL](#data-description-language-ddl) files.
 
 ##### Scale Type
 A scale type defines the mathematical properties of a data dimension's values. EvoAl supports four scale types: `nominal` (unordered categories), `ordinal` (ordered categories), `cardinal` (ordered values with meaningful differences), and `quotient` (ordered values with meaningful differences and a true zero). Scale types are specified in [DDL](#data-description-language-ddl) files.

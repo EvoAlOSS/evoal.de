@@ -21,6 +21,7 @@ classDiagram
   class GrayChromosome ["gray-chromosome"]
   class DoubleChromosome ["double-chromosome"]
   class IntegerChromosome ["integer-chromosome"]
+  class CategoricalChromosome ["categorical-chromosome"]
   class ModelChromosome ["model-chromosome"]
 
   Genotype *-- "1..*" Chromosome : chromosomes
@@ -33,11 +34,12 @@ classDiagram
   GrayChromosome : +int precision
   DoubleChromosome --|> Chromosome
   IntegerChromosome --|> Chromosome
+  CategoricalChromosome --|> Chromosome
   ModelChromosome --|> Chromosome
 ```
 
 The `genotype` is required, and every chromosome lists its operators. Every search variable
-that is not boolean needs a lower and an upper bound; in a model, every int and real attribute
+that is neither boolean nor an enum needs a lower and an upper bound; in a model, every int and real attribute
 needs both boundaries.
 
 ### `double-chromosome`
@@ -47,6 +49,11 @@ A gene is the real value of one variable. Real-valued operators such as `sbx-cro
 ### `integer-chromosome`
 A gene is the integer value of one variable. `creep-mutation` and `random-reset-mutation`
 apply to it.
+
+### `categorical-chromosome`
+A gene is the literal of one variable of an [enum](/docs/user/dsl/data-definition-language/#enums),
+nominal or ordinal. `random-reset-mutation` applies to it, and `creep-mutation` if all its variables
+are ordinal.
 
 ### `bit-chromosome`
 Maps boolean, integer-, and real-valued variables to bits: one bit per boolean and `precision`

@@ -162,8 +162,8 @@ before the run starts:
 | `@Scale { scale := 'measurement-scale.cardinal'; }` | an attribute | no check; states the scale of measurement of the attribute (see below) |
 | `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0` (see [below](#reading-attributes-with-self)). It can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
-| `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean or string data as listed |
-| `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean data is always bounded |
+| `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean, string or enum data as listed. A component that supports [enums](/docs/user/dsl/data-definition-language/#enums) lists `'representation.enum'` |
+| `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean and enum data is always bounded |
 | `@Requires { selection := path "…"; }` | a type | the path selects at least one object |
 | `@Excludes { selection := path "…"; }` | a type | the path selects nothing |
 | `@RequiresFitnessComponents { minimum := n; maximum := m; }` | a type | the fitness has at least `n` (default 1) and at most `m` (no limit if not set) components; checked when the run builds its fitness pipeline, see below |

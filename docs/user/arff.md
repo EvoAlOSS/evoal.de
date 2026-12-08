@@ -24,12 +24,16 @@ Before EvoAl can work with your data, it needs a DDL file describing its structu
 ARFF file, EvoAl can write a starting DDL file from the attribute declarations of the ARFF file.
 The module is named after the relation of the ARFF file. A numeric attribute becomes
 `cardinal real data`, a nominal attribute with the values `false` and `true` (in any case)
-`nominal boolean data`, and another nominal or a string attribute `nominal string data`. A date
+`nominal boolean data`, and another nominal or a string attribute `nominal string data`. To use a
+nominal attribute as an [enum](/docs/user/dsl/data-definition-language/#enums), declare the enum in the
+DDL file and replace the line by `data <name> of enum <enum>;`. A date
 or relational attribute has no DDL type, and a name that contains `'` or `\` cannot be a DDL
 name. The tool then stops with an error and writes no DDL file.
 
 > **Note:** The scale types are not inferred from the data. Always review and adjust the
 > generated DDL file before using it in your pipeline, e.g. `quotient` instead of `cardinal`.
+
+> **Note:** The VS Code extension marks `data <name> of enum <enum>;` as an error, but EvoAl accepts it.
 
 ```shell
 bin/evoal-arff-to-ddl.sh <folder> input.arff output.ddl [EvoAl parameters]
@@ -78,8 +82,9 @@ you want to avoid maintaining two copies of your data.
 Every feature of the DDL file needs an attribute of its name in the ARFF file, otherwise reading
 stops with an error that names the missing attributes. Attributes without a feature are
 skipped. A numeric attribute fills a `real` or an `integer` feature (an integer feature only
-with whole numbers), a nominal or string attribute a `string` feature, and a nominal attribute
-with the values `false` and `true` a `boolean` feature. A file that cannot be read, or a row
+with whole numbers), a nominal or string attribute a `string` feature or an enum, whose literals are
+the values, and a nominal attribute with the values `false` and `true` a `boolean` feature. A value
+that the enum does not have stops the run. A file that cannot be read, or a row
 that does not fit the header, e.g. an undeclared nominal value, stops the run with the file and
 the line named.
 
@@ -87,8 +92,8 @@ the line named.
 
 Wherever EvoAl writes data to a file, a file name ending in `.arff` writes an ARFF file, e.g.
 in the conversion above. The relation is named after the file. A real or integer feature
-becomes a numeric attribute, a boolean feature a nominal attribute `{false,true}`, and a string
-feature a string attribute. A `nominal string` feature therefore becomes a string attribute
+becomes a numeric attribute, a boolean feature a nominal attribute `{false,true}`, an enum a nominal
+attribute with its literals, and a string feature a string attribute. A `nominal string` feature therefore becomes a string attribute
 without its list of values. Features of other types, such as instances of an Ecore model,
 cannot be written. A feature without a value is written as `?`. WEKA stores a missing value as
 NaN, so a real value NaN is written as `?` as well. WEKA stores every number as a double, so a
