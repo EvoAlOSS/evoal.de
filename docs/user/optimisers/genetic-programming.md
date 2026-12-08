@@ -20,7 +20,7 @@ search space:
   [Evolutionary Algorithm](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome));
 * the candidate checks `'maximum-size'` and `'maximum-depth'` limit the trees.
 
-Random search can search the same models.
+Random search can search the same models with the same candidate checks.
 
 The `'subtype-weights'` of a `'tree-method'` restrict the function set without changing the DL
 module and set the share of the terminals: a weight of 0 for

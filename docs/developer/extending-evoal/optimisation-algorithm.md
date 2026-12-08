@@ -22,8 +22,8 @@ is the smallest complete example.
 ## DL: the configuration
 
 Declare a type that extends `'algorithm'` in a `.dl` file of your plugin. The type inherits
-`'initialisation'`, `'optimisation-function'`, `'comparator'` and `'stopping-criteria'`; add
-the options of your algorithm:
+`'initialisation'`, `'optimisation-function'`, `'comparator'`, `'stopping-criteria'` and
+`'candidate-checks'`, among others. Add the options of your algorithm:
 
 ```text
 import "definitions" from de.evoal.optimisation.core;
@@ -45,11 +45,8 @@ the options, `template()` assembles the steps for a run:
 @Dependent
 @Named("com.example.optimisation.new-algorithm")
 public class NewAlgorithm extends TemplateAlgorithm {
-    @Inject @Dependent @Component
-    private OptimisationValueComparator comparator;
-
     @Inject
-    private EvaluationService evaluationService;
+    private Evaluator evaluator;
 
     @Inject
     private AttributeHelper helper;
@@ -67,7 +64,7 @@ public class NewAlgorithm extends TemplateAlgorithm {
     @Override
     protected Template template() {
         final List<Step> steps = List.of(new SampleCandidates(provider, samplesPerIteration),
-                                         new EvaluateCandidates(evaluationService, comparator),
+                                         new EvaluateCandidates(evaluator),
                                          new ReplacePopulation());
 
         return new Template(steps, steps);
@@ -75,27 +72,62 @@ public class NewAlgorithm extends TemplateAlgorithm {
 }
 ```
 
-`TemplateAlgorithm` creates the stopping criteria before `configure` is called. Throw an
-`InitializationException` in `configure` if the configuration cannot be used.
+`TemplateAlgorithm` creates the stopping criteria and the candidate checks before `configure` is
+called. Throw an `InitializationException` in `configure` if the configuration cannot be used.
 
 ## Steps
 
 Every step has one kind of the meta-algorithm model, given by the interface it implements:
-`Initialization`, `Selection`, `Adaption`, `FitnessCalculation`, `Acceptance` or
-`ParameterAdjustment`. Reusable steps are `SampleCandidates`, `EvaluateCandidates` (also
+`Initialization`, `Selection`, `Adaption`, `FitnessCalculation`, `Acceptance`,
+`ParameterAdjustment` or `Check`. Reusable steps are `SampleCandidates`, `EvaluateCandidates` (also
 `EvaluateCandidates.untilAccepted` for one candidate after the other) and `ReplacePopulation`.
 Your own steps implement a kind interface and work on the `SearchState`.
 
-Always evaluate candidates through the `EvaluationService`: it counts the evaluations and
-enforces the evaluation budget.
+Always evaluate candidates through the `Evaluator`. It calls the `EvaluationService`, which counts
+the evaluations and enforces the evaluation budget, then the fitness pipeline and the comparator.
+
+## Candidate checks
+
+The algorithm above rejects every entry of `'candidate-checks'`, because it offers no check point.
+To offer checks of new candidates, return `CheckPoint.NEW_CANDIDATES` in `checkPoints()` and place
+the steps of `newCandidateChecks()` before the evaluation. They are empty if no check is
+configured. The reaction `resample` also needs `resamples()` to return `true` and a `Resampler`,
+which `SampleCandidates` already is:
+
+```java
+@Override
+protected Set<CheckPoint> checkPoints() {
+    return Set.of(CheckPoint.NEW_CANDIDATES);
+}
+
+@Override
+protected boolean resamples() {
+    return true;
+}
+
+@Override
+protected Template template() {
+    final SampleCandidates sampling = new SampleCandidates(provider, samplesPerIteration);
+
+    final List<Step> steps = new ArrayList<>();
+    steps.add(sampling);
+    steps.addAll(newCandidateChecks(sampling));
+    steps.add(new EvaluateCandidates(evaluator));
+    steps.add(new ReplacePopulation());
+
+    return new Template(steps, steps);
+}
+```
+
+An algorithm that keeps candidates over several iterations can offer `CheckPoint.POPULATION` as
+well, with the steps of `populationChecks(evaluator)` at the end of an iteration.
 
 ## What else you can inject
 
 | Injection | Content |
 |---|---|
 | `@Inject @Named("initial") InitialCandidatesProvider` | the configured `'initialisation'`; `create()` returns a stream of candidates |
-| `@Inject @Dependent @Component OptimisationValueComparator` | the configured `'comparator'`; turns an evaluation result into an optimisation value |
-| `@Inject EvaluationService` | evaluates candidates with the configured `'optimisation-function'` |
+| `@Inject Evaluator` | evaluates candidates with the configured `'optimisation-function'` and computes their fitness and optimisation value (`'fitness-pipeline'`, `'comparator'`) |
 | `@Inject @Named("search-space") Space` | the search variables of the problem |
 | `@Inject AttributeHelper` | reads attributes of the configuration (`lookup(configuration, "name")`) |
 | `@Inject RandomService` | named, seeded random streams: `random(name)` for decisions of the algorithm, `taskRandom(name)` for values drawn while a candidate is evaluated (a new generator per evaluation, derived from the evaluation index, so the values do not depend on the order or thread of the evaluations). A configured component names its stream with `RandomService.streamName("my-plugin.my-algorithm", configuration)`, its name, `@` and the path of its configuration, so two instances of it draw different numbers. A suffix such as `"/purpose"` separates the streams of one instance. |

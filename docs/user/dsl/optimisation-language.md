@@ -513,7 +513,7 @@ fails it:
 | ------------------------ | ---------------------------------------------------------------------- |
 | `check-reaction.warn`     | The failure is logged; the candidate stays                             |
 | `check-reaction.replace`  | A new candidate takes the place of the failed one                      |
-| `check-reaction.resample` | The variation of the failed candidate is redone, at most `'maximum-attempts'` times (checks of new candidates in the evolutionary algorithm and CMA-ES) |
+| `check-reaction.resample` | The failed candidate is created again, at most `'maximum-attempts'` times (checks of new candidates): the evolutionary algorithm redoes the variation, CMA-ES and random search take a new sample |
 | `check-reaction.repair`   | The repair strategy of the check changes the candidate, at most `'maximum-attempts'` times; then its `'repair-fallback'` reacts |
 
 A configuration with a reaction that the check does not support is rejected when it is loaded.
@@ -525,8 +525,8 @@ iteration. An algorithm that does not
 offer the check point of a configured check rejects the configuration. The evolutionary
 algorithm offers both check points, local search offers population checks; CMA-ES offers checks
 of new candidates with the reactions `warn` and `resample` (a candidate that is not a sample of
-its distribution would bias its update); random search and particle swarm optimisation offer
-none yet.
+its distribution would bias its update). Random search offers checks of new candidates with all
+four reactions, and particle swarm optimisation offers none yet.
 
 Replacements come from `'replacement-source'` (any initialisation strategy). Every check states
 it, also one that never replaces, but only the reaction `replace` and a `replace` fallback of a
@@ -1438,14 +1438,20 @@ be negative, `initial-temperature` must be above 0, and `decrease-rate` from 0 t
 
 #### Random Search
 
-Random search samples candidates independently of each other and keeps the best one found so
-far. It is the simplest search and a baseline for the other algorithms: an algorithm that is
-not better than random search with the same number of evaluations does not use the structure of
-the problem. Import `de.evoal.optimisation.random_search.optimisation` to use this algorithm.
+Random search takes its candidates from the `initialisation` and keeps the best one found so
+far. With independent random samples, usually uniform in the search space, it is the pure random
+search of the literature (Brooks 1958, https://doi.org/10.1287/opre.6.2.244, Auger and Ros 2009,
+https://doi.org/10.1145/1570256.1570347). It is a baseline for other algorithms, which should
+find better candidates with the same number of evaluations. Import
+`de.evoal.optimisation.random_search.optimisation` to use this algorithm.
 
 Iteration 0 and every further iteration take the next `samples-per-iteration` candidates from
-the `initialisation` and evaluate them; they form the population of the iteration. Use the
+the `initialisation` and evaluate them. They form the population of the iteration. Use the
 writer `best-candidate-so-far` to get the best candidate of the run.
+
+Given candidates (`specify-candidates`, `candidates-from-file`) with `random := false` are taken
+one after the other, again from the start after the last one. The search then evaluates a list
+and is not random.
 
 ```text
 configure 'random-search' for 'example-search' {
@@ -1457,9 +1463,25 @@ configure 'random-search' for 'example-search' {
 }
 ```
 
+Random search offers [checks of new candidates](#candidate-checks), for example a
+`constraint-check`. They run before the evaluation, so a failed candidate costs no evaluation of
+the optimisation function:
+
+- `resample` takes the next candidate of the `initialisation`. The number of samples, the failed
+  ones included, is the property `attempts` of the individual in the memory model. From a given
+  list with `random := false`, it uses up the next entry.
+- A candidate that still fails after `'maximum-attempts'` is kept and can become the best one. If
+  10 % of the search space are feasible, this happens to about 31 % of the candidates with the
+  default of 10, and if 25 % are feasible, to about 4 %. A higher `'maximum-attempts'` or the
+  `feasibility-comparator` helps.
+- `replace` and `repair` change the distribution of the samples.
+
+The population check `maximum-age` is rejected, because no candidate stays for a second iteration.
+
 The example
 [random-search](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.random_search/src/main/examples/random-search)
-uses the same problem and number of evaluations as `pso-basic`, so the results can be compared.
+uses the same problem as `pso-basic` and at least as many evaluations, so the results can be
+compared.
 
 #### CMA-ES
 
