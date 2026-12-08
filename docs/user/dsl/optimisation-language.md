@@ -639,8 +639,9 @@ gives the details and the references.
 
 ### Documentation
 
-The `document` parameter controls what information is recorded during the run. Multiple
-documentation targets can be listed:
+The `document` parameter controls what information is recorded during the run. It can be in the
+problem, after the goals, and in the algorithm, after the attributes. A run uses the writers of
+both. Multiple documentation targets can be listed:
 
 ```text
 document := [
@@ -648,6 +649,10 @@ document := [
   'candidates-per-iteration' {}
 ];
 ```
+
+Before EvoAl 2027.4.0, `document` in a problem was written `document [ ... ].`, which is a syntax
+error now. The VS Code extension still expects this form and marks `document := [ ... ];` in a
+problem as an error.
 
 | Writer                         | Output                             | Content                                              |
 | ------------------------------ | ---------------------------------- | ---------------------------------------------------- |
@@ -733,7 +738,7 @@ writer writes them, so a run without `'steps' := true` is faster.
   algorithm, e.g. the particles of a swarm, record their steps without outputs.
 
 ```text
-document ['memory-model' { 'steps' := true; }].
+document := ['memory-model' { 'steps' := true; }];
 ```
 
 Besides the relationship to where a member came from, an algorithm can record influences: a
@@ -774,7 +779,7 @@ reader registers the packages of the metamodel by their namespace URIs. Models o
 written by the memory model only.
 
 ```text
-document ['memory-model' {}, 'model-xmi' { feature := data 'policy'; candidates := 'model-candidates.best-so-far'; }].
+document := ['memory-model' {}, 'model-xmi' { feature := data 'policy'; candidates := 'model-candidates.best-so-far'; }];
 ```
 
 `best-candidate-so-far` differs from `best-candidate-per-iteration` for algorithms that also move
@@ -793,7 +798,7 @@ they can be compared. Excerpt of the example
 whose EA searches on a Gaussian process model of the Forrester function:
 
 ```text
-document [
+document := [
     'candidates-per-iteration' {},
     'reference-values-per-individual' {
         reference := 'benchmark-function' {
@@ -806,7 +811,7 @@ document [
             ];
         };
     }
-].
+];
 ```
 
 The file has the columns `individual-id`, `generation` and the optimisation space as the
@@ -829,7 +834,7 @@ criteria that judge single candidates, today `target-value`: a candidate meets i
 feasible and strictly better than the target. Both need at least one criterion.
 
 ```text
-document [
+document := [
   'stopping-criteria-per-iteration' {
     criteria := [ stagnation { iterations := 20; measure := 'best-fitness' {}; },
                   'target-value' { 'objective' := data 'y:0'; 'target' := 0.001; } ];
@@ -837,7 +842,7 @@ document [
   'stopping-criteria-per-individual' {
     criteria := [ 'target-value' { 'objective' := data 'y:0'; 'target' := 0.001; } ];
   }
-].
+];
 ```
 
 If a CSV file cannot be written, e.g. on a full disk, the search goes on. EvoAl logs an error
@@ -1076,7 +1081,7 @@ memory model records the iteration metrics `linkage-children-<g>`, `linkage-pres
 rate is empty without children). It needs building blocks or correlations in the DDL.
 
 ```text
-document ['linkage-statistics' {}, 'memory-model' {}].
+document := ['linkage-statistics' {}, 'memory-model' {}];
 ```
 
 The example
