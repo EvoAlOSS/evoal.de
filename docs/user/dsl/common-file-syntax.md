@@ -67,9 +67,13 @@ Some examples:
 If you need more expressive names, EvoAl allows any character sequence as long as you enclose it in
 single quotes. For example, `'my special name'` is a valid name in EvoAl.
 
-A keyword of the language, e.g. `data` or `type`, needs the quotes as well to be a name. `value` and
-`tree` are no keywords since EvoAl 2027.4.0. The VS Code extension still marks `value` without
-quotes as an error, and quoted names (`'value'`) work everywhere.
+A keyword of the language, e.g. `data` or `type`, needs the quotes as well to be a name. Every
+language reserves only the words it uses: `real` is a keyword of the Definition Language, but a name
+in the Optimisation Language. `self` is a keyword of all languages.
+
+Before EvoAl 2027.4.0, the languages had more keywords, e.g. `value`, `tree` and, in the Optimisation
+Language, `real`, and `^data` was another way to write the name `'data'`. The VS Code extension still
+marks `value` without quotes as an error. Quoted names (`'value'`) work everywhere.
 
 ## Numbers and Arithmetic
 
@@ -82,6 +86,9 @@ Wherever a value is expected, you can write an expression instead of a single nu
   3, `-4` is a negative number, and `4 - -3` is 7. The sign of an exponent belongs to the number:
   `1.0e-4`.
 - **Operators may repeat:** `10 - 3 - 2` is 5, `2 * 5 * 4` is 40, and `- - 4` is 4.
+- **`^` is the power:** `2^3` is 8 and `2^3^2` is 2^9 = 512. A sign belongs to the base, so `-2^2` is
+  4. The VS Code extension and EvoAl before 2027.4.0 do not know `^` directly before a name, so `a^b`
+  is an error there, but `a ^ b` works everywhere.
 - **Array elements are expressions:** `[-1.0, 2 * 3, 1 / 2]`.
 - **Exponents:** `e` and `E` both start an exponent, so `1e-7` and `1E-7` are 0.0000001, and `1E7`
   is 10000000.

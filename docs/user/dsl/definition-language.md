@@ -220,6 +220,7 @@ In a `@MultiVariateConstraint`, `self` is the instance that is checked:
 | Reference | Reads |
 |---|---|
 | `self.'a'` | the attribute `a` of the instance, also one that its type inherits |
+| `'a'` | the same, and it hides a constant with this name |
 | `self.'a'.'b'` | the attribute `b` of the instance in the attribute `a` |
 
 For example, a constraint can compare its own attribute with one of the instance in `range`:
@@ -234,8 +235,9 @@ type 'sampler' {
 
 An attribute that a configuration does not set has its default. Every name must be an attribute of
 the type before it, so `self` does not reach the elements of an array or an attribute that only a
-subtype has. Use a [path expression](#path-expressions) for those. `self` can only be used in
-annotations on a type. Anything else is an error when EvoAl loads the file.
+subtype has. Use a [path expression](#path-expressions) for those. Attributes can only be read in
+annotations on a type, and `'a'.'b'` needs `self`. Anything else is an error when EvoAl loads the
+file.
 
 An attribute that is optional and has no default has no value when a configuration does not set
 it, so `self.'a'` cannot be read then. `exists(path "a")` tells whether it has a value, and
@@ -248,8 +250,8 @@ Comparison](/docs/user/dsl/common-file-syntax/#logic-and-comparison)), e.g. for 
 type 'cma-es' extends 'algorithm' { … }
 ```
 
-Before EvoAl 2027.4.0, `self` did not find inherited attributes, and `self.'a'.'b'` read the
-attribute `b` of the *type* `a`.
+Before EvoAl 2027.4.0, inherited attributes were not found, with and without `self`, and
+`self.'a'.'b'` read the attribute `b` of the *type* `a`.
 
 ### Annotations of model attributes
 When a DL type describes a model that is searched (structured data `data 'x' of instance T` in the

@@ -576,17 +576,35 @@ created. Filters after the reader only reduce the rows that are written.
 
 `execute` runs a pipeline once, without a sample count and without writing its rows. Its first
 step is the source, e.g. `reader`, and the pipeline ends when the source has no more data, e.g. at
-the end of the file. The pipeline is named by a string:
+the end of the file:
 
 ```text
 begin
-  execute("estimate-correlations");
+  execute('estimate-correlations');
 end
 ```
 
-An unknown name is rejected before anything runs. The example `correlation-estimation` of the
+`execute` also runs an array of steps, which needs no pipeline of its own:
+
+```text
+begin
+  execute([
+    pipeline 'estimate-correlations',
+    step {
+      component 'csv-writer' { name := "correlations"; filename := "output/correlations.csv"; }
+    }
+  ]);
+end
+```
+
+Apart from pipelines, steps can only be written as arguments of calls in the `begin`/`end` block. An
+unknown pipeline is rejected before anything runs. The example `correlation-estimation` of the
 generator plugin reads a file, estimates its correlations, renders them into a DDL module and
 writes them as a table.
+
+Before EvoAl 2027.4.0, `execute` only accepted the name of the pipeline as a string,
+`execute("estimate-correlations")`. This still works, and it is the only form that the VS Code
+extension does not mark as an error yet.
 
 A `for` loop repeats statements for each value of a range. A counter range counts from a start to an
 end, both included, by an increment; a value range lists its values. Bounds, increment and values
@@ -611,6 +629,22 @@ end
 The increment has to lead from the start to the end: it is positive if the range counts up and
 negative if it counts down. An increment of 0, or one that points away from the end, stops EvoAl with
 an error.
+
+The variable of a loop is a value in its statements, e.g. in the range of an inner loop:
+
+```text
+begin
+  for i in [1, 2, 3] begin
+    for j in [0 to i increment by 1] begin   // 0 to 1, 0 to 2, 0 to 3
+      execute("my-pipeline");
+    end
+  end
+end
+```
+
+It is unknown outside its loop and in the range of its own loop, and it hides a constant of the same
+name. The attributes of a step cannot use it, since EvoAl reads them before the loop runs. The VS Code
+extension marks a loop variable in a range as an error.
 
 A pipeline run records its provenance and the literature of its components in
 `provenance/<name of the generator file>/` in the execution folder (see

@@ -473,6 +473,10 @@ EvoAl derives everything the module leaves out from the learning task:
   | all three                | `'input-features'`  | `input features`                |
   | all three                | `'output-features'` | `output features`               |
 
+`'execute'` takes an array of steps, as in the defaults below, or one pipeline, e.g.
+`'execute'('validation');`. Unlike in the Generator Language, the name of the pipeline cannot be a
+string. Apart from pipelines, steps can only be written as arguments of calls.
+
 A value that the module states is kept. It may be a subset of the features of the learning task,
 e.g. a prediction step that reads only some inputs; a feature outside the learning task (or an
 output feature in `'input-features'`) stops EvoAl with an error that names the use case, the step
