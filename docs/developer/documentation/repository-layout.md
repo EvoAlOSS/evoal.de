@@ -9,14 +9,14 @@ This documentation gives a short introduction to the structure and stuff contain
 ## ci
 Scripts and files used during GitLab's CI run.
 * `settings.xml`: Configuration file for Maven to download and upload artifacts from EvoAl's package registry.
-* `create-release.sh`: Shell script for assembling a release in the folder `evoal`. This script requires that the code has been packaged (`mvn package`) and can be used for creating a local release for testing purposes.
+* `create-release.sh`: Shell script for assembling a release in the folder `evoal`. This script requires that the code has been packaged (`mvn package`) and can be used for creating a local release for testing purposes. With `--with-language-server`, as in the release job of the CI, it also copies the bundled language server and its SBOM into the release as `language-server/` and fails if they are missing (run `npm run bundle` in `src/languages-ts` first).
 * `create-and-upload-release.sh`: Creates the package of EvoAl for one platform from the assembled release and uploads it to the package registry.
 * `publish-github-release.sh`: Publishes the release of a tag on the GitHub mirror with the release notes and the four packages. It also publishes an older release by hand (usage in its header).
 * `push-lfs-to-github.sh`: Pushes the Git LFS objects to the GitHub mirror, which the push mirror does not carry. `push-lfs-to-github-test.sh` tests it with a stub `git`.
 * `change-version-number.sh`: Writes the version of a release tag into the manifests and features of the languages.
 * `auto-merge-branches.sh`: Merges `develop` into `release` through a merge request that GitLab merges when its pipeline succeeds (nightly schedule).
 * `create-pages.py`: Python script for generating the update sites that are hosted with GitLab Pages.
-* `create-sbom-reports.sh`: Turns the SBOMs of the shipped modules into reports for GitLab's dependency scanning.
+* `create-sbom-reports.sh`: Turns the SBOMs of the shipped modules and the SBOM of the npm packages of the language server into reports for GitLab's dependency scanning.
 * `regressions-in-docker.sh`: Builds EvoAl and runs the regressions in the build image of the CI, i.e., in the same environment as the pipeline.
 * `clean-pipelines.py` and `clean-registry.py`: Delete old pipelines and old packages of deleted branches.
 
@@ -25,6 +25,9 @@ The issue forms of the [GitHub mirror](https://github.com/EvoAlOSS/evoal-core) (
 
 ## src/languages
 The languages folder contains all Maven projects related to EvoAl's DSLs. Since they are built using Tycho, they create proper Eclipse plugins and an Eclipse Update Site.
+
+## src/languages-ts
+The Langium packages of EvoAl's languages, an npm workspace with two packages. `language` (`@evoal/language`) holds the grammars of the same languages as the Xtext grammars in `src/languages`, the linking of their names, the checks and the completion. `language-node` (`@evoal/language-node`) holds the search path in folders and jars and the language server, which `npm run bundle` bundles as `out/language-server/main.cjs` for the release. A grammar change is made in the Xtext grammar and in the Langium grammar in the same merge request. Each npm package that the language server bundles needs one SPDX licence identifier for which EvoAl has a licence text, otherwise the bundle fails. So EvoAl chooses the licence of each package explicitly, as it does for the Java libraries. The `README.md` in the folder describes the build, the tests, the checks and the language server.
 
 ## src/evoal
 The EvoAl implementation. You will find the core implementation (`core`) and all default plugins (`plugins`) here; their modules are described in the [Architecture](/docs/developer/documentation/architecture/).

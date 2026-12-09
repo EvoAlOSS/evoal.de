@@ -39,6 +39,7 @@ shows how to run them.
 | `examples/` | the examples, one folder each with a README and a script `01-run-*.sh` |
 | `plugins/`, `modules/` | the plugins and the core of EvoAl with their libraries |
 | `definitions/` | the DL files of all plugins, e.g. for an editor. EvoAl itself reads them from the plugins |
+| `language-server/` | the language server of EvoAl's languages for editors: `main.cjs`, one file that runs in Node 22 or later, with the licences (`licenses/`) and the bill of materials (`sbom.json`) of the npm packages that it bundles. The Docker image contains it in `/opt/evoal/language-server/`, but no Node to start it |
 | `licenses/`, `LICENSE.md`, `NOTICE`, `sbom.json`, `CITATION.cff` | licences, the bill of materials and how to cite EvoAl, see [Credits and Licences](/docs/user/credits-and-licences/) |
 | `eclipse-update-site.zip` | the Eclipse plugins for editing the DSL files |
 

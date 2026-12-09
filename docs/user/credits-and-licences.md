@@ -40,6 +40,10 @@ entry looks like this:
   side. The contained library is used under its own licence, which is part of the release.
 - **Bundles** appears if the library contains native code with a licence of its own.
 
+If the installation has the language server (`language-server/`), the list then names the
+npm packages that the server bundles, each with its version, its licence and the file of its
+licence and notices in `language-server/licenses/`.
+
 The list is collected from the files of the installation itself. Therefore, it always
 matches the installed version and also contains the libraries of plugins that you have
 installed yourself.
@@ -73,6 +77,12 @@ Every EvoAl release contains the following files next to the folders `bin`, `mod
 | `licenses/` | The text of every licence of the release, one file per SPDX identifier. |
 | `NOTICE` | EvoAl's notice and the notices that the libraries ship (e.g. those of the Apache projects). |
 | `sbom.json` | A [CycloneDX](https://cyclonedx.org/) software bill of materials of the release: every EvoAl module and library with version, licence and hashes, including the libraries inside another library's jar. |
+| `language-server/licenses/` | One file for each npm package that the language server bundles, with its name, version, licence and the texts of its licence and notice files. |
+| `language-server/sbom.json` | The CycloneDX bill of materials of these npm packages. |
+
+`licenses/`, `NOTICE` and `sbom.json` of the release also cover the npm packages of the
+language server. `NOTICE` names each package with its licence and its file in
+`language-server/licenses/`.
 
 Some libraries of the release, e.g. Smile and Weka, are licensed under the GNU General
 Public License. `NOTICE` names them. As a consequence, the release as a whole is distributed
