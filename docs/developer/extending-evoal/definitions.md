@@ -29,6 +29,9 @@ A type extends the base type of its kind, e.g. `'fitness-function'` for an optim
 function, `mutation` for a mutation of the evolutionary algorithm, `'statistics-writer'` for a
 statistics writer, `'candidate-check'` for a candidate check, `'problem-data'` for the data
 that a problem gives with `given` (see [Problem Data](/docs/developer/extending-evoal/problem-data/)),
+`'model-to-text'` for a readable text of a model that the memory model writes (a bean that
+implements `ModelToText` and turns the root object of the model into a text in `transform`, see
+[Readable Texts of Models](/docs/user/dsl/optimisation-language/#readable-texts-of-models)),
 or `'algorithm'` for an optimisation algorithm (see [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/)).
 Its documentation comments describe the component for the users.
 

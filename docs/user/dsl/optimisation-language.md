@@ -721,7 +721,7 @@ problem as an error.
 | `correlation-statistics`       | `correlation-statistics.csv`       | Per iteration and correlation of the DDL: the empirical correlation of the candidates in its ranges and its deviation from the declared one |
 | `learned-linkage`              | `learned-linkage.csv`              | Per iteration, correlation and building block of the DDL: the correlations the covariance matrix of CMA-ES implies, compared with the declared ones (see [CMA-ES](#cma-es)) |
 | `linkage-statistics`           | `linkage-statistics.csv`           | Per iteration, building block and correlation of the DDL: how often the recombinations of the evolutionary algorithm preserve it (see [below](#correlation-aware-operators)) |
-| `memory-model`                 | `memory-model/*.json`              | The whole run: candidates with objectives and fitness, their origin, ranks, metrics, and the best candidate so far (`bestSoFar`) |
+| `memory-model`                 | `memory-model/*.json`              | The whole run: candidates with objectives and fitness, their origin, ranks, metrics, and the best candidate so far (`bestSoFar`), optionally with readable texts of their models (see below) |
 | `model-xmi`                    | `models/<data>/*.xmi`              | The models of structured data of an Ecore metamodel as XMI files (see below) |
 | `reference-values-per-individual` | `reference-values-per-individual.csv` | The values of a reference function at the candidates of `candidates-per-iteration` (see below) |
 | `stopping-criteria-per-iteration` | `stopping-criteria-per-iteration.csv` | Per iteration: which of the given stopping `criteria` are satisfied (1 or 0), see below |
@@ -766,7 +766,7 @@ the regression `hill-climbing-weighted-sum`:
 },
 "documentation" : [ …, {
   "type" : "de.evoal.optimisation.core.memory-model",
-  "attributes" : { "steps" : false }
+  "attributes" : { "steps" : false, "texts" : [ ] }
 } ]
 ```
 
@@ -779,8 +779,9 @@ e.g. `'candidate-file'`, are written as in the OL file; the files themselves are
 [enum](/docs/user/dsl/data-definition-language/#enums) has the type `enum` and lists its `literals` in
 their order. The values of the candidates are the names of the literals, `null` for a missing one.
 
-The `memory-model` writer has one option, `'steps'`, which selects one of two versions of the
-memory model. Both versions use the same individual ids. The run records the steps only if a
+The `memory-model` writer has two options, `'steps'` and `texts` (see
+[below](#readable-texts-of-models)). `'steps'` selects one of two versions of the memory model.
+Both versions use the same individual ids. The run records the steps only if a
 writer writes them, so a run without `'steps' := true` is faster.
 
 - **Final** (`'steps' := false`, the default): an iteration holds its ranked members, and every
@@ -910,6 +911,80 @@ document := [
 If a CSV file cannot be written, e.g. on a full disk, the search goes on. EvoAl logs an error
 and writes no further rows to this file, also not in the later runs of
 `heuristic-search-evaluation`, so the file has no gap.
+
+#### Readable Texts of Models
+
+The memory model writes the model of structured search data as a tree
+(`{"type": …, "values": {…}}`), which is complete but hard to read. The option `texts` of the
+`memory-model` writer names model-to-text transformations that also write a model as a text
+that people can read, e.g. an expression of
+[genetic programming](/docs/user/optimisers/genetic-programming/#readable-formulas) as a
+formula. Without them, the default, the memory model writes no texts. The transformation
+`'text-template'` runs an [Apache FreeMarker](https://freemarker.apache.org) template on the
+model of one data:
+
+```text
+document := [
+  'memory-model' {
+    texts := [ 'text-template' { model := data 'regression-function'; template := "expression.ftl"; } ];
+  }
+];
+```
+
+Every individual of `iteration-<n>.json` then has `texts` next to `input` and `output`: the text
+of every such model, by the name of its data. This holds for the members, the outputs of the
+steps and the best candidate so far. An unset optional model has no text. Excerpt of the example
+[genetic-programming](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.gp/src/main/examples/genetic-programming),
+with the tree of `input` shortened:
+
+```json
+{
+  "id" : 1032,
+  "input" : {
+    "regression-function" : {
+      "type" : "de.evoal.optimisation.gp.genetic-programming.multiply",
+      "values" : { … }
+    }
+  },
+  "output" : { "error" : 1.6922337310810802E10 },
+  "texts" : {
+    "regression-function" : "(((psqrt(-36.813578186194405) * (x * x)) - (x * x)) * x)"
+  },
+  "fitness" : [ 1.6922337310810802E10 ],
+  …
+}
+```
+
+Every `model` has to be structured search data, and a data can have only one transformation.
+Otherwise the run does not start. A transformation that fails on a model, e.g. because the
+template uses a value that is missing, leaves out the text of this model and writes one error
+per data and run to the log, and the run goes on.
+
+The template file of `'text-template'` is relative to the execution folder. It is parsed when
+the run starts, so a missing file or a syntax error stops the run. It is not read again, so
+editing it during the run does not change the later texts. Templates that it includes or
+imports (`<#include>`, `<#import>`) are found in its folder, and names outside it (e.g.
+`../common.ftl`) are refused. They are loaded when the template first uses them: a missing one
+does not stop the run, but leaves out the text of every model. The template sees the model as
+`model`, the same tree as the JSON:
+
+- `model.type` is the full name of the type, the DL type (e.g.
+  `de.evoal.optimisation.gp.genetic-programming.plus`) or `<nsURI>#//<class>` for a class of an
+  Ecore metamodel. `model.type?replace("^.*[./#]", "", "r")` gives the short name of both, e.g.
+  `plus`.
+- `model.values` holds the values of the features by name, in the order of the features
+  (`<#list model.values as name, value>`). A contained object has the same form, an array is a
+  list, an enum literal is its name, and a number that is not finite is one of the strings
+  `"NaN"`, `"Infinity"` and `"-Infinity"`. A missing value, e.g. an unset optional one, is
+  missing in the template too (`value??`, `value!"-"`).
+
+Numbers are written in FreeMarker's format `computer` (e.g. `0.5`, `42` or `1E-7`), with the
+locale `ROOT`, the time zone UTC and `\n` line ends, so the text is the same on every machine.
+Templates cannot create or call Java objects (`?new` and `?api` are disabled). The template and
+every template it includes or imports are copied into the
+[provenance](/docs/user/provenance-of-a-run/#copies-of-the-configuration-files) of the run. A
+plugin can add a transformation of its own (see
+[Definitions](/docs/developer/extending-evoal/definitions/)).
 
 ### Literature of a run
 Every run writes `citations.bib` into its output folder (`<output>/<name of the OL file>/`),

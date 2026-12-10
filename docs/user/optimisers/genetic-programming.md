@@ -107,6 +107,50 @@ fails a new candidate whose expression uses fewer than `count` different variabl
 constant expression. Its reactions are `warn`, `replace` and `resample`. A `'random-population'`
 as `'replacement-source'` needs a `method`, e.g. the one of the `'initialisation'`.
 
+## Readable formulas
+
+The memory model writes an expression as a tree of `type` and `values`. A model-to-text
+transformation of the memory model also writes it as a formula (`texts`, see
+[Readable Texts of Models](/docs/user/dsl/optimisation-language/#readable-texts-of-models)). The
+example has the FreeMarker template `expression.ftl` and names it in its problem:
+
+```text
+document := [
+  'memory-model' {
+    texts := [ 'text-template' { model := data 'regression-function'; template := "expression.ftl"; } ];
+  }
+];
+```
+
+The template prints an expression infix with parentheses:
+
+```text
+<#function short node><#return node.type?replace("^.*[./#]", "", "r")></#function>
+<#macro expression node>
+  <#local kind = short(node)>
+  <#local values = node.values>
+  <#if kind == "plus">(<@expression values.left/> + <@expression values.right/>)<#t>
+  <#elseif kind == "minus">(<@expression values.left/> - <@expression values.right/>)<#t>
+  <#elseif kind == "multiply">(<@expression values.left/> * <@expression values.right/>)<#t>
+  <#elseif kind == "protected-division">(<@expression values.left/> % <@expression values.right/>)<#t>
+  <#elseif kind == "protected-square-root">psqrt(<@expression values.operand/>)<#t>
+  <#elseif kind == "protected-power">ppow(<@expression values.left/>, <@expression values.right/>)<#t>
+  <#elseif values.value??>${values.value}<#t>
+  <#else>${kind}<#t>
+  </#if>
+</#macro>
+<@expression model/><#t>
+```
+
+Every candidate of `iteration-<n>.json` then has its formula in `texts`, e.g.
+`(((psqrt(-36.813578186194405) * (x * x)) - (x * x)) * x)`. `plus`, `minus` and `multiply` are
+written as `+`, `-` and `*`. The protected operators have no common infix notation. The
+protected division is written `%`, as GP often writes it (Poli, Langdon and McPhee 2008, sec.
+3.2.1), although `%` is the remainder in most programming languages. The protected square root
+and power, which have no symbol, are the functions `psqrt` and `ppow`. A constant is written by
+its value, a variable by the short name of its type, e.g. `x`. A template of your own can print
+the trees in another notation, e.g. as prefix S-expressions as in Lisp.
+
 ## Example
 
 The example
