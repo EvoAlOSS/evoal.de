@@ -8,7 +8,7 @@
 (function () {
   var KEYWORDS = [
     'module', 'import', 'from', 'specify', 'problem', 'search', 'for', 'map', 'with', 'and',
-    'minimise', 'maximise', 'configure', 'document', 'data', 'constraints', 'value',
+    'minimise', 'maximise', 'given', 'configure', 'document', 'data', 'constraints', 'value',
     'quotient', 'cardinal', 'interval', 'ordinal', 'nominal', 'real', 'integer', 'boolean',
     'string', 'array', 'type', 'extends', 'abstract', 'instance', 'of', 'true', 'false'
   ];

@@ -27,8 +27,9 @@ module com.example.plugin {
 
 A type extends the base type of its kind, e.g. `'fitness-function'` for an optimisation
 function, `mutation` for a mutation of the evolutionary algorithm, `'statistics-writer'` for a
-statistics writer, `'candidate-check'` for a candidate check, or `'algorithm'` for an
-optimisation algorithm (see [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/)).
+statistics writer, `'candidate-check'` for a candidate check, `'problem-data'` for the data
+that a problem gives with `given` (see [Problem Data](/docs/developer/extending-evoal/problem-data/)),
+or `'algorithm'` for an optimisation algorithm (see [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/)).
 Its documentation comments describe the component for the users.
 
 ```text
@@ -105,8 +106,10 @@ public class SumOfSquares extends OptimisationFunctionImpl {
   the function draw different numbers. The
   [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#thread-safe-optimisation-functions)
   lists the rules.
-* An optional attribute without a default that is not set has no value: test it with `eIsSet`
-  before `lookup`.
+* An optional attribute without a default that is not set has no value: `lookup` gives `null`
+  and logs a warning. Test it with `eIsSet` before `lookup` to avoid the warning, and use
+  `lookupRequired` for a value that the component cannot do without: it stops with a message
+  that names the attribute and the type.
 
 The configuration then uses the type like every other function:
 

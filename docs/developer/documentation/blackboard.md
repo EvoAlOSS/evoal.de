@@ -65,8 +65,24 @@ class Example {
 }
 ```
 
+An optional attribute without a value and without a default injects `null`, and the log gets a
+warning that names the attribute, the DL type of its configuration and the path. A primitive injection point (`int`,
+`double`, `boolean`) cannot hold `null`, so a missing value there stops the run with a message
+that names the attribute and the component instead of injecting 0 or `false`. Use a wrapper
+type such as `Integer` for a value that may be missing. A required attribute without a value
+is always an error. The data of the problem (`given` in the OL file) is injected the same way,
+see [Problem Data](/docs/developer/extending-evoal/problem-data/):
+
+```java
+@Inject
+@ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION,
+                    access = "problem.problemData")
+private Configuration problemData; // null if the problem gives no data
+```
+
 A component that gets its configuration as an `EObject` (e.g. in `init`) reads its attributes
-with `AttributeHelper.lookup` instead, see [Definitions](/docs/developer/extending-evoal/definitions/).
+with `AttributeHelper.lookup` instead, which treats a missing value the same way, see
+[Definitions](/docs/developer/extending-evoal/definitions/).
 
 # Listening for changes
 

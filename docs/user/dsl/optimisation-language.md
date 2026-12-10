@@ -61,7 +61,7 @@ import "definitions" from 'de.evoal.optimisation.core';
 import "data" from 'problems.variables';
 import "optimisation" from 'problems.sphere';
 
-module search {
+module 'search' {
   configure 'some-algorithm' for 'sphere' {
     // algorithm configuration
   }
@@ -109,6 +109,10 @@ specify problem 'example-search' {
   optimisation space
 - **`and maximise` / `and minimise`** — the data dimension to optimise, and whether it should be
   maximised or minimised
+
+After the goals, a problem may give data of its own with `given` (see
+[Problem Data](#problem-data)) and then name writers with `document` (see
+[Documentation](#documentation)).
 
 Instead of maximising or minimising, a goal can bring an objective as close as possible to a
 target value. The distance from the target is minimised:
@@ -171,6 +175,55 @@ model configured in the algorithm block:
 ```text
 map with 'unknown-function' {}
 ```
+
+### Problem Data
+
+A problem can give data of its own with the optional clause `given`, e.g. the graph of a routing
+problem or the reference table of a regression. The data belongs to the problem, not to an
+algorithm or a function, so every algorithm, function and check of a run can use it. It is one
+object of a DL type that extends `'problem-data'` of `de.evoal.optimisation.core`. A plugin
+or your own [DL module](/docs/user/dsl/definition-language/) defines the type. The type
+`'tsp-graph'` below is an example and not part of EvoAl:
+
+```text
+// file routing.dl
+import "definitions" from 'de.evoal.optimisation.core';
+
+module routing {
+  type 'tsp-graph' extends 'problem-data' {
+    file : string;
+  }
+}
+```
+
+`given` follows the goals and comes before `document`:
+
+```text
+// file search.ol
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'routing';
+import "data" from 'tour';
+
+module 'search' {
+  specify problem 'tour' {
+    search for data 'tour'
+    map with 'tour-length' {}
+    and minimise data 'length'
+    given 'tsp-graph' { file := "cities.txt"; }
+  }
+}
+```
+
+- An object whose type does not extend `'problem-data'` is rejected when EvoAl loads the
+  configuration. The editor does not check this yet.
+- All runs of a configuration share the object, and components only read it. A plugin may
+  prepare the data once per run, e.g. read the graph from its file, with a problem data provider
+  (see [Problem Data](/docs/developer/extending-evoal/problem-data/)). A type without a provider
+  is allowed, and the run logs that it has none.
+- `execution-information.json` of the [memory model](#documentation) holds the object as
+  `problemData` of `problem`.
+
+The VS Code extension does not know `given` yet and marks it as an error.
 
 ## Configuring an Algorithm
 The `configure` block selects an algorithm and provides its parameters as key-value pairs. The
@@ -685,7 +738,8 @@ components and the steps configured in `'fitness-pipeline'` are listed in
 
 `execution-information.json` also holds the whole configuration of the run, so analysis tools do
 not have to read the OL file: `algorithm` (the `configure` block), `problem.function` (the
-`map with` function) and `documentation` (the writers of the problem, then those of the
+`map with` function), `problem.problemData` (the object of [`given`](#problem-data), only if
+the problem gives data) and `documentation` (the writers of the problem, then those of the
 algorithm block). Each is written as its fully qualified DL type and the values of all its
 attributes in their order (inherited ones first), with the default values applied. Excerpt of
 the regression `hill-climbing-weighted-sum`:
