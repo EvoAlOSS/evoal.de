@@ -151,7 +151,8 @@ and Goldberg 1997, section 2)".
 
 ## Constraint annotations
 These annotations of `de.evoal.core.constraints` are checked when EvoAl loads a configuration,
-before the run starts:
+before the run starts, and some of them also on values of a run (see
+[Checks in the configuration and at run time](#checks-in-the-configuration-and-at-run-time)):
 
 | Annotation | On | A valid value |
 |---|---|---|
@@ -160,7 +161,7 @@ before the run starts:
 | `@MinimumNumberOfElements { bound := n; }` | an array | has at least `n` elements |
 | `@MaximumNumberOfElements { bound := n; }` | an array | has at most `n` elements |
 | `@Scale { scale := 'measurement-scale.cardinal'; }` | an attribute | no check; states the scale of measurement of the attribute (see below) |
-| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0` (see [below](#reading-attributes-with-self)). It can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
+| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0` (see [below](#reading-attributes-with-self)). In the configuration it can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
 | `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean, string or enum data as listed. A component that supports [enums](/docs/user/dsl/data-definition-language/#enums) lists `'representation.enum'` |
 | `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean and enum data is always bounded |
@@ -195,8 +196,9 @@ selection needs exactly one component and `'nsga2-selection'` at least two.
 
 The value is computed from the configuration, so formulas and constants are allowed
 (`2.0 / 4.0` is checked as 0.5). An attribute that a configuration does not set is not
-checked there; its DL default is checked against the annotations where it is declared. A
-value that is only known during the run (e.g. data) is not checked; EvoAl reports this as an info.
+checked there, and its DL default is checked against the annotations where it is declared. A
+value that is only known during the run (e.g. data) is not checked in the configuration, and
+EvoAl reports this as an info.
 
 Every constraint annotation has a `severity` that states how serious a violation is:
 
@@ -210,9 +212,52 @@ Every constraint annotation has a `severity` that states how serious a violation
 offset : real;
 ```
 
-The step `'constraint-validation'` of the
-[generator language](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-the-data-description) checks the same annotations on every generated row and
-chooses its reaction by the severity.
+### Checks in the configuration and at run time
+EvoAl checks an annotation at one or both of two moments: in the configuration, when it loads a
+configuration, and at run time, on values that exist only during a run. The values of a run are
+the rows of the generator step
+[`'constraint-validation'`](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-the-data-description)
+and the fitness cases of
+[genetic programming](/docs/user/optimisers/genetic-programming/#problem-data-symbolic-regression),
+both also for structured data (`data 'p' of instance T`), whose object is checked against the
+annotations of `T` and of its attributes.
+
+| Annotation | In the configuration | At run time |
+|---|---|---|
+| `@LowerBoundary`, `@UpperBoundary` | yes | yes, a number or every element of an array, also of the inner arrays of an array of arrays |
+| `@MinimumNumberOfElements`, `@MaximumNumberOfElements` | yes | yes |
+| `@MultiVariateConstraint` | yes | yes, with `self` as the object of the run, but without path expressions and function calls such as `count`, `exists`, `min` and `max`, which need the configuration tree. An array of arrays reads as nested lists, e.g. `self.'cells' = [[1.0, 2.0], [3.0]]` |
+| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@Requires`, `@Excludes` | yes | no |
+| `@RequiresFitnessComponents` | when the run builds its fitness pipeline | no |
+| `@Scale`, `@Literature` | no check | no check |
+
+At run time, an attribute of a DL type that the object does not set has its default: the DL
+default, otherwise 0, `false` or the first literal of its enum. The checks see this default and
+cannot tell it from a value set to it, e.g. an enum attribute without a value satisfies
+`self.'colour' = 'colour.red'` if `red` is the first literal. Only an attribute without any
+value, e.g. an `optional` number or a missing object, passes its own annotations and those of
+its type, and a `@MultiVariateConstraint` that reads it cannot be evaluated, which stops the run.
+
+A plugin can add annotations with a checker of its own, e.g. `@InvertibleOnOutputs` of the
+[machine learning language](/docs/user/dsl/machine-learning-language/), which is checked in the
+configuration only. A step or a function that checks values of a run creates its checks at its
+start and stops there if one of the annotations can only be checked in the configuration, e.g.
+`@Requires` on the type of structured data or a `@MultiVariateConstraint` with a path
+expression. The message names the annotation and the reason.
+
+At run time, the reaction to a violation depends on the component that checks:
+
+- The step `'constraint-validation'` of the
+  [generator language](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-the-data-description)
+  checks every generated row and chooses its reaction by the severity: by default it drops a
+  row with an error and keeps a row with a warning.
+- The problem data `'symbolic-regression'` of
+  [genetic programming](/docs/user/optimisers/genetic-programming/#problem-data-symbolic-regression)
+  checks every fitness case at the start of a run. The fitness cases are part of the problem,
+  like a configuration: an error stops the run and names the file, the row and the annotation,
+  and a row with a warning is kept. One warning per annotation then gives the number of kept
+  rows, up to five of them and the first violation, and an error logs the warnings about the
+  rows before it first.
 
 ### Reading attributes with self
 In a `@MultiVariateConstraint`, `self` is the instance that is checked:
@@ -262,6 +307,11 @@ annotations of its attributes also describe the values the search draws:
   range of `int` or `real` is used.
 - `@MinimumNumberOfElements`/`@MaximumNumberOfElements` on an array are the number of its elements;
   an array of a model needs `@MaximumNumberOfElements`.
+- `@AttributeName { 'problem-data' := "…"; }` of `de.evoal.optimisation.core` on a string
+  attribute: its value is drawn among the names of the attributes of a type that the problem
+  gives (see
+  [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)).
+  It has no checker. A string attribute without it cannot be part of a model.
 - `@Scale` states the scale of measurement (nominal < ordinal < cardinal < quotient) that the scale
   of DDL data states; an attribute without `@Scale` is nominal, an attribute of an enum has the
   scale of its enum, which is `nominal` or `ordinal`. `cardinal` and `quotient` before `enum` are

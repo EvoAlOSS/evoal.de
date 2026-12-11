@@ -413,9 +413,17 @@ module search {
 - Number boundaries come from the facets `minInclusive`, `maxInclusive`, `minExclusive` and
   `maxExclusive` of the attribute's data type (Ecore's extended metadata), also from its base
   types. Attributes of the types boolean, int and double (also restricted ones) and enums can be
-  searched; strings, longs and floats cannot.
+  searched, strings only with the annotation of attribute names below, longs and floats not.
 - The scale of an attribute is the annotation `https://evoal.de/v202704/models/core/scale` with
   the detail `scale` (e.g. `ordinal`); without it the attribute is nominal.
+- A string attribute with the annotation
+  `https://evoal.de/v202704/models/optimisation/attribute-name` and the detail `problem-data`
+  takes the names of the attributes of a type that the problem gives, like an attribute with
+  `@AttributeName` of a DL type (see
+  [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)).
+  The comparison with a generated package (below) does not compare annotations: a package
+  generated before the annotation was added to the `.ecore` file lacks it, and the attribute is
+  an undrawable string again. Generate the package anew after adding the annotation.
 - An annotation of an attribute or reference whose source starts with `https://evoal.de/` but is
   unknown is probably misspelled. EvoAl ignores it and logs a warning, which you see with the
   logging level `warn` (`EVOAL_LOGGING=warn`).

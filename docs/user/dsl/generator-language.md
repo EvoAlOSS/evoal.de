@@ -385,8 +385,11 @@ rows it kept.
 ### Keeping the Rows that Satisfy the Data Description
 
 `constraint-validation` checks the rows against the data description of their data in `reads`:
-the annotations `@LowerBoundary` and `@UpperBoundary` of the data and of their data types, and the
-constraints `constraint(comparison, "group")` of the DDL modules that declare the data:
+the annotations of the data and of their data types that can be checked at run time, e.g.
+`@LowerBoundary` and `@UpperBoundary` (see
+[Checks in the configuration and at run time](/docs/user/dsl/definition-language/#checks-in-the-configuration-and-at-run-time)),
+the annotations of the type of structured data (see below), and the constraints
+`constraint(comparison, "group")` of the DDL modules that declare the data:
 
 ```text
 step {
@@ -412,8 +415,25 @@ step logs how many passed rows violated each constraint) and `stop` (EvoAl stops
 the violated constraint). If a row violates several constraints, `stop` takes precedence over
 `drop`, and `drop` over `keep`.
 
-EvoAl stops before generating data if a constraint compares data the step does not read or if a
-constraint is an equality. Generated data almost never satisfies an equality exactly, so compute the
+For structured data (`data 'r' of instance T`), the step checks the annotations of `T` and of its
+supertypes on the object of the row, e.g. a `@MultiVariateConstraint` with `self` as the object,
+and the annotations of the attributes of `T` on their values, e.g. `@LowerBoundary`. It goes
+down the declared types: the objects of an attribute of type `instance U` or `array instance U`
+are checked against `U` in the same way. A violation names its path, e.g.
+`'r'.'shape'.'width' (@LowerBoundary)`, and the message names the index of an element of a list,
+e.g. `'r'.'shapes'[1].'width'`. An object is checked against its declared type only, not against
+a subtype it may have, and a row or an attribute without an object passes the checks of its
+type. An attribute that the object does not set has its default, which is checked: the DL
+default, otherwise 0, `false` or the first literal of its enum. A boundary of an
+`array array real` attribute applies to every element of the inner arrays. When EvoAl stops, the
+message shows an object with its type and the values of its attributes, e.g.
+`'r' = 'rectangle' {'width' = -1.0, 'height' = 2.0}`. Data of an Ecore metamodel (`@EcoreType`)
+has no annotations to check.
+
+EvoAl stops before generating data if an annotation can only be checked in the configuration,
+e.g. `@Requires` or a `@MultiVariateConstraint` with a path expression, at any depth of the
+declared types, if a constraint compares data the step does not read or if a constraint is an
+equality. Generated data almost never satisfies an equality exactly, so compute the
 dependent data in a step instead. EvoAl never checks the data description on its own, only a
 `constraint-validation` step does. The example `generator-constraints` keeps the normally
 distributed points that lie in the triangle `x >= 0`, `y >= 0`, `x + y <= 1`.

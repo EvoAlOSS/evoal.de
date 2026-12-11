@@ -75,7 +75,9 @@ initial models come from `'random-population'` with a tree `method` (see
 operators change the models:
 
 * The value mutations change the attribute values of the objects: `random-reset-mutation`
-  (boolean, int, real and enum attributes), `gaussian-mutation` and `polynomial-mutation` (real
+  (boolean, int, real and enum attributes, and string attributes marked with `@AttributeName`,
+  see [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)),
+  `gaussian-mutation` and `polynomial-mutation` (real
   attributes of at least cardinal scale), `creep-mutation` (int and enum attributes of at least
   ordinal scale) and `bit-flip-mutation` (boolean attributes). An attribute without `@Scale` is
   nominal. The default `'gene-probability'` 1 / n counts the attribute values a mutation

@@ -179,7 +179,7 @@ map with 'unknown-function' {}
 ### Problem Data
 
 A problem can give data of its own with the optional clause `given`, e.g. the graph of a routing
-problem or the reference table of a regression. The data belongs to the problem, not to an
+problem or the fitness cases of a symbolic regression. The data belongs to the problem, not to an
 algorithm or a function, so every algorithm, function and check of a run can use it. It is one
 object of a DL type that extends `'problem-data'` of `de.evoal.optimisation.core`. A plugin
 or your own [DL module](/docs/user/dsl/definition-language/) defines the type. The type
@@ -222,6 +222,36 @@ module 'search' {
   is allowed, and the run logs that it has none.
 - `execution-information.json` of the [memory model](#documentation) holds the object as
   `problemData` of `problem`.
+
+An attribute of type `data` can refer to data of the DDL that is neither searched nor optimised.
+[Genetic programming](/docs/user/optimisers/genetic-programming/#problem-data-symbolic-regression)
+gives its inputs, the file of its fitness cases and the target this way, with the type
+`'symbolic-regression'` of `de.evoal.optimisation.gp.genetic-programming`:
+
+```text
+// file search.ol
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
+import "definitions" from 'gp-example';
+import "data" from 'gp-example';
+
+module 'search' {
+  specify problem 'regression-function-search' {
+    search for data 'regression-function'
+    map with 'unknown-function' {}
+    and minimise data 'error'
+    given 'symbolic-regression' {
+      inputs          := data 'inputs';
+      'fitness-cases' := "gp-example-function-data.csv";
+      'target'        := data 'y0';
+    }
+  }
+}
+```
+
+`data 'inputs'` is structured data whose type declares the inputs as its attributes, so a
+variable of an expression names one of them. `'target'` is written in quotes because `target` is
+a keyword of the optimisation language (`towards target`).
 
 The VS Code extension does not know `given` yet and marks it as an error.
 
@@ -1152,7 +1182,8 @@ copies.
 `random-reset-mutation` draws from all values by default, so a mutated gene may keep its value. With
 `'allow-same-value' := false`, it draws from the other values only (Doerr, Doerr and Kötzing 2016,
 https://doi.org/10.1145/2908812.2908891). This applies to integers and enums, in models also to
-booleans, and has no effect on real values. A gene with only one possible value keeps it.
+booleans and to the names of attributes marked with `@AttributeName`, and has no effect on real
+values. A gene with only one possible value keeps it.
 
 `creep-mutation` needs variables with an order. This is checked for all variables of a chromosome, so
 a nominal enum needs another `categorical-chromosome` than the ordinal ones. The `'boundary-handling'`
@@ -1851,8 +1882,9 @@ Forrester function.
 
 ##### Symbolic Regression Fitness
 
-For genetic programming: the error of a searched expression on a reference table, see
-[Genetic Programming](/docs/user/optimisers/genetic-programming/).
+For genetic programming: the error of a searched expression on the fitness cases of the problem
+data `'symbolic-regression'`, see
+[Genetic Programming](/docs/user/optimisers/genetic-programming/#fitness-symbolic-regression-fitness).
 
 ##### Surrogate Adaption
 

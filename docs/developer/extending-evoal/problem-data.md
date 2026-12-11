@@ -5,7 +5,7 @@ permalink: /docs/developer/extending-evoal/problem-data/
 
 A problem can give data of its own with the clause `given` of the
 [Optimisation Language](/docs/user/dsl/optimisation-language/#problem-data), e.g. the graph of a
-routing problem or the reference table of a regression. This page describes how a plugin defines
+routing problem or the fitness cases of a symbolic regression. This page describes how a plugin defines
 a type of such data, how its components read the data and how a problem data provider prepares
 it once per run. The
 [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#problem-data)
@@ -114,6 +114,13 @@ prepared data must not change after `prepare`. Like every bean of a plugin, the 
 the `beans.xml` and the `opens` of its package described in
 [Definitions](/docs/developer/extending-evoal/definitions/#the-java-class).
 
+A provider of EvoAl is `SymbolicRegressionData` of the genetic programming plugin. It reads the
+fitness cases of `'symbolic-regression'` and checks every row against the annotations of the
+type of the inputs with the runtime checkers of core (`ConstraintCheckers.forRuntime`), which it
+creates in `prepare`, so an annotation that cannot be checked at run time stops the run before
+the first row (see
+[Genetic Programming](/docs/user/optimisers/genetic-programming/#problem-data-symbolic-regression)).
+
 ## Lookup at the start of a run
 
 At the start of every run, `SearchRunner` looks up the provider and initialises it with the data,
@@ -131,3 +138,19 @@ the data in `init`. The lookup goes from the type of the data up its DL supertyp
   the run with a message that names the problem and the type.
 * A component that asks a provider for data that the problem does not give gets an
   `IllegalStateException` from `requireInitialised()`.
+
+## Names of attributes in models
+
+A string attribute of a model type can take the names of the attributes of structured data that
+the problem gives, e.g. the input that a variable of genetic programming reads. The attribute
+carries `@AttributeName { 'problem-data' := "inputs"; }` of `de.evoal.optimisation.core`, whose
+`'problem-data'` names the attribute of the problem data (see
+[Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)).
+A class of an Ecore metamodel carries the annotation
+`https://evoal.de/v202704/models/optimisation/attribute-name` with the detail `problem-data`
+instead. The type of the problem data needs no provider for it: the names are read from the
+problem data of the run when the model types of the run meet a marked attribute.
+`AttributeNameMarks` and `AttributeNames` in `de.evoal.optimisation.api.models` read the marking
+and the names, and the
+[README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#attribute-names-from-the-problem-data)
+describes them.
