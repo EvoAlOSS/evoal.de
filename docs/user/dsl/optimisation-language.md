@@ -964,9 +964,11 @@ The template file of `'text-template'` is relative to the execution folder. It i
 the run starts, so a missing file or a syntax error stops the run. It is not read again, so
 editing it during the run does not change the later texts. Templates that it includes or
 imports (`<#include>`, `<#import>`) are found in its folder, and names outside it (e.g.
-`../common.ftl`) are refused. They are loaded when the template first uses them: a missing one
-does not stop the run, but leaves out the text of every model. The template sees the model as
-`model`, the same tree as the JSON:
+`../common.ftl`) are refused. The template and its includes are found by their exact names:
+FreeMarker's localized lookup is switched off, so a locale variant such as `common_de.ftl` next
+to `common.ftl` is never used. Included templates are loaded when the template first uses them:
+a missing one does not stop the run, but leaves out the text of every model. The template sees
+the model as `model`, the same tree as the JSON:
 
 - `model.type` is the full name of the type, the DL type (e.g.
   `de.evoal.optimisation.gp.genetic-programming.plus`) or `<nsURI>#//<class>` for a class of an

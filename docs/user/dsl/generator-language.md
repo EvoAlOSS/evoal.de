@@ -557,8 +557,12 @@ module 'estimated-correlations' {
 }
 ```
 
+The template and the templates it includes (`<#include>`, `<#import>`) are found in its folder by
+their exact names: FreeMarker's localized lookup is switched off, so a locale variant such as
+`common_de.ftl` next to `common.ftl` is never used.
+
 Every value is available under its name. Numbers are written with a point, at most 16 decimals
-and no exponent (e.g. `0.8031` or `1000`), so they are valid literals of the languages; a template
+and no exponent (e.g. `0.8031` or `1000`), so they are valid literals of the languages. A template
 can format them differently (`${c.coefficient?string("0.00")}`). A missing value is an error, and
 templates cannot create or call Java objects (`?new` and `?api` are disabled). The step reads and
 writes no data.
