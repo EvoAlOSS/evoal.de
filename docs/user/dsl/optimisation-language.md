@@ -573,7 +573,9 @@ A candidate that has left the population keeps its last value. A member that is 
 and leaves the population in the same iteration keeps the value of this re-evaluation. Until a
 candidate has `'minimum-samples'` samples, it does not compete, and an iteration without a
 competing candidate has no best candidate so far. With `'resampling'`, the value of a candidate
-never changes, so only `'best-confidence-bound'` differs from `'best-record'`.
+never changes, so only `'best-confidence-bound'` differs from `'best-record'`. Every candidate then
+has exactly the `samples` of `'resampling'`, so a larger `'minimum-samples'` leaves the run without a
+best candidate so far, which EvoAl reports as a warning when it loads the configuration.
 
 The bound of `'best-confidence-bound'` is computed per component of the canonical fitness
 (smaller is better): the fitness plus `k` times the standard error s/√n, where s is the sample
@@ -1849,7 +1851,8 @@ has a `function` and the outputs it `writes`. The parts run in their order for e
 (also for every sample of `'resampling'` and `'re-evaluation'`), and each delivers only the
 outputs it writes. The writes of the parts must not overlap and must together cover every
 output of the problem, otherwise the run stops at start with the outputs that are written twice
-or not at all. A part cannot be another `mixed-function`.
+or not at all. A part cannot be another `mixed-function`, which is an error when EvoAl loads the
+configuration.
 
 ```text
 map with 'mixed-function' {

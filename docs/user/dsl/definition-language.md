@@ -161,7 +161,7 @@ before the run starts, and some of them also on values of a run (see
 | `@MinimumNumberOfElements { bound := n; }` | an array | has at least `n` elements |
 | `@MaximumNumberOfElements { bound := n; }` | an array | has at most `n` elements |
 | `@Scale { scale := 'measurement-scale.cardinal'; }` | an attribute | no check; states the scale of measurement of the attribute (see below) |
-| `@MultiVariateConstraint { 'expression' := …; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0` (see [below](#reading-attributes-with-self)). In the configuration it can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute |
+| `@MultiVariateConstraint { 'expression' := …; message := "…"; }` | a type | the expression is true, e.g. `self.'c1' + self.'c2' > 4.0` (see [below](#reading-attributes-with-self)). In the configuration it can use [path expressions](#path-expressions), e.g. `!exists(path "c1") OR …` for an optional attribute. The optional `message` says what is wrong if the expression is false (see [below](#reading-attributes-with-self)) |
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
 | `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean, string or enum data as listed. A component that supports [enums](/docs/user/dsl/data-definition-language/#enums) lists `'representation.enum'` |
 | `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean and enum data is always bounded |
@@ -294,6 +294,19 @@ Comparison](/docs/user/dsl/common-file-syntax/#logic-and-comparison)), e.g. for 
                                           OR 2 * self.'parent-number' <= self.'population-size'; }
 type 'cma-es' extends 'algorithm' { … }
 ```
+
+A condition can be hard to read in an error message. The optional attribute `message` says in words
+what is wrong if the condition does not hold, without a full stop:
+
+```
+@MultiVariateConstraint {
+    'expression' := self.'start' >= self.'range'.'lower';
+    message := "the start is below the lower limit of the range";
+}
+```
+
+The language server of EvoAl shows the `message` instead of the condition. The output of a run still
+shows the condition.
 
 Before EvoAl 2027.4.0, inherited attributes were not found, with and without `self`, and
 `self.'a'.'b'` read the attribute `b` of the *type* `a`.
