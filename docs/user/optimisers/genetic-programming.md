@@ -18,7 +18,11 @@ function and a check. The search itself is the one of every model search space:
 * the evolutionary algorithm changes them with the operators of a `'model-chromosome'`:
   `'subtree-crossover'`, `'subtree-mutation'` and the value mutations of the constants (see
   [Evolutionary Algorithm](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome)),
-* the candidate checks `'maximum-size'` and `'maximum-depth'` limit the trees.
+* the candidate checks `'maximum-size'` and `'maximum-depth'` limit the trees, and
+  [`'duplicate-check'`](/docs/user/dsl/optimisation-language/#duplicates) finds expressions that
+  already exist. It compares the trees, so `x + y` and `y + x` are different. With its reactions
+  `resample` and `replace`, the reproduction of genetic programming, which copies a parent
+  unchanged into the next generation, has no effect any more.
 
 Random search can search the same models with the same candidate checks.
 

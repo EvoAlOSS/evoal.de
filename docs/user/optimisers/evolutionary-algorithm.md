@@ -96,7 +96,9 @@ operators change the models:
 The structural mutations change every model once and have no `'gene-probability'`. The
 operators keep no size or depth limit: the candidate checks `'maximum-size'` and
 `'maximum-depth'` test the new candidates and can repair them (see
-[Candidate Checks](/docs/user/dsl/optimisation-language/#candidate-checks)).
+[Candidate Checks](/docs/user/dsl/optimisation-language/#candidate-checks)). The operators also
+often create a model that already exists, which `'duplicate-check'` finds (see
+[Duplicates](/docs/user/dsl/optimisation-language/#duplicates)).
 
 ```text
 'model-chromosome' {

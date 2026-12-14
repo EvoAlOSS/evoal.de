@@ -122,6 +122,21 @@ protected Template template() {
 An algorithm that keeps candidates over several iterations can offer `CheckPoint.POPULATION` as
 well, with the steps of `populationChecks(evaluator)` at the end of an iteration.
 
+The checks compare new candidates with the population in `SearchState.getPopulation()`, so it has to
+hold the members of the last iteration until the new candidates are checked.
+
+### Writing a check
+
+Extend `AbstractCandidateCheck` and declare a DL type that extends `'candidate-check'`. A check that
+looks at one candidate at a time implements `test(candidate)`, which returns why the candidate fails
+or an empty `Optional`. A check that compares candidates implements `test(candidate, others)`
+instead, as `DuplicateCheck` does, and throws an `UnsupportedOperationException` in
+`test(candidate)`. `others` is an unmodifiable view of the current population (empty
+for the initial candidates) and the new candidates before the tested one. When a later check creates
+a candidate again, `others` contains the population and all other new candidates. The
+[README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#writing-a-check)
+explains the details.
+
 ## What else you can inject
 
 | Injection | Content |

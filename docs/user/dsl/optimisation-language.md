@@ -608,7 +608,7 @@ fails it:
 | ------------------------ | ---------------------------------------------------------------------- |
 | `check-reaction.warn`     | The failure is logged; the candidate stays                             |
 | `check-reaction.replace`  | A new candidate takes the place of the failed one                      |
-| `check-reaction.resample` | The failed candidate is created again, at most `'maximum-attempts'` times (checks of new candidates): the evolutionary algorithm redoes the variation, CMA-ES and random search take a new sample |
+| `check-reaction.resample` | The failed candidate is created again, at most `'maximum-attempts'` times (checks of new candidates): the evolutionary algorithm redoes the variation, CMA-ES and random search take a new sample. The new candidate also has to pass the checks before this one (see [Several Checks](#several-checks)) |
 | `check-reaction.repair`   | The repair strategy of the check changes the candidate, at most `'maximum-attempts'` times; then its `'repair-fallback'` reacts |
 
 A configuration with a reaction that the check does not support is rejected when it is loaded.
@@ -636,6 +636,7 @@ which the log warns about.
 | `constraint-check` | new candidates | all four | that violates a constraint of its `group` (see [Constraints](#constraints)) |
 | `maximum-size` | new candidates | all four | with a model of more objects than `size` (see [models](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome)) |
 | `maximum-depth` | new candidates | all four | with a model deeper than `depth`; the root of a model has depth 0 |
+| `duplicate-check` | new candidates | `warn`, `replace`, `resample` | that equals a member of the population or an earlier new candidate (see [Duplicates](#duplicates)) |
 | `uses-variable` | new candidates | `warn`, `replace`, `resample` | whose expression uses fewer than `count` different variables (see [Genetic Programming](/docs/user/optimisers/genetic-programming/)) |
 
 `maximum-size` and `maximum-depth` test every model of the search space; `repair` replaces the
@@ -656,6 +657,66 @@ check acts with simulated annealing:
   }
 ];
 ```
+
+#### Several Checks
+
+The checks run in the order of the list, and each one tests the candidates as the checks before it
+left them.
+
+- A candidate that a check creates again (`resample`) has to pass this check and all checks before
+  it. A check before it with the reaction `warn` is left out, and one with the reaction `repair`
+  repairs the new candidate first. If the repair fails, the attempt counts as failed.
+- If no attempt passes, the last one that passed the checks before is kept, or the failed candidate
+  itself if there is none. The log warns about it.
+- A repaired or replaced candidate is not tested by the checks before it again. Several repairs can
+  undo each other, and a replacement can violate an earlier check.
+
+Every attempt counts: the metric `constraint-evaluations` grows with each attempt that a
+`constraint-check` tests.
+
+#### Duplicates
+
+Crossover and mutation often create a candidate that already exists, above all with models, enums
+and other discrete search spaces. Its evaluation gives nothing new, and the copies reduce the
+diversity of the population. `duplicate-check` finds such candidates before their evaluation
+("phenotypic duplicate elimination", Raidl and Gottlieb 1999):
+
+```text
+'candidate-checks' := [
+  'maximum-depth' {
+    depth := 5;
+    reaction := 'check-reaction.resample';
+    'replacement-source' := 'random-population' { method := grow { 'maximum-depth' := 5; }; };
+  },
+  'duplicate-check' {
+    reaction := 'check-reaction.resample';
+    'replacement-source' := 'random-population' { method := grow { 'maximum-depth' := 5; }; };
+  }
+];
+```
+
+Place it at the end of the list, so that a candidate that it creates again passes the other checks
+too.
+
+- Two candidates are equal if all their search data are equal. Numbers are compared without a
+  tolerance, models as trees, and the order of array elements counts.
+- A new candidate is compared with the current population and with the new candidates before it, so
+  the first of several equal ones passes. The initial candidates are only compared with each other.
+  In random search and CMA-ES, the population consists of the samples of the previous iteration, so
+  older samples are not found.
+- A child that the variation left unchanged is a duplicate of its parent. With `resample` or
+  `replace`, another candidate takes its place and is evaluated, so an `'evaluation-budget'` lasts
+  for fewer generations. With `'comma-replacement'`, a good parent can no longer survive as an
+  unchanged child.
+- Duplicates can remain, e.g. in a small search space after `'maximum-attempts'`, or if a given
+  list of initial candidates is shorter than the population. The log warns about them. A candidate
+  of `replace` is not tested again and can be a duplicate itself.
+
+The regressions
+[ea-duplicate-check](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/test/regressions/ea-duplicate-check)
+and
+[ea-without-duplicate-check](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/test/regressions/ea-without-duplicate-check)
+run the same search with and without the check.
 
 ### Constraints
 
@@ -857,8 +918,10 @@ A replacement by a candidate check is recorded as a relationship of the kind `re
 the candidate it replaced, with the property `reason`, e.g. `maximum-age: age 4 exceeds 3
 iterations`; the check itself is a step of the kind `Check`. The properties are declared in
 `propertyDefinitions` of `execution-information.json`. A resampled candidate has the property
-`attempts`; a repaired candidate keeps the relationship of the failed one (e.g., to its parents)
-with the properties `repair` and `attempts`. With constraints, every individual has the
+`attempts`, the number of candidates that were created for it, the failed one included. A repaired
+candidate keeps the relationship of the failed one (e.g., to its parents) with the properties
+`repair` and `attempts`, here the number of repair attempts. With several checks, `attempts`
+belongs to the last one that created the candidate again or repaired it. With constraints, every individual has the
 property `violation-<n>`, the degree of violation of the n-th constraint of the DDL, and the
 metric `constraint-evaluations` counts the measured constraints.
 
@@ -1105,7 +1168,8 @@ chromosome needs features of its kind (real, integer, enum, or for bit and Gray 
 boolean); both are checked when the configuration is loaded. The EA offers both
 check points of [candidate checks](#candidate-checks), and it can `resample` a child that
 fails a check of new candidates: it recombines the parents again and mutates the child again,
-at most `'maximum-attempts'` times (default 10). The `'fitness-pipeline'` applies as for the
+at most `'maximum-attempts'` times (default 10). A
+[`duplicate-check`](#duplicates) finds children that already exist. The `'fitness-pipeline'` applies as for the
 other algorithms.
 
 ##### Genotype
