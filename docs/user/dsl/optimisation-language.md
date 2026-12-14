@@ -917,9 +917,29 @@ expressions as their source text. An optional attribute without a value is `null
 without a value is empty (`[]`). File names,
 e.g. `'candidate-file'`, are written as in the OL file; the files themselves are not copied.
 
+`setup` of the file holds EvoAl's version, the seed and the number of the run. In an evaluation
+(`heuristic-search-evaluation`), it also holds the position of the run (`repetition`, and `target` with
+target points) and the planned numbers (`numberOfRepetitions` and `numberOfTargets`), so a tool can
+find out whether a run is missing.
+
 `searchSpace` and `optimisationSpace` of the file list the features with their `type`. An
 [enum](/docs/user/dsl/data-definition-language/#enums) has the type `enum` and lists its `literals` in
-their order. The values of the candidates are the names of the literals, `null` for a missing one.
+their order. The values of the candidates are the names of the literals.
+
+A value that is missing is `null`, in the search data and the objectives as well as in the attributes
+of a model. Before EvoAl 2027.4.0, a missing number or boolean was written as 0 or `false`, and an unset
+attribute of a model of an Ecore metamodel with its default value. There is one exception: an optional
+enum attribute of a DL type without a value is written as the first literal of its enum.
+
+A single run writes into the folder `memory-model`. In an evaluation, every run has its own folder:
+`memory-model/repetition-<n>`, or `memory-model/target-<m>/repetition-<n>` with target points. The
+numbers start at 0 and have as many digits as the largest one, e.g. `repetition-0` with 10 repetitions
+and `repetition-07` with 30. A new search or evaluation deletes the whole folder `memory-model` with
+the results of the one before. Copy the results to another place if you still need them.
+
+The pipeline step
+[`'memory-model-reader'`](/docs/user/dsl/generator-language/#reading-the-candidates-of-a-finished-run)
+of the Generator Language reads the candidates of a finished run or evaluation again, with their models.
 
 The `memory-model` writer has two options, `'steps'` and `texts` (see
 [below](#readable-texts-of-models)). `'steps'` selects one of two versions of the memory model.
@@ -978,12 +998,15 @@ metric `constraint-evaluations` counts the measured constraints.
 metamodel (`@EcoreType`, see the [Data Definition Language](/docs/user/dsl/data-definition-language/#structured-data))
 as XMI files, one per candidate: `models/<data>/<iteration>-<individual id>.xmi`. `candidates`
 chooses them: `'model-candidates.all'` (every candidate of every iteration),
-`'model-candidates.best-per-iteration'` (the best candidates of every iteration) or
+`'model-candidates.best-per-iteration'` (the best candidates of every iteration),
 `'model-candidates.best-so-far'` (the best candidate so far, written only when it changes, so
-the last file is the result of the run). A file holds only the model; its fitness is in the
+the last file is the result of the run) or `'model-candidates.best-of-last-iteration'` (the best
+candidates of the last iteration, the result of a run with several objectives, written when the run
+ends). A file holds only the model; its fitness is in the
 memory model under the same iteration and individual id. The files have no schema location: a
-reader registers the packages of the metamodel by their namespace URIs. Models of DL types are
-written by the memory model only.
+reader registers the packages of the metamodel by their namespace URIs. A new search or evaluation
+deletes the models of the same data of the one before. Models of DL types are written by the memory
+model only.
 
 ```text
 document := ['memory-model' {}, 'model-xmi' { feature := data 'policy'; candidates := 'model-candidates.best-so-far'; }];
@@ -1955,6 +1978,9 @@ and `depth` is required.
 ```text
 'optimisation-function' := 'model-measures' { model := data 'policy'; size := data 'size'; };
 ```
+
+The pipeline step [`'tree-measures'`](/docs/user/dsl/generator-language/#measuring-models) calculates the
+same values for the models of a finished run.
 
 ##### Mixed Function
 

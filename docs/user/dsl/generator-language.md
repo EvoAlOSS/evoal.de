@@ -19,6 +19,9 @@ The Generator Language is useful in several scenarios:
   operators of a search (see [Sinks and Pipeline Values](#sinks-and-pipeline-values))
 - **Data in a region:** Keep only the rows that satisfy the constraints of the data description or
   a condition, e.g. to leave a gap in training data (see [Filtering Rows](#filtering-rows))
+- **Evaluation of a finished search:** Read the candidates of a run and calculate further values
+  from them, e.g. on test data that the search did not see (see
+  [Reading the Candidates of a Finished Run](#reading-the-candidates-of-a-finished-run))
 
 # Basic Structure
 
@@ -326,7 +329,8 @@ applied in place.
 
 The steps that calculate (`noise-data`, `constants`, `sequence-generator` and the benchmarks) need
 numbers. EvoAl stops at start-up if one of them reads or writes data of an
-[enum](/docs/user/dsl/data-definition-language/#enums).
+[enum](/docs/user/dsl/data-definition-language/#enums) or
+[structured data](/docs/user/dsl/data-definition-language/#structured-data).
 
 ### Reading from a File
 
@@ -351,6 +355,136 @@ that names the file and both counts.
 
 A value that is missing in the file is missing in the row, too, e.g. an empty cell of a CSV file is
 written as an empty cell again. Before EvoAl 2027.4.0, a missing number became 0.0.
+
+### Writing to a File
+
+The `writer` component writes the data of its `reads` to a file, one row per row and in the order of
+`reads`. The file extension selects the format (`.csv`, `.json` or `.arff`):
+
+```text
+step {
+  component 'writer' {
+    filename := "output/results.csv";
+  }
+
+  reads [data 'x:0', data 'y:0'];
+}
+```
+
+In contrast, `write ... from executing` in [the `begin`/`end` block](#the-beginend-block) writes all
+data that the steps of the module read or write. Use a `writer` in a pipeline that `execute` runs if
+the file should hold only some of them.
+
+Steps can also read and write
+[structured data](/docs/user/dsl/data-definition-language/#structured-data), i.e. models, but a data
+file cannot hold it. `reader`, `writer` and `write` stop the run before they open a file if their data
+is structured.
+
+### Reading the Candidates of a Finished Run
+
+The `'memory-model-reader'` component (`de.evoal.pipeline.optimisation`) reads the candidates of a
+finished search, including the models of structured search data. Its source is the
+[memory model](/docs/user/dsl/optimisation-language/#documentation) that the statistics writer
+`'memory-model'` wrote during the search. This way, you can calculate further values from the
+candidates without repeating the search, e.g. on test data that the search must not see.
+
+The following generator file reads the best expressions of every iteration, calculates their size and
+depth and writes the numbers to a CSV file:
+
+```text
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.io';
+import "definitions" from 'de.evoal.pipeline.optimisation';
+
+import "data" from 'search';
+
+module 'measure' {
+  pipeline 'best-expressions' [
+    step {
+      component 'memory-model-reader' {
+        folder := "output/search/memory-model";
+        candidates := 'model-candidates.best-per-iteration';
+        iteration := data 'iteration';
+        individual := data 'individual';
+      }
+
+      writes [data 'iteration', data 'individual', data 'formula', data 'size'];
+    }
+
+    step {
+      component 'tree-measures' {
+        model := data 'formula';
+        size := data 'calculated-size';
+        depth := data 'calculated-depth';
+      }
+
+      reads  [data 'formula'];
+      writes [data 'calculated-size', data 'calculated-depth'];
+    }
+  ]
+
+  begin
+    execute([
+      pipeline 'best-expressions',
+      step {
+        component 'writer' { filename := "output/measures.csv"; }
+        reads [data 'iteration', data 'individual', data 'size', data 'calculated-size', data 'calculated-depth'];
+      }
+    ]);
+  end
+}
+```
+
+Every candidate gives one row. The step finds search data and objectives of the run by their names,
+here `formula` and `size`, and ignores everything else of the run. The data needs the same type as in
+the run, so import the DDL module of the search. A value that is missing in the memory model is
+missing in the row.
+
+| Attribute | Meaning |
+|---|---|
+| `folder` | The folder `memory-model` of a run or of a whole evaluation, see below. The name can contain [variables](#variables-in-file-names). |
+| `candidates` | The candidates to read, see the next table. |
+| `iteration` | Optional: integer data that gets the number of the iteration. |
+| `individual` | Optional: integer data that gets the id of the individual. Ids are only unique within a run. |
+| `repetition` | Integer data that gets the number of the repetition of an evaluation. Required if the folder holds several repetitions. |
+| `target` | Integer data that gets the number of the target point of an evaluation. Required if the folder holds the runs of several target points. |
+
+The data of the last four attributes has to be in `writes`, and the run must not have data of the same
+name. Declare it in a DDL module, e.g. `ordinal integer data 'iteration';`. `repetition` and `target` are an
+error for a run without such a number.
+
+| `candidates` | Rows |
+|---|---|
+| `'model-candidates.all'` | every candidate of every iteration |
+| `'model-candidates.best-per-iteration'` | the best candidates of every iteration, several if they share the first rank |
+| `'model-candidates.best-so-far'` | the best candidate so far, only in the iterations in which it changes. The last row is the result of the run |
+| `'model-candidates.best-of-last-iteration'` | the best candidates of the last iteration, the result of a run with several objectives |
+
+A candidate that survives several iterations gives a row for each of them with
+`'model-candidates.all'` and `'model-candidates.best-per-iteration'`. The literals belong to the module
+`de.evoal.optimisation.core`. A generator file has to import it, since imports are not transitive.
+
+For a repeated search (`heuristic-search-evaluation`), `folder` is either the folder of a single run,
+e.g. `"output/search/memory-model/repetition-07"`, or `"output/search/memory-model"` with all runs. The
+rows are ordered by target point, repetition, iteration and rank.
+
+EvoAl checks the memory model before the first row. It stops with an error if a run is not finished, an
+iteration file or a whole run of an evaluation is missing, or the data does not fit the run. The finished runs
+of an evaluation that was stopped early can still be read with their own folders. Evaluations from before
+EvoAl 2027.4.0, also their single runs, do not hold the planned number of runs and have to be repeated.
+
+Like `reader`, the step is finite: the pipeline ends when there are no more candidates. The example
+[memory-model-reader](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.generator.main/src/main/examples/memory-model-reader)
+contains the search, the pipeline above and its result.
+
+### Measuring Models
+
+The `'tree-measures'` component (`de.evoal.pipeline.optimisation`) calculates the size of a model, i.e.
+its number of objects, and its depth. The root has depth 0. These are the same values as those of the
+optimisation function [`'model-measures'`](/docs/user/dsl/optimisation-language/#model-measures). At
+least one of `size` and `depth` is required. If a row has no model, both values are missing. See the
+example in the previous section.
 
 ### Using a Trained Model
 
@@ -632,7 +766,8 @@ begin
 end
 ```
 
-`${n}` in the file name is the value of the loop variable. Every `write` draws its own rows, also in a
+`${n}` in the file name is the value of the loop variable (see
+[Variables in File Names](#variables-in-file-names)). Every `write` draws its own rows, also in a
 loop, so the smaller data sets are no part of the larger ones. The count has to be a whole number from 0
 to 2147483647. Any other value stops EvoAl before the file is created, with the file and the value in
 the message. An expression without a value, e.g. the call of a function or `5 % 0`, stops EvoAl as well,
@@ -726,12 +861,55 @@ end
 ```
 
 It is unknown outside its loop and in the range of its own loop, and it hides a constant of the same
-name. The attributes of a step cannot use it, since EvoAl reads them before the loop runs. The VS Code
+name. The expressions in the attributes of a step cannot use it, since EvoAl reads them before the loop
+runs, but file names can (see [Variables in File Names](#variables-in-file-names)). The VS Code
 extension marks a loop variable in a range as an error.
 
 A pipeline run records its provenance and the literature of its components in
 `provenance/<name of the generator file>/` in the execution folder (see
 [Provenance of a Run](/docs/user/provenance-of-a-run/)).
+
+### Variables in File Names
+
+A file name can contain the variables of the loops around its statement. The following loop reads 30
+files and writes a result for each of them:
+
+```text
+begin
+  for i in [0 to 29 increment by 1] begin
+    execute([
+      step {
+        component 'reader' { filename := "input/data-${i:2}.csv"; }
+        writes [data 'x'];
+      },
+      step {
+        component 'writer' { filename := "output/data-${i}.csv"; }
+        reads [data 'x'];
+      }
+    ]);
+  end
+end
+```
+
+| Form | Value | Example |
+|---|---|---|
+| `${i}` | the value of `i`: a number, a string, a boolean or the name of an enum literal | `7` |
+| `${i:2}` | a whole number that is not negative, with at least two digits | `07`, `29`, `100` |
+
+The number of digits is from 1 to 99. A real number without a fraction, e.g. `7.0`, counts as a whole
+number. The second form fits the folders of an evaluation, whose numbers have leading zeros: with 30
+repetitions, `"output/search/memory-model/repetition-${i:2}"` is the folder of one run. Their number of
+digits follows from the largest number, so with 10 repetitions the folders are `repetition-0` to
+`repetition-9`, and the name needs `${i}`.
+
+Variables work in the file name of `write`, in `filename` of `reader`, `writer`, `'csv-writer'` and
+`template`, and in `folder` of `'memory-model-reader'`. They do not work in the attribute `template` of
+`template`, in the steps of a prediction pipeline and of `'resample'` of the
+[Machine Learning Language](/docs/user/dsl/machine-learning-language/), or in the other file names of its
+steps.
+
+An unknown variable stops the run before the file is opened. Before EvoAl 2027.4.0, it was only a
+warning, and the file had `${n}` in its name.
 
 ## A Complete Example
 

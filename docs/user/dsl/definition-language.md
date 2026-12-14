@@ -356,8 +356,9 @@ because `//` starts a comment and `/` is the division in the expressions.
   all children. A group directly after a step repeats from that step.
 - A DL instance has its DL attributes as children; an attribute that the instance does not set
   has its DL default. A language construct has its properties as children, e.g. `algorithm` of
-  an OL module, `problem` of the `configure` block, `searchSpace` of the problem, `writes` of a
-  generator step. The `configure` block has both: the DL attributes of its algorithm and the
+  an OL module, `problem` of the `configure` block, `searchSpace` of the problem. The component of a
+  generator step does not reach its step, e.g. its `writes`: `..` skips the step and selects what
+  contains it, e.g. the pipeline. The `configure` block has both: the DL attributes of its algorithm and the
   properties `definition`, `problem`, `attributes` and `documentation`. A DL attribute of an
   algorithm type with one of these names would hide the property; no such attribute exists.
 - A step into an array selects its elements, a reference to data selects the data. `*` and

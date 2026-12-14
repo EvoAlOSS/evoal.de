@@ -78,6 +78,7 @@ expressions: symbolic regression searches a formula that fits a table of values.
 | Example | Concept |
 | ------- | ------- |
 | [genetic-programming](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.gp/src/main/examples/genetic-programming) | Symbolic regression of `y = 5 x^3 + 42` with genetic programming |
+| [memory-model-reader](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.generator.main/src/main/examples/memory-model-reader) | A pipeline that reads the models of a finished search and calculates further values from them |
 
 ## Surrogate-Assisted Optimisation
 
