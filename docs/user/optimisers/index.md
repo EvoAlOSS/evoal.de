@@ -96,7 +96,7 @@ Structured data in the search space (`data 'policy' of instance policy` in the D
 
 All methods take `'maximum-size'` (the largest number of instances of a model, no limit if not given) and `'optional-probability'` (the probability that an optional attribute gets a value; required if the model has optional attributes). There are no default values; Koza used ramped half-and-half with the depths 2 to 6.
 
-All methods also take `'subtype-weights'`: a class is drawn with a probability proportional to its weight. A `'subtype-weight'` names a class or a supertype as the memory model writes it (the qualified DL name, `<nsURI>#//<class>` for a class of an `.ecore` file). The weight of a class is the one of the nearest named type among the class and its supertypes, its default weight if none is named, and a class of weight 0 is never created. The default weight of a class is 1, or the number of names if its only attribute is a string marked with `@AttributeName` (see below), so without weights the classes are drawn uniformly as long as no such class has more than one name. The concrete subtypes are listed in the order of their qualified names, and a draw picks a place in that list, so the order decides which subtype a random number gives. Every method states its own weights, e.g. the `method` of `'random-population'` and the one of `'subtree-mutation'`. The repairs of the candidate checks `'maximum-depth'` and `'maximum-size'` do not know the weights: they may insert an excluded class that ends a branch, and EvoAl warns about it when the configuration is loaded.
+All methods also take `'subtype-weights'`: a class is drawn with a probability proportional to its weight. A `'subtype-weight'` names a class or a supertype as the memory model writes it (the qualified DL name, `<nsURI>#//<class>` for a class of an `.ecore` file). The weight of a class is the one of the nearest named type among the class and its supertypes, its default weight if none is named, and a class of weight 0 is never created. The default weight of a class is 1, or the number of names if its only attribute is a string marked with `@AttributeName` (see below), so without weights the classes are drawn uniformly as long as no such class has more than one name. The concrete subtypes are listed in the order of their qualified names, and a draw picks a place in that list, so the order decides which subtype a random number gives. Every method states its own weights, e.g. the `method` of `'random-population'` and the one of `'subtree-mutation'`. The repairs of the candidate checks `'maximum-depth'`, `'maximum-size'` and `'maximum-nesting'` do not know the weights. The first two may insert an excluded class that ends a branch, and the third one also a larger one, if it is the smallest within the nesting limits. EvoAl warns about such classes when the configuration is loaded.
 
 ```
 method := grow {
@@ -107,6 +107,18 @@ method := grow {
   ];
 };
 ```
+
+All methods also take `'nesting-limits'`, which limit how often objects of a type are nested inside each other, e.g. at most two temporal operators in a formula. A `'nesting-limit'` names a class or a supertype in the same way and counts all its subtypes. The method never creates a tree that exceeds a limit: it draws a class only if a tree of it can be completed with what is left of the limits at the place. The weights come first, then the nesting limits, then the depth and the size limit. Every method states its own limits, and the candidate check `'maximum-nesting'` finds the models in which a crossover exceeds them (see [Nesting](/docs/user/dsl/optimisation-language/#nesting)).
+
+```
+method := 'ramped-half-and-half' {
+  'minimum-depth' := 2;
+  'maximum-depth' := 4;
+  'nesting-limits' := [ 'nesting-limit' { subtype := "formulas.temporal"; limit := 2; } ];
+};
+```
+
+A run stops at the start if a limit names an unknown type, if a type is named twice or if no model can keep the limits. Up to three limits take no noticeable time. If all recursive types of a model count for limits, EvoAl computes every combination of what is left of the limits before the first model, and six limits of 9 can then take several seconds and more than one gigabyte of memory. Use fewer or smaller limits in this case, or one limit for a common supertype.
 
 ```
 'initialisation' := 'random-population' {

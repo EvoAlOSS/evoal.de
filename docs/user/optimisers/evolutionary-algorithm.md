@@ -100,6 +100,13 @@ operators keep no size or depth limit: the candidate checks `'maximum-size'` and
 often create a model that already exists, which `'duplicate-check'` finds (see
 [Duplicates](/docs/user/dsl/optimisation-language/#duplicates)).
 
+The `'nesting-limits'` of a `method` also count the objects above the new tree. `subtree-mutation`
+chooses a node only if its place can take a tree within the limits. An array that can take no further
+object within them only loses one in `array-size-mutation`, and it is not chosen at its smallest
+element count. `subtree-crossover` has no `method` and can exceed the limits, so a configuration with
+nesting limits also needs the check `'maximum-nesting'` (see
+[Nesting](/docs/user/dsl/optimisation-language/#nesting)).
+
 ```text
 'model-chromosome' {
   features := [data 'policy'];

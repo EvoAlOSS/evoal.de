@@ -636,12 +636,14 @@ which the log warns about.
 | `constraint-check` | new candidates | all four | that violates a constraint of its `group` (see [Constraints](#constraints)) |
 | `maximum-size` | new candidates | all four | with a model of more objects than `size` (see [models](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome)) |
 | `maximum-depth` | new candidates | all four | with a model deeper than `depth`; the root of a model has depth 0 |
+| `maximum-nesting` | new candidates | all four | with a model that nests the objects of a type more often than its `'nesting-limits'` allow (see [Nesting](#nesting)) |
 | `duplicate-check` | new candidates | `warn`, `replace`, `resample` | that equals a member of the population or an earlier new candidate (see [Duplicates](#duplicates)) |
 | `uses-variable` | new candidates | `warn`, `replace`, `resample` | whose expression uses fewer than `count` different variables (see [Genetic Programming](/docs/user/optimisers/genetic-programming/)) |
 
 `maximum-size` and `maximum-depth` test every model of the search space; `repair` replaces the
 parts of a model that are too large or too deep by the smallest subtrees that fit their places
 ("minimal-subtree repair") and falls back to its `'repair-fallback'` after `'maximum-attempts'`.
+`maximum-nesting` works in the same way for the parts that exceed a nesting limit.
 
 In a local search, `maximum-age` with `replace` is a random restart: the current candidate is
 replaced after `iterations + 1` iterations without an accepted neighbour. Hill climbing and
@@ -671,8 +673,55 @@ left them.
 - A repaired or replaced candidate is not tested by the checks before it again. Several repairs can
   undo each other, and a replacement can violate an earlier check.
 
+The repairs of `maximum-depth` and `maximum-size` do not know the nesting limits. So the order for
+models is `maximum-depth`, `maximum-size`, `maximum-nesting`, `duplicate-check`.
+
 Every attempt counts: the metric `constraint-evaluations` grows with each attempt that a
 `constraint-check` tests.
+
+#### Nesting
+
+`maximum-nesting` limits how often objects of a type are nested inside each other, e.g. at most two
+temporal operators in a formula of temporal logic, with any number of negations and conjunctions:
+
+```text
+'candidate-checks' := [
+  'maximum-nesting' {
+    'nesting-limits' := [ 'nesting-limit' { subtype := "formulas.temporal"; limit := 2; } ];
+    reaction := 'check-reaction.repair';
+    'replacement-source' := 'random-population' {
+      method := grow {
+        'maximum-depth' := 5;
+        'nesting-limits' := [ 'nesting-limit' { subtype := "formulas.temporal"; limit := 2; } ];
+      };
+    };
+  }
+];
+```
+
+- The nesting is the largest number of objects of the type and its subtypes on a path from the root
+  of a model, whatever stands between them. Logic calls this measure the temporal height of a
+  formula (Demri and Schnoebelen 2002, https://doi.org/10.1006/inco.2001.3094).
+- `maximum-depth` counts the steps below the root, and the nesting counts objects. An object of the
+  type at the root has the depth 0 and the nesting 1. A limit of 0 excludes the type.
+- `subtype` names a class or a supertype as in `'subtype-weights'`. Several limits are independent,
+  and an object can count for more than one.
+- The methods that build random trees take the same `'nesting-limits'` (see
+  [Optimisers](/docs/user/optimisers/#random-initial-population-deevoaloptimisationcore)) and never
+  exceed them. The check is still needed, because `'subtree-crossover'` can move a subtree below
+  another object of the type. Usually the methods and the check have the same limits. EvoAl does not
+  compare them, since different limits can be intended.
+- `repair` replaces the parts that exceed a limit by the smallest subtrees that keep all limits, and
+  leaves the others unchanged. An optional object or an array element is removed if its place allows
+  no tree. The new subtrees can be deeper or larger than `maximum-depth` and `maximum-size` allow if
+  the smallest subtrees without objects of the type are large.
+- A candidate of `replace` is not tested again, so the `method` of the `'replacement-source'` needs
+  the limits too.
+
+BUSTLE (Pigozzi, Nenzi and Medvet 2025, https://doi.org/10.1162/evco_a_00347) allows two nested
+temporal operators, which is a limit of 2, and writes it as i_max = 3. The regression
+[ea-nesting-limit](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/test/regressions/ea-nesting-limit)
+shows the limits in the methods and in the check.
 
 #### Duplicates
 
