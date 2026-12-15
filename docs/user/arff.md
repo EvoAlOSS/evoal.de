@@ -33,8 +33,6 @@ name. The tool then stops with an error and writes no DDL file.
 > **Note:** The scale types are not inferred from the data. Always review and adjust the
 > generated DDL file before using it in your pipeline, e.g. `quotient` instead of `cardinal`.
 
-> **Note:** The VS Code extension marks `data <name> of enum <enum>;` as an error, but EvoAl accepts it.
-
 ```shell
 bin/evoal-arff-to-ddl.sh <folder> input.arff output.ddl [EvoAl parameters]
 ```

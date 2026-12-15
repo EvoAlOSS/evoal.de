@@ -75,10 +75,10 @@ The README of every example explains what it shows, what to look at and what to 
 EvoAl's languages come with editors that complete keywords and check your configuration while
 you type.
 
-- **Visual Studio Code:** the EvoAl extension is built in the
+- **Visual Studio Code:** the EvoAl extension for EvoAl 2027.4.0 and later is built in the
   [evoal-ide-extensions](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions)
   project. The [installation guide](/docs/user/installation/#working-in-visual-studio-code)
-  describes how to install it.
+  describes how to install it and where to find the extension for EvoAl 2026.4.0.
 - **Eclipse:** every release contains `eclipse-update-site.zip`. The
   [installation guide](/docs/user/installation/#eclipse-installation)
   describes how to install the plugins.

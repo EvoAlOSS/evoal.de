@@ -60,5 +60,6 @@ support are reported with the file and the line before the run starts.
 ## Editors
 
 The Eclipse plugins of a release (`eclipse-update-site.zip`) provide syntax highlighting,
-content assist and validation for all languages; the [Installation](/docs/user/installation/) describes
-them and the Visual Studio Code extension.
+content assist and validation for all languages. The Visual Studio Code extension for EvoAl
+2027.4.0 and later reports the same errors and warnings as EvoAl's checks, completes names and goes
+to definitions. The [Installation](/docs/user/installation/) describes both editors.

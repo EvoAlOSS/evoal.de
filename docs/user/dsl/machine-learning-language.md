@@ -82,8 +82,7 @@ Leave a block out if no steps are needed. EvoAl then uses an empty pipeline, so 
 `pipeline 'preparation'`, which does nothing.
 
 Before EvoAl 2027.4.0, both blocks were required, and a module without steps contained
-`specify validation steps []` and `specify preparation steps []`. The VS Code extension does not know
-this yet and marks a missing block as an error.
+`specify validation steps []` and `specify preparation steps []`.
 
 ### Preparation Steps
 

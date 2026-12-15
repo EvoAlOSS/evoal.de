@@ -76,8 +76,7 @@ in the Optimisation Language. `self` is a keyword of all languages.
 
 Before EvoAl 2027.4.0, the languages had more keywords, e.g. `value`, `tree`, in the Optimisation
 Language `real`, and in the Definition Language `cardinal` and `quotient`, and `^data` was another way
-to write the name `'data'`. The VS Code extension still marks `value` without quotes as an error.
-Quoted names (`'value'`) work everywhere.
+to write the name `'data'`. Quoted names (`'value'`) work everywhere.
 
 ## Numbers and Arithmetic
 
@@ -90,9 +89,9 @@ Wherever a value is expected, you can write an expression instead of a single nu
   3, `-4` is a negative number, and `4 - -3` is 7. The sign of an exponent belongs to the number:
   `1.0e-4`.
 - **Operators may repeat:** `10 - 3 - 2` is 5, `2 * 5 * 4` is 40, and `- - 4` is 4.
-- **`^` is the power:** `2^3` is 8 and `2^3^2` is 2^9 = 512. A sign belongs to the base, so `-2^2` is
-  4. The VS Code extension and EvoAl before 2027.4.0 do not know `^` directly before a name, so `a^b`
-  is an error there, but `a ^ b` works everywhere.
+- **`^` is the power:** `2^3` is 8 and `2^3^2` is 2^9 = 512. A sign belongs to the base, so `-2^2`
+  is 4. EvoAl before 2027.4.0 does not know `^` directly before a name, so `a^b` is an error there,
+  but `a ^ b` works everywhere.
 - **Array elements are expressions:** `[-1.0, 2 * 3, 1 / 2]`.
 - **Exponents:** `e` and `E` both start an exponent, so `1e-7` and `1E-7` are 0.0000001, and `1E7`
   is 10000000.
@@ -109,11 +108,9 @@ Wherever a value is expected, you can write an expression instead of a single nu
 
   Micro may be written with the micro sign `µ` or the Greek letter `μ`. Exa needs a space
   (`2 E`), since `2E` starts an exponent. Any other name after a number is an error, e.g.
-  `100 kg`. The VS Code extension does not know `Q`, `R`, `r` and `q` yet and marks them as
-  errors.
+  `100 kg`.
 - **Single letters are names:** the prefixes are no keywords, so `k`, `c` or `E` can name a type,
-  a data or a loop variable without quotes. The VS Code extension does not know this yet and marks
-  such names as errors, and quoted names (`'k'`) work everywhere.
+  a data or a loop variable without quotes. Quoted names (`'k'`) work everywhere.
 
 Before EvoAl 2027.4.0, only `e` started an exponent: `1E-7` was read as 1 exa minus 7 without an
 error, and the prefix letters were keywords that had to be quoted as names. Write exponents with

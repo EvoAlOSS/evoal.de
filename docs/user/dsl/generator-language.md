@@ -775,8 +775,7 @@ with a message that does not name the file. Reals are not rounded: `0.8 * 1000` 
 is 28.999999999999996, so write `29 * 100 / 100` instead. The example `generator-sample-counts` of the
 generator plugin writes such data sets.
 
-Before EvoAl 2027.4.0, the count was a whole number. The VS Code extension still expects one and marks
-anything else as an error.
+Before EvoAl 2027.4.0, the count was a whole number.
 
 `with all samples` instead of a count writes until a finite component has no more rows, e.g. every
 row of the file of a `reader`:
@@ -821,8 +820,7 @@ generator plugin reads a file, estimates its correlations, renders them into a D
 writes them as a table.
 
 Before EvoAl 2027.4.0, `execute` only accepted the name of the pipeline as a string,
-`execute("estimate-correlations")`. This still works, and it is the only form that the VS Code
-extension does not mark as an error yet.
+`execute("estimate-correlations")`. This still works.
 
 A `for` loop repeats statements for each value of a range. A counter range counts from a start to an
 end, both included, by an increment; a value range lists its values. Bounds, increment and values
@@ -862,8 +860,7 @@ end
 
 It is unknown outside its loop and in the range of its own loop, and it hides a constant of the same
 name. The expressions in the attributes of a step cannot use it, since EvoAl reads them before the loop
-runs, but file names can (see [Variables in File Names](#variables-in-file-names)). The VS Code
-extension marks a loop variable in a range as an error.
+runs, but file names can (see [Variables in File Names](#variables-in-file-names)).
 
 A pipeline run records its provenance and the literature of its components in
 `provenance/<name of the generator file>/` in the execution folder (see

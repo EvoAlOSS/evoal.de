@@ -130,8 +130,7 @@ and optimise data 'y:0' towards 3.0 with distance {}
 The target is an expression, e.g. `-1.0`, `1 / 3` or a constant of a DL file. EvoAl computes it when it
 loads the file, and a target that is no finite number, e.g. `"x"` or `1 / 0`, stops EvoAl with an
 error that names the objective and the expression. Before EvoAl 2027.4.0, negative targets and
-calculations were syntax errors. The VS Code extension does not know goals with a distance yet and
-marks every target as an error.
+calculations were syntax errors.
 
 With `towards target` instead of a value, the target is taken from the target points of a
 search evaluation (`evoal-evaluate-search.sh` with `-Boptimisation:target-points-file=<file>`):
@@ -252,8 +251,6 @@ module 'search' {
 `data 'inputs'` is structured data whose type declares the inputs as its attributes, so a
 variable of an expression names one of them. `'target'` is written in quotes because `target` is
 a keyword of the optimisation language (`towards target`).
-
-The VS Code extension does not know `given` yet and marks it as an error.
 
 ## Configuring an Algorithm
 The `configure` block selects an algorithm and provides its parameters as key-value pairs. The
@@ -850,8 +847,7 @@ document := [
 ```
 
 Before EvoAl 2027.4.0, `document` in a problem was written `document [ ... ].`, which is a syntax
-error now. The VS Code extension still expects this form and marks `document := [ ... ];` in a
-problem as an error.
+error now.
 
 | Writer                         | Output                             | Content                                              |
 | ------------------------------ | ---------------------------------- | ---------------------------------------------------- |

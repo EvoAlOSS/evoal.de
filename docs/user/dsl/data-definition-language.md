@@ -47,8 +47,7 @@ The scales follow Stevens (1946, https://doi.org/10.1126/science.103.2684.677): 
 his interval scale and `quotient` his ratio scale.
 
 The values of an [enum](#enums) are categories, so an enum is `nominal` or `ordinal`. `cardinal` and
-`quotient` before `enum` are syntax errors since EvoAl 2027.4.0, which the VS Code extension does not
-show yet.
+`quotient` before `enum` are syntax errors since EvoAl 2027.4.0.
 
 ## Representation Types
 
@@ -105,10 +104,9 @@ Enums can be used as follows:
 
 EvoAl stops with an error if an enum is used where it is not supported.
 
-> **Note:** The VS Code extension does not know `data <name> of enum <enum>;` yet and marks it as an
-> error. EvoAl itself accepts it since 2027.4.0. Before, the declaration had a representation, e.g.
-> `string data 'frame' of enum 'material';`, but no search and no pipeline could use it. This form is
-> a syntax error now.
+> **Note:** EvoAl accepts `data <name> of enum <enum>;` since 2027.4.0. Before, the declaration had
+> a representation, e.g. `string data 'frame' of enum 'material';`, but no search and no pipeline
+> could use it. This form is a syntax error now.
 
 ## Annotations
 
