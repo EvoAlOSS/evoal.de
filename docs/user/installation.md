@@ -200,9 +200,11 @@ file `evoal-dsl-<version>.vsix` from the archive.
 
 ![](/docs/user/installation/screenshot-20.png)
 
-The extension has version numbers of its own, which are not the ones of EvoAl. Each pipeline builds
-the version `0.9.<n>`, where `<n>` is the number of the pipeline. VS Code regards the old version
-2026.4.1 as newer, so uninstall it first if it is installed.
+The extension has version numbers of its own. Until EvoAl 2027.4.0 is released, each pipeline builds
+the version `0.9.<n>`, where `<n>` is the number of the pipeline. From then on, the first number
+names the EvoAl release that the extension fits, e.g. `202704.0.0` for EvoAl 2027.4.0, and a fix
+raises the last number (`202704.0.1`). VS Code regards the old version 2026.4.1 as newer than
+`0.9.<n>`, so uninstall it first if it is installed.
 
 To install the extension in VS Code, go to `File > Settings > Extensions`.
 
