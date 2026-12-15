@@ -69,6 +69,7 @@ This script will create a local release in the folder `$EVOAL_REPO/evoal`.
 
 ***Note:*** If you don't want to create a release every time you are doing a change, you
 can simply add a symbolic link from `$EVOAL_REPO/src/evoal/plugins/.../target/<plugin-name>` to `$EVOAL_REPO/evoal/plugins/<plugin-name>`. Then it is only necessary to execute `mvn package` to update your plugin.
+The VS Code extension for EvoAl 2027.4.0 and later follows such links as a run does. If the plugin's project lies in a folder of the VS Code workspace, the editor reads the rebuilt plugin after `mvn package` on its own, otherwise after *Developer: Reload Window*.
 
 ### Running the Regressions and Examples
 Every plugin has regressions in `src/test/regressions` and examples in `src/main/examples`, each with the reference output in `expected`. The module `releng.regressions` runs them against a local release and compares their output with the references:
