@@ -10,7 +10,7 @@ layout: single
 sidebar:
   nav: "competition"
 ---
-[![Publications and Research Topics](/assets/images/banner-competition.jpg){: .full}](/pages/competition27)
+[![Ride-sharing on a city map with ant trails, a particle swarm and explanations](/assets/images/banner-competition27.jpg){: .full}](/pages/competition27)
 
 **This is a proposal for a GECCO'27 competition. It has not been accepted yet.**
 {: .notice--warning}
