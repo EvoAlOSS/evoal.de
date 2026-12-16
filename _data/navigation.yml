@@ -40,6 +40,12 @@ competition:
       - title: Error Events
         url: /docs/competition26/events-error
 
+competition27:
+  - title: GECCO'27 Competition
+    children:
+      - title: Main
+        url: /pages/competition27
+
 # Documentation (docs/): one tree, shown in the right column of every page of the documentation.
 docs:
   - title: Documentation

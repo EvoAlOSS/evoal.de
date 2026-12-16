@@ -8,7 +8,7 @@ toc: true
 toc_sticky: true
 layout: single
 sidebar:
-  nav: "competition"
+  nav: "competition27"
 ---
 [![Ride-sharing on a city map with ant trails, a particle swarm and explanations](/assets/images/banner-competition27.jpg){: .full}](/pages/competition27)
 
