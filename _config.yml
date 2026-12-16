@@ -272,3 +272,11 @@ defaults:
       path: "_pages/competition26.markdown"
     values:
       mathjax: true
+  - scope:
+      path: "docs/competition27"
+    values:
+      mathjax: true
+  - scope:
+      path: "_pages/competition27.markdown"
+    values:
+      mathjax: true
