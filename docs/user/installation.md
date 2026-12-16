@@ -282,8 +282,17 @@ of the repository describes the build, the commands, the settings and the runs i
 
 ### Checking Files on the Command Line
 
-The command-line tool `evoal-lang` runs the same checks without VS Code, e.g. in a script. It needs
-Node.js 24 and npm and is in the npm package `@evoal/language-node`. Its
+The command-line tool `evoal-lang` runs the same checks without VS Code, e.g. in a script. From
+EvoAl 2027.4.0 on, it is part of the release, and `bin/evoal-lang.sh` starts it with the Node.js of
+the release, so it needs no Node.js or npm of your own:
+
+```bash
+bash <release>/bin/evoal-lang.sh check search.ol
+```
+
+[Running EvoAl](/docs/user/running-evoal/#checking-files-without-a-run) describes its commands and
+exit codes. The tool is also in the npm package `@evoal/language-node`, for a Node.js and npm of your
+own, and the package is built and tested with Node.js 26. Its
 [README](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/languages-ts/language-node)
 describes how to install and start it.
 
@@ -350,4 +359,6 @@ You'll see multiple release versions listed. Download the one that matches your 
 
 ![](/docs/user/installation/screenshot-13.png)
 
-After downloading, extract the archive to your preferred location and remember the folder path - you'll need it for any following setup. EvoAl needs Java 25 on the `PATH`; [Running EvoAl](/docs/user/running-evoal/) describes the start scripts, the examples and the settings of a run.
+After downloading, extract the archive to your preferred location and remember the folder path - you'll need it for any following setup. EvoAl needs Java 25 on the `PATH`. [Running EvoAl](/docs/user/running-evoal/) describes the start scripts, the examples and the settings of a run.
+
+From EvoAl 2027.4.0 on, and in the nightly packages, each package is a zip archive of about 250 MB and also contains Node.js 26 of its platform, which runs the language server and the command-line tool `evoal-lang`. On Linux, this Node.js needs the library `libatomic1` (`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images may lack. The Linux package runs `evoal-lang` on x86_64 only for now.

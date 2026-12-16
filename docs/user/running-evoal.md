@@ -16,7 +16,7 @@ scripts, the settings of a run and where the results go.
   choice, also one with a space in its path. The scripts find the release by their own location.
 
 Instead of a local installation, you can use the Docker image of EvoAl, which contains Java and
-the Linux package (in `/opt/evoal`, with `bin/` on the `PATH`):
+the Linux package with its Node.js (in `/opt/evoal`, with `bin/` on the `PATH`):
 
 ```bash
 docker run --rm -it ghcr.io/evoaloss/evoal:nightly
@@ -39,7 +39,8 @@ shows how to run them.
 | `examples/` | the examples, one folder each with a README and a script `01-run-*.sh` |
 | `plugins/`, `modules/` | the plugins and the core of EvoAl with their libraries |
 | `definitions/` | the DL files of all plugins, e.g. for an editor. EvoAl itself reads them from the plugins |
-| `language-server/` | the language server of EvoAl's languages for editors: `main.cjs`, one file that runs in Node 22 or later, with the licences (`licenses/`) and the bill of materials (`sbom.json`) of the npm packages that it bundles. The Docker image contains it in `/opt/evoal/language-server/`, but no Node to start it |
+| `language-server/` | the language server of EvoAl's languages for editors (`main.cjs`) and the command-line tool `evoal-lang` (`evoal-lang.cjs`), two files that run in Node 26 or later, with the licences (`licenses/`) and the bill of materials (`sbom.json`) of the npm packages that they bundle |
+| `node/` | Node.js 26 of the platform of the package, which runs the language server and `evoal-lang`: `bin/node` (`bin/node.exe` on Windows) with its licence (`LICENSE`) and its bill of materials (`sbom.json`). You need no Node.js of your own. The Docker image contains it in `/opt/evoal/node/` |
 | `licenses/`, `LICENSE.md`, `NOTICE`, `sbom.json`, `CITATION.cff` | licences, the bill of materials and how to cite EvoAl, see [Credits and Licences](/docs/user/credits-and-licences/) |
 | `eclipse-update-site.zip` | the Eclipse plugins for editing the DSL files |
 
@@ -70,12 +71,33 @@ other paths are relative to it.
 | `evoal-arff-to-ddl.sh` | `<execution-folder> <input.arff> <output.ddl> [EvoAl parameters]` | derives a DDL file from an ARFF file ([ARFF](/docs/user/arff/)) |
 | `evoal-convert-arff.sh` | `<execution-folder> <input.arff> <specification.ddl> <output.json\|.csv\|.arff> [EvoAl parameters]` | converts an ARFF file to JSON, CSV or ARFF |
 | `evoal-credits.sh` | see [Credits and Licences](/docs/user/credits-and-licences/) | lists the libraries and the literature |
+| `evoal-lang.sh` | see [Checking files without a run](#checking-files-without-a-run) | checks a configuration with the files that it imports, or exports their models |
 | `evoal-print-help.sh` | – | prints all parameters of EvoAl |
 
 EvoAl parameters of the form `-B<name>=<value>` after the file arguments set further options,
 e.g. `-Bcore:search-path=<folders>` for the [search path](/docs/user/search-path/) of the
 imports. `evoal-print-help.sh` lists them all. The scripts quote their arguments, so the
 installation, the execution folder and the files may have spaces in their paths.
+
+### Checking files without a run
+
+From EvoAl 2027.4.0 on, `evoal-lang.sh` checks a configuration with every file that it imports, or
+exports their models, without Java. It starts the command-line tool `evoal-lang` with the Node.js of
+the release (`node/`) and the release as `--home`, so imported files are searched in the current
+folder, in the folders of `--search-path <folder>` and in the jars of the release:
+
+```bash
+bash "$EVOAL_HOME/bin/evoal-lang.sh" check search.ol
+bash "$EVOAL_HOME/bin/evoal-lang.sh" export search.ol --output exported
+```
+
+`check` prints the errors and warnings of the files, `export` writes their models into a new or
+empty folder, and `--help` prints how the tool is called. The exit code is 0 without errors, 1
+with errors in the files and 2 for wrong arguments or a failure. It is also 2 if the release has
+no Node.js or no `evoal-lang`, or if its Node.js does not start on the system, e.g. in a package
+of another platform. On Linux, Node.js needs the library `libatomic1`
+(`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images
+may lack, and the Linux package runs `evoal-lang.sh` on x86_64 only for now.
 
 ## Parameters and exit codes
 
