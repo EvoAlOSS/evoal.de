@@ -84,7 +84,10 @@ Wherever a value is expected, you can write an expression instead of a single nu
 `'probability' := 1 / 30;`. A few rules:
 
 - **`/` always divides as reals:** `1 / 5` is 0.2, also between two integers. An integer attribute
-  accepts an integral result (`10 / 2` is 5) and rejects any other (`7 / 2`) with an error.
+  accepts an integral result (`10 / 2` is 5). Where an integer is expected, the fraction of a
+  division of integers is cut, so `7 / 2` is 3 there, and only the value of the whole expression
+  is cut: `1 / 2 * 4` is 2. Any other result that is not whole, e.g. of `7.0 / 2`, is an error.
+  Before EvoAl 2027.4.0, an integer attribute rejects `7 / 2` with an error.
 - **`-` is an operator and a sign:** numbers have no sign of their own, so `4-1` and `4 - 1` are both
   3, `-4` is a negative number, and `4 - -3` is 7. The sign of an exponent belongs to the number:
   `1.0e-4`.
@@ -144,7 +147,7 @@ EvoAl checks this rule for every file it loads, the configuration file included:
 EvoAl stops before the run and shows the file and the line, for example:
 
 ```text
-[ ERROR ] file:/home/user/example/search-ring.ol:11:8: The filename is expected to be 'search.ol'.
+search-ring.ol:11:8: error: The filename is expected to be 'search.ol'.
 ```
 
 Note that the `"definitions"` part of the import statement determines which file ending EvoAl
@@ -166,7 +169,8 @@ any other category:
 
 # Search Path
 
-EvoAl uses a search path to locate modules. It first searches within EvoAl's own plugins. To make
+EvoAl uses a search path to locate modules. It looks for a module in the working folder, then in the
+folders of the search path, then in the jars of EvoAl and its plugins. To make
 additional modules available, such as your own data or optimisation files, configure the search path
 using the following parameter:
 

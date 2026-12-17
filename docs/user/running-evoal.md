@@ -10,13 +10,18 @@ scripts, the settings of a run and where the results go.
 
 * **Java 25.** The start scripts call `java`, so a Java 25 runtime has to be on the `PATH`.
 * **A bash shell.** The start scripts are bash scripts.
-* **A release of EvoAl** for your platform (`linux-x86_64`, `macosx-arm64`, `macosx-x86_64` or
-  `windows-x86_64`, which differ in their native libraries), see the
-  [Installation](/docs/user/installation/#evoal-installation). Extract it to a folder of your
-  choice, also one with a space in its path. The scripts find the release by their own location.
+* **A release of EvoAl** for your platform (`linux-x86_64`, `linux-arm64`, `macosx-arm64`,
+  `macosx-x86_64` or `windows-x86_64`, which differ in their native libraries and their
+  Node.js), see the [Installation](/docs/user/installation/#evoal-installation). Extract it to a
+  folder of your choice, also one with a space in its path. The scripts find the release by their
+  own location.
+* **On Linux, the library `libatomic1`** from EvoAl 2027.4.0 on (`apt-get install libatomic1` on
+  Debian and Ubuntu), which minimal systems and container images may lack. A run reads its
+  configuration files with the Node.js of the release, which needs it. You need no Node.js of your
+  own.
 
 Instead of a local installation, you can use the Docker image of EvoAl, which contains Java and
-the Linux package with its Node.js (in `/opt/evoal`, with `bin/` on the `PATH`):
+the Linux package of its platform with its Node.js (in `/opt/evoal`, with `bin/` on the `PATH`):
 
 ```bash
 docker run --rm -it ghcr.io/evoaloss/evoal:nightly
@@ -25,9 +30,12 @@ bash 01-run-search.sh
 ```
 
 The tag `nightly` is the newest build of the branch `release`, `latest` the newest release, and a
-version such as `2026.4.0` a particular release (from 2025.4.0 on). `2026.4.0` and `latest` also
-run natively on Macs with Apple silicon, the other tags with emulation. The example scripts of
-releases before 2027.4.0 do not run from a copy. The
+version such as `2026.4.0` a particular release (from 2025.4.0 on). From 2027.4.0 on, the tag of a
+release normally holds one image for `linux/amd64` and one for `linux/arm64`, and Docker takes the
+one of your machine, so EvoAl runs natively on Macs with Apple silicon. `2026.4.0` and `latest`
+hold both as well. `nightly` has an arm64 image only on some nights, and the older releases have
+none. If a tag holds only `linux/amd64`, Docker runs it with emulation on arm64. The results of numerical examples can differ in the last digits
+between the platforms. The example scripts of releases before 2027.4.0 do not run from a copy. The
 [README of the image](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/docker/evoal/README.md#releases-before-202740)
 shows how to run them.
 
@@ -97,7 +105,10 @@ with errors in the files and 2 for wrong arguments or a failure. It is also 2 if
 no Node.js or no `evoal-lang`, or if its Node.js does not start on the system, e.g. in a package
 of another platform. On Linux, Node.js needs the library `libatomic1`
 (`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images
-may lack, and the Linux package runs `evoal-lang.sh` on x86_64 only for now.
+may lack.
+
+From EvoAl 2027.4.0 on, a run reads its configuration files with the same tool and prints its
+messages in the same form on standard error, e.g. `search.ol:12:5: error: …`.
 
 ## Parameters and exit codes
 
@@ -118,9 +129,9 @@ over an EvoAl parameter of the same name.
 | Exit code | Meaning |
 | --------- | ------- |
 | 0 | the run succeeded |
-| 1 | the application failed, e.g. because a file cannot be read, and the log names the application. A script also ends with 1 if its arguments do not match its usage, which it prints. |
+| 1 | the application failed, e.g. because a file cannot be read, and the log names the application. A script also ends with 1 if its arguments do not match its usage, which it prints. From EvoAl 2027.4.0 on, a run also ends with 1 if the release has no Node.js or no `evoal-lang`, or if its Node.js does not run on the system, e.g. in a package of another platform or on a Linux without `libatomic1`, or if `evoal-lang` itself fails. The message is that of `evoal-lang.sh` or of the failure. |
 | 2 | a parameter is wrong, see above |
-| 3 | a configuration file has errors, which EvoAl prints |
+| 3 | a configuration file has errors, which EvoAl prints (see [Checking files without a run](#checking-files-without-a-run)) |
 
 ## Settings of a run
 
@@ -138,6 +149,9 @@ The scripts read these environment variables:
 ```bash
 EVOAL_SEED=42 EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output
 ```
+
+A run outside a release, e.g. in the tests of a plugin or from an IDE, needs the environment
+variable `EVOAL_LANG_HOME`, see [Extending EvoAl](/docs/developer/extending-evoal/#runs-outside-a-release).
 
 ## Random numbers
 

@@ -66,13 +66,16 @@ To create an execution environment that include your changes you first have to e
 This step will create a plugin folder in the `target` folder of every Maven plugin.
 Then, you execute the script `$EVOAL_REPO/ci/create-release.sh` in the root folder of your repository.
 This script will create a local release in the folder `$EVOAL_REPO/evoal`.
+A run reads its configuration with the command-line tool `evoal-lang` and the Node.js of the release, so a release that runs configurations needs both.
+Build the tool with Node 26 (`npm ci`, `npm run build` and `npm run bundle` in `$EVOAL_REPO/src/languages-ts`, see its `README.md`), download Node.js with `ci/download-node.sh node-downloads` and call `ci/create-release.sh --with-node` instead.
+Without them, every run ends with exit code 1.
 
 ***Note:*** If you don't want to create a release every time you are doing a change, you
 can simply add a symbolic link from `$EVOAL_REPO/src/evoal/plugins/.../target/<plugin-name>` to `$EVOAL_REPO/evoal/plugins/<plugin-name>`. Then it is only necessary to execute `mvn package` to update your plugin.
 The VS Code extension for EvoAl 2027.4.0 and later follows such links as a run does. If the plugin's project lies in a folder of the VS Code workspace, the editor reads the rebuilt plugin after `mvn package` on its own, otherwise after *Developer: Reload Window*.
 
 ### Running the Regressions and Examples
-Every plugin has regressions in `src/test/regressions` and examples in `src/main/examples`, each with the reference output in `expected`. The module `releng.regressions` runs them against a local release and compares their output with the references:
+Every plugin has regressions in `src/test/regressions` and examples in `src/main/examples`, each with the reference output in `expected`. The module `releng.regressions` runs them against a local release and compares their output with the references. The profile creates the release itself with `ci/create-release.sh --with-node`, so it needs the bundle of `evoal-lang` and the downloaded Node.js as above:
 
 ```bash
 cd $EVOAL_REPO/src/evoal

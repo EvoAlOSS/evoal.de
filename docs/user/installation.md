@@ -354,11 +354,11 @@ To end your session permanently, you can click ``Terminate``. But note that all 
 To install EvoAl, start by visiting `Deploy > Releases` to find the latest release.
 ![](/docs/user/installation/screenshot-12.png)
 
-You'll see multiple release versions listed. Download the one that matches your operating  system.
+You'll see multiple release versions listed. Download the one that matches your operating system and processor.
 
 
 ![](/docs/user/installation/screenshot-13.png)
 
 After downloading, extract the archive to your preferred location and remember the folder path - you'll need it for any following setup. EvoAl needs Java 25 on the `PATH`. [Running EvoAl](/docs/user/running-evoal/) describes the start scripts, the examples and the settings of a run.
 
-From EvoAl 2027.4.0 on, and in the nightly packages, each package is a zip archive of about 250 MB and also contains Node.js 26 of its platform, which runs the language server and the command-line tool `evoal-lang`. On Linux, this Node.js needs the library `libatomic1` (`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images may lack. The Linux package runs `evoal-lang` on x86_64 only for now.
+From EvoAl 2027.4.0 on, and in the nightly packages, each package is a zip archive of about 250 MB and also contains Node.js 26 of its platform, which reads the configuration files of a run and runs the language server and the command-line tool `evoal-lang`. On Linux, this Node.js needs the library `libatomic1` (`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images may lack. Linux on arm64 has a package of its own, `linux-arm64`.

@@ -29,7 +29,7 @@ and the run still ends with exit code 0.
 
 | File | Content |
 |---|---|
-| `environment.json` | EvoAl's version, the git commit it was built from, the commit time and whether the build had uncommitted changes (`dirty`). The application and its arguments, the seed, start and end. Java version and vendor, the operating system and its architecture. The `EVOAL_*` environment variables. Every jar of the installation (`modules`) with its Java module, version and SHA-256. |
+| `environment.json` | EvoAl's version, the git commit it was built from, the commit time and whether the build had uncommitted changes (`dirty`). The application and its arguments, the seed, start and end. Java version and vendor, from EvoAl 2027.4.0 on the version of Node.js that read the configuration files (`node`), the operating system and its architecture. The `EVOAL_*` environment variables. Every jar of the installation (`modules`) with its Java module, version and SHA-256. |
 | `files.json` | Every file of the run with its role (`configuration`, `input` or `output`), size and SHA-256: the configuration files and their imports, the data files the run read (e.g. training data, a model file of a surrogate, a template, the files of a memory model) and the files it wrote (e.g. a model file, generated data). |
 | `configuration/` | Copies of the configuration files and the files they import, see [Copies of the configuration files](#copies-of-the-configuration-files). |
 

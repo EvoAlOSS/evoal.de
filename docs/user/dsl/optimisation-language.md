@@ -75,15 +75,15 @@ bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output -Bcore:search-path=lib
 - An import names a file by its qualified name: `'problems.sphere'` with `"optimisation"` is
   `problems/sphere.ol`, `'problems.variables'` with `"data"` is `problems/variables.ddl`. The file
   is searched in the working directory, then in the entries of `core:search-path` (separated
-  by the path separator of the platform), then on the classpath, i.e. in the jars of the
-  plugins. Keep imported modules in folders below a search path entry rather than in
-  subfolders of the working directory: a module in a subfolder of the working directory does
-  not find its own imports.
+  by the path separator of the platform), then in the jars of EvoAl and its plugins. A module
+  in a subfolder finds its own imports in the same way, starting in the working directory.
+  Before EvoAl 2027.4.0, a module in a subfolder of the working directory does not find its own
+  imports, so keep imported modules in folders below a search path entry there.
 - A module whose name contains a keyword is declared with quotes, like the names in imports:
   `module 'problems.data' { … }`.
 - The algorithm refers to the problem by its name (`'sphere'`) or by its qualified name
   (`problems.sphere.'sphere'`). A name that cannot be resolved stops the search with
-  "Couldn't resolve reference to ProblemInstance …".
+  "Could not resolve reference to ProblemInstance named …".
 - The configuration module imports the data itself if it names features, e.g. in a genotype
   or in start candidates.
 - A plugin that ships problem modules has to open their package in its `module-info.java`
