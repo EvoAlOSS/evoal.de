@@ -8,7 +8,7 @@ make two benchmark suites for black-box optimisation available in EvoAl, so that
 optimisers can be compared with published results:
 
 - **COCO / BBOB** (plugin `benchmark.coco`): the 24 noiseless single-objective functions of the
-  [COCO platform](https://github.com/numbbo/coco). COCO's own C code evaluates them, and COCO's
+  [COCO platform](https://github.com/numbbo/coco-experiment). COCO's own C code evaluates them, and COCO's
   observer writes the data that COCO's post-processing (`cocopp`) compares with the archived
   results of published algorithms.
 - **CEC 2013 LSGO** (plugin `benchmark.lsgo`): the 15 functions of the CEC 2013 special session on
@@ -35,7 +35,7 @@ bash "$EVOAL_HOME"/bin/evoal-credits.sh release-files "$EVOAL_HOME"
 
 The [README of the repository](https://github.com/EvoAlOSS/evoal-benchmark-suites#readme) describes how to build the
 plugins yourself. Report problems and questions as
-[issues on GitHub](https://github.com/EvoAlOSS/evoal-benchmark-suites/issues). The COCO binding contains a native library for Linux x86_64 and macOS arm64.
+[issues on GitHub](https://github.com/EvoAlOSS/evoal-benchmark-suites/issues). The COCO binding contains a native library for Linux x86_64, Linux arm64 and macOS arm64.
 On other platforms, build the library with `native/build-native.sh` of the binding and pass its
 absolute path to EvoAl, e.g. `EVOAL_VM="-Devoal.coco.library=/opt/coco/libCocoJNI.so"`.
 

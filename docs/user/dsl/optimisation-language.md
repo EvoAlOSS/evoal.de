@@ -383,7 +383,7 @@ a known optimum, e.g. "stop after 1000 iterations or as soon as `y:0` is below 0
   objective and compared in the direction of the goal: the value has to be below the target for
   `minimise`, above it for `maximise`, and closer to the goal's target for `towards`.
 - The target is reached only if the value is strictly better, as in the
-  [COCO](https://github.com/numbbo/coco) benchmarks. A target equal to the optimum (e.g. 0 for
+  [COCO](https://github.com/numbbo/coco-experiment) benchmarks. A target equal to the optimum (e.g. 0 for
   a function whose minimum is 0) is never reached; use the optimum plus a precision instead.
 - The criterion reads the best candidate found so far, so it also works for algorithms that move
   to worse candidates, such as simulated annealing. An infeasible candidate (one that violates a
