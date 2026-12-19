@@ -50,7 +50,7 @@ shows how to run them.
 | `language-server/` | the language server of EvoAl's languages for editors (`main.cjs`) and the command-line tool `evoal-lang` (`evoal-lang.cjs`), two files that run in Node 26 or later, with the licences (`licenses/`) and the bill of materials (`sbom.json`) of the npm packages that they bundle |
 | `node/` | Node.js 26 of the platform of the package, which runs the language server and `evoal-lang`: `bin/node` (`bin/node.exe` on Windows) with its licence (`LICENSE`) and its bill of materials (`sbom.json`). You need no Node.js of your own. The Docker image contains it in `/opt/evoal/node/` |
 | `licenses/`, `LICENSE.md`, `NOTICE`, `sbom.json`, `CITATION.cff` | licences, the bill of materials and how to cite EvoAl, see [Credits and Licences](/docs/user/credits-and-licences/) |
-| `eclipse-update-site.zip` | the Eclipse plugins for editing the DSL files |
+| `eclipse-update-site.zip` | the Eclipse plugins for editing the DSL files, only up to EvoAl 2026.4.0 |
 
 ## Running an example
 

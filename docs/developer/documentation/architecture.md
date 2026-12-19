@@ -7,6 +7,9 @@ EvoAl core implementation consists of multiple modules (realised as Maven projec
 
 ```mermaid
 flowchart LR
+    languages
+    models
+    core.language
     core.main
     core.junit
     core.arff
@@ -24,6 +27,12 @@ flowchart LR
     surrogate.smile
     surrogate.adaption
 
+    models --> languages
+    core.language --> languages
+    core.junit --> core.language
+    core.main --> core.language
+    core.main --> models
+
     core.arff --> core.main
     core.main -.->|test| core.junit
 
@@ -31,6 +40,7 @@ flowchart LR
     generator.main --> optimisation.api
 
     optimisation.api --> core.main
+    optimisation.api --> core.language
     optimisation.cma_es --> optimisation.api
     optimisation.ea --> optimisation.api
     optimisation.gp --> optimisation.api
@@ -49,11 +59,17 @@ flowchart LR
 ```
 
 
+### languages and models
+The modules `languages` (`de.evoal.languages`) and `models` (`de.evoal.models`) contain the EMF models of EvoAl: `languages` those of the DSLs, with the evaluation of their expressions, and `models` those of the runtime, e.g. of the optimisation and its memory. `models` passes `languages` and EMF on to the modules that require it. Every plugin has both as dependencies (not shown in the overview).
+
+### core.language
+The module `core.language` reads configurations: it starts the command-line tool `evoal-lang`, which checks the DSL files and exports their models, and reads the exported models. It needs neither CDI nor `core.main`.
+
 ### core.main
 The module `core.main` contains the most fundamental concepts of EvoAl, such as the [Blackboard](/docs/developer/documentation/blackboard/), the CDI orchestration, model handling, and DSL handling. This module contains no optimisation or machine-learning-specific code to keep EvoAl as flexible as possible.
 
 ### core.junit
-The module `core.junit` contains the helpers for unit tests: `LanguageHelper` loads and parses DSL files, `ResourceUtils` copies test resources into a folder. It depends only on the languages. core.main and the plugins use it in test scope (the dotted edge), see [Unit tests with DSL files](/docs/developer/extending-evoal/definitions/#unit-tests-with-dsl-files).
+The module `core.junit` contains the helpers for unit tests: `LanguageHelper` loads and parses DSL files with `evoal-lang`, `ResourceUtils` copies test resources into a folder. It depends only on `core.language` and the languages. core.main and the plugins use it in test scope (the dotted edge), see [Unit tests with DSL files](/docs/developer/extending-evoal/definitions/#unit-tests-with-dsl-files).
 
 ### releng.jacoco and releng.regressions
 The modules `releng.jacoco` and `releng.regressions` (not shown in the overview) are technical: `releng.jacoco` collects the code coverage of all modules, and `releng.regressions` runs the regressions and the examples of all plugins against a local release and compares their output with the stored references.

@@ -6,49 +6,58 @@ permalink: /docs/developer/documentation/getting-started/
 This document describes how the typical development lifecycle looks like for EvoAl core development.
 
 ## Prerequisites
-For development, we are using Eclipse and IntelliJ.
-Eclipse is used for creating and developing the [models and languages](#modifying-models-and-languages).
-Using Eclipse is necessary since we are using the Eclipse Modeling Framework and Xtext.
-Please make sure that you install all necessary dependencies for the development.
-IntelliJ is used to develop the [EvoAl execution environment](#changing-evoal-execution-environment).
-We are using IntelliJ here since it offers good support for Maven-based projects, and they offer their full version (IntelliJ Ultimate) for university members for free.
+EvoAl is built with Maven and needs a JDK 25.
+Furthermore, you have to check out EvoAl to your computer. In the following, `$EVOAL_REPO` is the folder of your checkout.
+For changes of the languages, you also need Docker or Node.js 26.
 
-The runtime needs Java 25 and Maven. Furthermore, you have to check out EvoAl to your computer.
+We are using IntelliJ to develop EvoAl since it offers good support for Maven-based projects, and they offer their full version (IntelliJ Ultimate) for university members for free.
 
-## Modifying Models and Languages
-You can find the models and languages in the `src/languages` folder in the repository.
-
-### Required Eclipse Plugins
-You have to install the following Eclipse plugins (WARNING: This is not yet validated. Please contact us if you have problems which plugins to choose):
-* `m2e` Maven support for Eclipse (this will install Tycho and additional plugins)
-* `EMF` Eclipse Modelling Framework plugins
-* `Xtext` The Xtext DSL support
-
-### Setting Up Eclipse
-First, you have to import the existing Maven project.
-To this end, select the `pom.xml` that exists in the `src/languages` folder.
-After successfully importing all projects you have to activate the `Target Platform` of EvoAl.
-Therefore, you have to go to the Eclipse settings, search for the `Target Platform Settings` and select the target platform that is present in the `de.evoal.languages.releng.target` project.
-
-### Changing Code
-Simply do your changes and test them by starting an Eclipse that include the changes (`Run As` > `Eclipse`).
-
-### Regenerating the Models and Grammars
-The Maven build compiles the generated code of the models and parsers (`src-gen`) as it is committed.
-After changing a metamodel (`.ecore`, `.genmodel`), a grammar (`.xtext`) or a workflow (`Generate*.mwe2`), regenerate the code of all models and languages in Eclipse (`Run As` > `MWE2 Workflow`) or on the command line in the `src/languages` folder:
+### Setting Up evoal-lang for the Unit Tests
+The unit tests read their DSL files with the command-line tool `evoal-lang`, as a run does.
+They find it and its Node.js in the folder that the environment variable `EVOAL_LANG_HOME` names. Without the variable, every test that loads a DSL file fails.
+The script `ci/setup-evoal-lang.sh` fills such a folder. It needs `curl` and `unzip` and installs nothing on your computer:
 
 ```bash
-mvn -P regenerate -Dtycho.localArtifacts=ignore clean flatten:flatten install
+cd $EVOAL_REPO
+export EVOAL_LANG_HOME=$(ci/setup-evoal-lang.sh evoal-lang)
 ```
 
-The profile `regenerate` runs the MWE2 workflows of the models and the six languages before they are compiled.
-Always build the whole folder and never in parallel (`-T`): every language inherits the base grammar and reads it from the same build, and the workflows run in Maven's process.
-Commit the regenerated code together with the metamodel or grammar.
-Do not use `Generate Model Code` in Eclipse, because it formats the code differently.
+The script downloads Node.js from nodejs.org and the `evoal-lang` of the branch `develop` from EvoAl's package registry. Git ignores the folder `evoal-lang`.
+After a change of the languages, use `--build` to [build `evoal-lang` from your checkout](#testing-changed-languages).
+An IDE that runs the tests needs the variable as well.
 
-### Installing Changed Languages for the Execution Environment
-For using the changes in the EvoAl execution environment, you have to install your changes to your local maven repository by executing `mvn flatten:flatten install` in the `src/languages` folder.
-The `flatten:flatten` parameter is necessary to replace some variables used in the `pom.xml` files by their concrete values to allow the downstream maven projects (those from the EvoAl execution environment) to use them without problems.
+## Modifying Models and Languages
+The languages consist of two parts:
+* The grammars, the checks and the editor support are in the `src/languages-ts` folder. They are written in TypeScript with [Langium](https://langium.org/).
+* The EMF models are in the `src/evoal/models` folder. `de.evoal.languages` contains the models of the languages and `de.evoal.models` those of the runtime, e.g. of the optimisation and its memory.
+
+### Changing the Languages
+The grammars are in `src/languages-ts/language/src/grammars`.
+The [README](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/languages-ts/README.md) of `src/languages-ts` describes the build, the tests and how to add a check.
+
+### Changing the Models
+The Maven build compiles the generated code of the models (`src-gen`) as it is committed. Do not change this code by hand.
+After changing a metamodel (`.ecore`) or a generator model (`.genmodel`) in one of the `model` folders, regenerate the code of all models on the command line:
+
+```bash
+cd $EVOAL_REPO
+mvn -f src/evoal/pom.xml -pl models/de.evoal.models.codegen -P regenerate process-classes
+```
+
+Commit the regenerated code together with the metamodel.
+A test of the build generates the code again and fails if it differs from the committed code.
+Therefore, do not generate the code with another tool, such as the EMF tools of Eclipse: another version of the generator can write different code.
+
+The build of `src/languages-ts` generates its classes from the metamodels of the languages, so test the languages as well if you change one of them.
+
+### Testing Changed Languages
+After a change in `src/languages-ts` or of a metamodel of the languages, the unit tests and a local release need the new `evoal-lang`.
+The following command builds it in Docker:
+
+```bash
+cd $EVOAL_REPO
+export EVOAL_LANG_HOME=$(ci/setup-evoal-lang.sh --build evoal-lang)
+```
 
 ## Changing EvoAl Execution Environment
 You can find the source code of the EvoAl execution runtime in the `$EVOAL_REPO/src/evoal` folder in the repository.
@@ -63,11 +72,12 @@ Simply use IntelliJ to change the code.
 
 ### Creating a Local Execution Environment
 To create an execution environment that include your changes you first have to execute `mvn package` in the `$EVOAL_REPO/src/evoal` folder.
+The build includes the models and runs the unit tests, so it needs [`EVOAL_LANG_HOME`](#setting-up-evoal-lang-for-the-unit-tests).
 This step will create a plugin folder in the `target` folder of every Maven plugin.
 Then, you execute the script `$EVOAL_REPO/ci/create-release.sh` in the root folder of your repository.
 This script will create a local release in the folder `$EVOAL_REPO/evoal`.
 A run reads its configuration with the command-line tool `evoal-lang` and the Node.js of the release, so a release that runs configurations needs both.
-Build the tool with Node 26 (`npm ci`, `npm run build` and `npm run bundle` in `$EVOAL_REPO/src/languages-ts`, see its `README.md`), download Node.js with `ci/download-node.sh node-downloads` and call `ci/create-release.sh --with-node` instead.
+Build the tool with `ci/setup-evoal-lang.sh --build evoal-lang` in Docker or with a Node.js 26 of your own (`npm ci`, `npm run build` and `npm run bundle` in `$EVOAL_REPO/src/languages-ts`, see its `README.md`), download Node.js with `ci/download-node.sh node-downloads` and call `ci/create-release.sh --with-node` instead.
 Without them, every run ends with exit code 1.
 
 ***Note:*** If you don't want to create a release every time you are doing a change, you
@@ -75,7 +85,7 @@ can simply add a symbolic link from `$EVOAL_REPO/src/evoal/plugins/.../target/<p
 The VS Code extension for EvoAl 2027.4.0 and later follows such links as a run does. If the plugin's project lies in a folder of the VS Code workspace, the editor reads the rebuilt plugin after `mvn package` on its own, otherwise after *Developer: Reload Window*.
 
 ### Running the Regressions and Examples
-Every plugin has regressions in `src/test/regressions` and examples in `src/main/examples`, each with the reference output in `expected`. The module `releng.regressions` runs them against a local release and compares their output with the references. The profile creates the release itself with `ci/create-release.sh --with-node`, so it needs the bundle of `evoal-lang` and the downloaded Node.js as above:
+Every plugin has regressions in `src/test/regressions` and examples in `src/main/examples`, each with the reference output in `expected`. The module `releng.regressions` runs them against a local release and compares their output with the references. The profile creates the release itself with `ci/create-release.sh --with-node`, so it needs the bundle of `evoal-lang` and the downloaded Node.js as above, and `EVOAL_LANG_HOME` for the unit tests:
 
 ```bash
 cd $EVOAL_REPO/src/evoal

@@ -20,10 +20,16 @@ package of the folder has to be open in the `module-info.java` of the plugin:
 
 ```java
 module com.example.plugin {
+    requires de.evoal.models; // the EMF models of the runtime and of the languages
     // ...
     opens com.example; // the DL files
 }
 ```
+
+From EvoAl 2027.4.0 on, the module `de.evoal.models` contains the models of the runtime, e.g.
+`TypedEObject` and `OptimisationFunction`, and passes on the models of the languages
+(`de.evoal.languages`) and EMF. Maven finds both modules through the parent `core.plugin`, so the
+plugin declares no dependency on them.
 
 A type extends the base type of its kind, e.g. `'fitness-function'` for an optimisation
 function, `mutation` for a mutation of the evolutionary algorithm, `'statistics-writer'` for a
@@ -179,8 +185,21 @@ final DataDescriptionModule data = LanguageHelper.parse("data.ddl", """
 ```
 
 Both resolve all references, also those of imported files, and fail with the file, the line and
-the text of each syntax or linking error. `loadFromFile(path)` reads a file of the file system,
-whose imports still come from the class path, and the variants `loadFromClasspathAllowingErrors` and `parseAllowingErrors` return the module of
-a file that is broken on purpose. The helper does not validate the model: the checks of a run,
-e.g. of annotations and scales, are not applied. `ResourceUtils.copyFromClasspath` copies test
-resources into a folder for code that reads files.
+the text of each error. `loadFromFile(path)` reads a file of the file system, whose imports still
+come from the class path.
+
+From EvoAl 2027.4.0 on, the helper reads the files with `evoal-lang`, as a run does. It applies all
+checks of a configuration, e.g. of annotations and scales, and the name of the module has to match
+the file name, as in `data.ddl` above. The tests need the environment variable `EVOAL_LANG_HOME`,
+which names a folder with Node.js and `evoal-lang` as an absolute path, e.g. a release of EvoAl:
+
+```bash
+export EVOAL_LANG_HOME=<release>
+mvn verify
+```
+
+Without it, every test that loads a DSL file fails. Instead of a release, the script
+[`ci/setup-evoal-lang.sh`](https://github.com/EvoAlOSS/evoal-core/blob/develop/ci/setup-evoal-lang.sh)
+of the core repository fills such a folder.
+
+`ResourceUtils.copyFromClasspath` copies test resources into a folder for code that reads files.

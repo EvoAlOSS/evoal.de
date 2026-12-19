@@ -181,8 +181,8 @@ using the following parameter:
 You can specify multiple paths by separating them with your operating system's path separator
 (`:` on macOS/Linux, `;` on Windows).
 
-> **Note:** At the time of writing, searching within EvoAl's own plugins is not supported by the
-> Eclipse plugin.
+> **Note:** The Eclipse plugins of EvoAl 2026.4.0 do not search within EvoAl's own plugins, see
+> [Search Path](/docs/user/search-path/#eclipse-search-path).
 
 ## Comments and Documentation
 

@@ -4,14 +4,21 @@ permalink: /docs/user/installation/
 ---
 
 There are different usage scenarios and installation variants which we will describe in the
-following. Currently, external users have to use the [Eclipse Installation](#eclipse-installation).
-If you have developer access, you can already try our [Visual Studio Code extension](#working-in-visual-studio-code).
+following. The editor for EvoAl 2027.4.0 and later is our
+[Visual Studio Code extension](#working-in-visual-studio-code), whose downloads currently need
+developer access. For EvoAl 2026.4.0, external users can use the
+[Eclipse plugins](#eclipse-installation). Later versions have no Eclipse plugins, and without an
+editor you can [check your files on the command line](#checking-files-on-the-command-line).
+[EvoAl Installation](#evoal-installation) describes how to install EvoAl itself.
 Lastly, we are experimenting with a [GitLab Workspaces](#setting-up-gitlab-workspace) version,
 which is internal to the University of Bremen.
 
 
 ## Eclipse Installation
 Here, you find the installation guidelines for the Eclipse plugins.
+
+**The Eclipse plugins are for EvoAl 2026.4.0 and earlier.** Releases from EvoAl 2027.4.0 on do not
+contain them. Use the [Visual Studio Code extension](#working-in-visual-studio-code) there.
 
 ### Step 1: Install Eclipse
 
@@ -67,9 +74,10 @@ A window will show up that allows you to install new plugins for Eclipse.
 ![](/docs/user/installation/screenshot-33.png)
 
 
-The plugins come with every release of EvoAl as `eclipse-update-site.zip`. Download the
-package for your platform from the [releases page](https://github.com/EvoAlOSS/evoal-core/releases)
-and extract it; the file is in its top folder. Click the `Add ...` button. In the appearing
+The plugins come with the release 2026.4.0 of EvoAl as `eclipse-update-site.zip`. Download the
+package of this release for your platform from the
+[releases page](https://github.com/EvoAlOSS/evoal-core/releases)
+and extract it. The file is in its top folder. Click the `Add ...` button. In the appearing
 Add Repository dialog use `EvoAl` as Name, click `Archive...` and select
 `eclipse-update-site.zip` as Location.
 
@@ -362,3 +370,19 @@ You'll see multiple release versions listed. Download the one that matches your 
 After downloading, extract the archive to your preferred location and remember the folder path - you'll need it for any following setup. EvoAl needs Java 25 on the `PATH`. [Running EvoAl](/docs/user/running-evoal/) describes the start scripts, the examples and the settings of a run.
 
 From EvoAl 2027.4.0 on, and in the nightly packages, each package is a zip archive of about 250 MB and also contains Node.js 26 of its platform, which reads the configuration files of a run and runs the language server and the command-line tool `evoal-lang`. On Linux, this Node.js needs the library `libatomic1` (`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images may lack. Linux on arm64 has a package of its own, `linux-arm64`.
+
+### Development Builds
+
+The nightly packages contain the newest state of EvoAl. They are development builds of the branch
+`release` and not a release. Each new build replaces them, usually once a night.
+
+| Platform | Package |
+|---|---|
+| Linux, x86-64 | [evoal-nightly-linux-x86_64.zip](https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-x86_64.zip) |
+| Linux, arm64 | [evoal-nightly-linux-arm64.zip](https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/generic/evoal-nightly/nightly/evoal-nightly-linux-arm64.zip) |
+| macOS, Apple silicon | [evoal-nightly-macosx-arm64.zip](https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/generic/evoal-nightly/nightly/evoal-nightly-macosx-arm64.zip) |
+| macOS, Intel | [evoal-nightly-macosx-x86_64.zip](https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/generic/evoal-nightly/nightly/evoal-nightly-macosx-x86_64.zip) |
+| Windows, x86-64 | [evoal-nightly-windows-x86_64.zip](https://gitlab.informatik.uni-bremen.de/api/v4/projects/30380/packages/generic/evoal-nightly/nightly/evoal-nightly-windows-x86_64.zip) |
+
+Install them like a release. The Docker image with the tag `nightly` is built from the Linux package, see
+[Running EvoAl](/docs/user/running-evoal/#requirements).

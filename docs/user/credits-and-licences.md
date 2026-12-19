@@ -3,7 +3,7 @@ title: "Credits and Licences"
 permalink: /docs/user/credits-and-licences/
 ---
 
-EvoAl builds on many open-source libraries, for instance Xtext for its languages, Weld for
+EvoAl builds on many open-source libraries, for instance EMF for its models, Weld for
 connecting its components, Smile for machine learning and Weka for ARFF files. Every EvoAl
 installation can tell you which libraries it contains, under which licence, what EvoAl uses
 them for and how to cite them. An EvoAl release also contains the licence texts and notices
@@ -35,9 +35,8 @@ entry looks like this:
   is used for. A library that several plugins use appears once, with all of them.
 - **Cite** appears if the authors of the library ask to be cited.
 - **Contains** appears if the jar of the library also contains the code of another library,
-  which is then not shipped as a jar of its own. EvoAl's Xtext jar, for example, contains
-  Xtext util, because the Java module system does not accept the two original jars side by
-  side. The contained library is used under its own licence, which is part of the release.
+  which is then not shipped as a jar of its own. The contained library is used under its own
+  licence, which is part of the release.
 - **Bundles** appears if the library contains native code with a licence of its own.
 
 If the installation has the language server and `evoal-lang` (`language-server/`), the list then
