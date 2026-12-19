@@ -202,7 +202,7 @@ see [Older Versions of EvoAl](#older-versions-of-evoal).
 
 ### Installing the Extension
 
-Open the [finished pipelines of the branch `main`](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/pipelines?ref=main&scope=finished)
+Open the [finished pipelines of the branch `develop`](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/pipelines?ref=develop&scope=finished)
 and download `artifacts.zip` of the job `package-vsix` from the latest successful one. Extract the
 file `evoal-dsl-<version>.vsix` from the archive.
 
@@ -285,7 +285,7 @@ not work in VS Code on Windows itself.
 ### Building the Extension
 
 To build the extension yourself, you need Node.js 24 and VS Code 1.116 or later. The
-[README](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/blob/main/README.md)
+[README](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/blob/develop/README.md)
 of the repository describes the build, the commands, the settings and the runs in detail.
 
 ### Checking Files on the Command Line
