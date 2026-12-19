@@ -192,9 +192,8 @@ ordinal integer data month;
 The EvoAl extension for Visual Studio Code (VS Code) is an editor for the languages of EvoAl
 (`.dl`, `.ddl`, `.ol`, `.mll` and `.generator`) with checks, completion and go to definition, and
 with commands that run these files. It reports the same errors and warnings as EvoAl's own checks.
-It is built in the GitLab project
-[evoal-ide-extensions](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions),
-and its downloads need a GitLab login with access to this project.
+It is in the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=evoal.evoal-languages),
+and its source code is on [GitHub](https://github.com/EvoAlOSS/evoal-ide-extensions).
 
 **The extension needs EvoAl 2027.4.0 or later** and VS Code 1.116 or later. It checks files with the
 languages of EvoAl 2027.4.0, so it reports errors in files for older versions. For EvoAl 2026.4.0,
@@ -202,31 +201,27 @@ see [Older Versions of EvoAl](#older-versions-of-evoal).
 
 ### Installing the Extension
 
-Open the [finished pipelines of the branch `develop`](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/pipelines?ref=develop&scope=finished)
-and download `artifacts.zip` of the job `package-vsix` from the latest successful one. Extract the
-file `evoal-dsl-<version>.vsix` from the archive.
+**If you have an older version of the extension**, uninstall it first. Until December 2026, it was
+called `evoal-dsl`, and VS Code regards it as another extension.
 
-![](/docs/user/installation/screenshot-20.png)
-
-The extension has version numbers of its own. Until EvoAl 2027.4.0 is released, each pipeline builds
-the version `0.9.<n>`, where `<n>` is the number of the pipeline. From then on, the first number
-names the EvoAl release that the extension fits, e.g. `202704.0.0` for EvoAl 2027.4.0, and a fix
-raises the last number (`202704.0.1`). VS Code regards the old version 2026.4.1 as newer than
-`0.9.<n>`, so uninstall it first if it is installed.
-
-To install the extension in VS Code, go to `File > Settings > Extensions`.
+In VS Code, go to `File > Preferences > Extensions`.
 
 ![](/docs/user/installation/screenshot-21.png)
 
-Click the menu button (three dots) in the top-right corner of the Extensions view, click on
-`Install from VSIX...` and choose the `.vsix` file you extracted.
+Search for `EvoAl` and install the extension "EvoAl" of the publisher "EvoAl Project". You can also
+install it on the command line:
 
-![](/docs/user/installation/screenshot-22.png)
+```bash
+code --install-extension evoal.evoal-languages --pre-release
+```
 
-Once the extension is installed, locate the EvoAl extension in the list. Open its settings by either
-right-clicking it or clicking the settings icon.
+The extension has version numbers of its own. Until EvoAl 2027.4.0 is released, all versions are
+pre-releases with the number `0.9.<n>`. From then on, the first number names the EvoAl release that
+the extension fits, e.g. `202704.0.0` for EvoAl 2027.4.0, and a fix raises the last number
+(`202704.0.1`).
 
-![](/docs/user/installation/screenshot-23.png)
+Once the extension is installed, locate "EvoAl" in the list of installed extensions, click its
+settings icon and choose `Settings`.
 
 In the settings, set `evoal.home` to the folder of your EvoAl installation, as an absolute path or
 one that starts with `~`, your home folder. The default is `~/bin/evoal`.
@@ -278,15 +273,15 @@ The command palette has the commands "Run", "Run Evaluations", "Set Surrogate Fo
 Surrogate" for the file of the active editor. They are also in the context menu of a file in the
 explorer, and "Run" is in the status bar. A run uses the search path of the editor and starts in the
 workspace folder, or in the folder of the file if `evoal.search-path.main-file-directory` is on or
-if no workspace folder contains the file. The output channel "EvoAL Output" shows the command, the
+if no workspace folder contains the file. The output channel "EvoAl Output" shows the command, the
 output while EvoAl works, and the exit code at the end. The runs need `bash` and Java, so they do
 not work in VS Code on Windows itself.
 
 ### Building the Extension
 
 To build the extension yourself, you need Node.js 24 and VS Code 1.116 or later. The
-[README](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/blob/develop/README.md)
-of the repository describes the build, the commands, the settings and the runs in detail.
+[README](https://github.com/EvoAlOSS/evoal-ide-extensions/blob/develop/README.md) of the repository
+describes the build and the tests.
 
 ### Checking Files on the Command Line
 
@@ -308,9 +303,14 @@ describes how to install and start it.
 
 The extension for EvoAl 2026.4.0 is the tag
 [2026.4.1](https://gitlab.informatik.uni-bremen.de/evoal/source/evoal-ide-extensions/-/tags/2026.4.1)
-of evoal-ide-extensions. Download `artifacts.zip` of the job `package-vsix` from the pipeline of this
-tag and install it as described above. It uses the setting `evoal.search-path` instead of the
-`evoal.search-path.*` settings.
+of evoal-ide-extensions, whose download needs a GitLab login with access to this project. Uninstall
+the extension from the Marketplace if you have it. Download `artifacts.zip` of the job `package-vsix`
+from the pipeline of this tag and extract the `.vsix` file. Click the menu button (three dots) in the
+top-right corner of the Extensions view, click on `Install from VSIX...` and choose this file.
+
+![](/docs/user/installation/screenshot-22.png)
+
+This version uses the setting `evoal.search-path` instead of the `evoal.search-path.*` settings.
 
 
 ## Setting up GitLab Workspace
