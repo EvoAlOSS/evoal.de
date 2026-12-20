@@ -208,8 +208,11 @@ In VS Code, go to `File > Preferences > Extensions`.
 
 ![](/docs/user/installation/screenshot-21.png)
 
-Search for `EvoAl` and install the extension "EvoAl" of the publisher "EvoAl Project". You can also
-install it on the command line:
+Search for `EvoAl` and install the extension "EvoAl" of the publisher "EvoAl Project". VS Code asks
+whether you trust the publisher: choose "Trust Publisher & Install". Until EvoAl 2027.4.0 is
+released, it then says that it can't install a release version: choose "Install Pre-Release".
+
+You can also install the extension on the command line:
 
 ```bash
 code --install-extension evoal.evoal-languages --pre-release
