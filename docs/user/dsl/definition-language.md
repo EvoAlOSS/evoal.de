@@ -282,7 +282,8 @@ An attribute that a configuration does not set has its default. Every name must 
 the type before it, so `self` does not reach the elements of an array or an attribute that only a
 subtype has. Use a [path expression](#path-expressions) for those. Attributes can only be read in
 annotations on a type, and `'a'.'b'` needs `self`. Anything else is an error when EvoAl loads the
-file.
+file. The only exceptions are `@OneOf` and `@WithinBoundariesOf` on an attribute: they name an
+attribute and do not read it, see [Annotations of model attributes](#annotations-of-model-attributes).
 
 An attribute that is optional and has no default has no value when a configuration does not set
 it, so `self.'a'` cannot be read then. `exists(path "a")` tells whether it has a value, and
@@ -325,6 +326,16 @@ annotations of its attributes also describe the values the search draws:
   gives (see
   [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)).
   It has no checker. A string attribute without it cannot be part of a model.
+- `@OneOf { values := 'my-problem'.signals; }` of `de.evoal.optimisation.core` on an attribute of the
+  type `data`: the attribute refers to one of the data that the problem lists in the attribute
+  `signals` of its type `'my-problem'`. An attribute of the type `data` without it and an attribute of
+  the type `array data` cannot be part of a model.
+- `@WithinBoundariesOf { feature := self.signal; }` or `{ feature := 'my-problem'.time; }` of
+  `de.evoal.optimisation.core` on a number or an array of numbers: the values keep the boundaries of the
+  data in this attribute, the one of the same object with `self`, else the one of the problem. Its own
+  `@LowerBoundary` and `@UpperBoundary` also apply. See
+  [References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem) for
+  both annotations. They have no effect on types that are not part of a model.
 - `@Scale` states the scale of measurement (nominal < ordinal < cardinal < quotient) that the scale
   of DDL data states; an attribute without `@Scale` is nominal, an attribute of an enum has the
   scale of its enum, which is `nominal` or `ordinal`. `cardinal` and `quotient` before `enum` are

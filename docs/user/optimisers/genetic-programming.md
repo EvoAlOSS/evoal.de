@@ -79,10 +79,10 @@ A variable names its input by its string attribute `'input'`, e.g. `"x0"`. The a
 carries `@AttributeName { 'problem-data' := "inputs"; }`, so the builder draws its value among
 the attributes of the type of the `inputs` (see
 [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)),
-and `'subtree-mutation'` and `'random-reset-mutation'` change it. The name is a string until
-models support references to attributes (issue #309). There are no subtypes of `variable`: a
-type such as `type x extends variable {}` is rejected with the hint to declare the inputs as
-attributes of the type of the `inputs`.
+and `'subtree-mutation'` and `'random-reset-mutation'` change it. The name is a string,
+since it names an attribute of a type. There are no subtypes of `variable`: a type such as
+`type x extends variable {}` is rejected with the hint to declare the inputs as attributes of the
+type of the `inputs`.
 
 A terminal is drawn as in Koza (1990) and Poli, Langdon and McPhee (2008, Algorithm 2.1), which
 count every variable as a terminal of its own: without `'subtype-weights'`, the builder counts

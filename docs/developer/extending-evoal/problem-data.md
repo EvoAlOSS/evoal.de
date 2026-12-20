@@ -154,3 +154,24 @@ problem data of the run when the model types of the run meet a marked attribute.
 and the names, and the
 [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#attribute-names-from-the-problem-data)
 describes them.
+
+## References to data in models
+
+An attribute of the type `data` of a model type can refer to one of the data that the problem
+gives (`@OneOf`), and the boundaries of a number can follow such data (`@WithinBoundariesOf`), see
+[References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem). The
+type of the problem data needs no provider for it either. What a component has to know:
+
+* The value of a reference is the `EStructuralFeature` of the data. The reference is an `EAttribute`
+  in the class of a DL type and an `EReference` without containment in an Ecore class. Code that
+  goes over all values of a model uses `ModelFeatures.valuesOf` or `AttributeSlots` instead of
+  `getEAllAttributes`.
+* The boundaries of a number can depend on its object. `ValueDrawer.boundariesOf(object, attribute)`
+  gives them.
+* A mutation that extends `AbstractMutation` names the features it changes with `modelAttributes`, a
+  predicate on `EStructuralFeature`. `Slot.attribute()` returns an `EStructuralFeature` too.
+
+`DataReferenceMarks` and `DataReferences` in `de.evoal.optimisation.api.models` read the annotations
+and the data of the problem, and the
+[README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#references-to-data-of-the-problem)
+describes them.

@@ -86,7 +86,7 @@ All population-based optimisation algorithms require an initial population. The 
 ### Random Initial Population (`de.evoal.optimisation.core`)
 The random initial population will generate random individuals within the bounds of the DDL. Constraints between dimensions are not respected by the generator; the algorithm handles them, e.g., with a `'constraint-check'` (see the [Optimisation Language](/docs/user/dsl/optimisation-language/#constraints)). A numeric value is drawn uniformly within the boundaries of its data, within the range of its type if it has none; a boolean or an enum literal is drawn uniformly.
 
-Structured data in the search space (`data 'policy' of instance policy` in the DDL) is a model: the population builds a random tree of instances of the DL type, its subtypes and the types of its attributes with the `method`. The concrete subtype of an attribute of an abstract type is drawn among the subtypes in the loaded DL modules that fit the limits, by the `'subtype-weights'` of the method or by the default weights without them (see below), a string attribute marked with `@AttributeName` among the names of the problem data (see [Attribute Names from the Problem Data](#attribute-names-from-the-problem-data)), the number of elements of an array within its `@MinimumNumberOfElements` and `@MaximumNumberOfElements`, a number within its `@LowerBoundary` and `@UpperBoundary` (see [Annotations of model attributes](/docs/user/dsl/definition-language/#annotations-of-model-attributes)). A model must not contain attributes of the types `data`, `path`, `expression` or `literal`, string attributes without `@AttributeName`, arrays without `@MaximumNumberOfElements` or multi-dimensional arrays, and the run reports every such attribute before it starts. The methods are the initialisation methods of tree-based genetic programming (Koza 1992, and Poli, Langdon and McPhee 2008, section 2.2): the root has depth 0, every contained instance one more than its container.
+Structured data in the search space (`data 'policy' of instance policy` in the DDL) is a model: the population builds a random tree of instances of the DL type, its subtypes and the types of its attributes with the `method`. The concrete subtype of an attribute of an abstract type is drawn among the subtypes in the loaded DL modules that fit the limits, by the `'subtype-weights'` of the method or by the default weights without them (see below), a string attribute marked with `@AttributeName` among the names of the problem data (see [Attribute Names from the Problem Data](#attribute-names-from-the-problem-data)), an attribute marked with `@OneOf` among the data of the problem (see [References to Data of the Problem](#references-to-data-of-the-problem)), the number of elements of an array within its `@MinimumNumberOfElements` and `@MaximumNumberOfElements`, a number within its `@LowerBoundary` and `@UpperBoundary` (see [Annotations of model attributes](/docs/user/dsl/definition-language/#annotations-of-model-attributes)). A model must not contain attributes of the types `path`, `expression` or `literal`, attributes of the type `data` without `@OneOf`, string attributes without `@AttributeName`, arrays of `data`, arrays without `@MaximumNumberOfElements` or multi-dimensional arrays, and the run reports every such attribute before it starts. The methods are the initialisation methods of tree-based genetic programming (Koza 1992, and Poli, Langdon and McPhee 2008, section 2.2): the root has depth 0, every contained instance one more than its container.
 
 | Method | Trees |
 |---|---|
@@ -96,7 +96,7 @@ Structured data in the search space (`data 'policy' of instance policy` in the D
 
 All methods take `'maximum-size'` (the largest number of instances of a model, no limit if not given) and `'optional-probability'` (the probability that an optional attribute gets a value; required if the model has optional attributes). There are no default values; Koza used ramped half-and-half with the depths 2 to 6.
 
-All methods also take `'subtype-weights'`: a class is drawn with a probability proportional to its weight. A `'subtype-weight'` names a class or a supertype as the memory model writes it (the qualified DL name, `<nsURI>#//<class>` for a class of an `.ecore` file). The weight of a class is the one of the nearest named type among the class and its supertypes, its default weight if none is named, and a class of weight 0 is never created. The default weight of a class is 1, or the number of names if its only attribute is a string marked with `@AttributeName` (see below), so without weights the classes are drawn uniformly as long as no such class has more than one name. The concrete subtypes are listed in the order of their qualified names, and a draw picks a place in that list, so the order decides which subtype a random number gives. Every method states its own weights, e.g. the `method` of `'random-population'` and the one of `'subtree-mutation'`. The repairs of the candidate checks `'maximum-depth'`, `'maximum-size'` and `'maximum-nesting'` do not know the weights. The first two may insert an excluded class that ends a branch, and the third one also a larger one, if it is the smallest within the nesting limits. EvoAl warns about such classes when the configuration is loaded.
+All methods also take `'subtype-weights'`: a class is drawn with a probability proportional to its weight. A `'subtype-weight'` names a class or a supertype as the memory model writes it (the qualified DL name, `<nsURI>#//<class>` for a class of an `.ecore` file). The weight of a class is the one of the nearest named type among the class and its supertypes, its default weight if none is named, and a class of weight 0 is never created. The default weight of a class is 1, or the number of names if its only attribute is a string marked with `@AttributeName`, or the number of data if its only attribute is marked with `@OneOf` (see below for both). So without weights, the classes are drawn uniformly as long as no such class has more than one name or data. The concrete subtypes are listed in the order of their qualified names, and a draw picks a place in that list, so the order decides which subtype a random number gives. Every method states its own weights, e.g. the `method` of `'random-population'` and the one of `'subtree-mutation'`. The repairs of the candidate checks `'maximum-depth'`, `'maximum-size'` and `'maximum-nesting'` do not know the weights. The first two may insert an excluded class that ends a branch, and the third one also a larger one, if it is the smallest within the nesting limits. EvoAl warns about such classes when the configuration is loaded.
 
 ```
 method := grow {
@@ -162,17 +162,91 @@ given 'my-regression' { inputs := data 'inputs'; }
   overrides the default weight.
 - The run stops at its start if a marked attribute is not a string, if the problem gives no
   data, if its data has no attribute of the name or the attribute holds no structured data, or
-  if the type of that data has no attributes. It also stops if a candidate of
-  `'specify-candidates'` or `'candidates-from-file'` has a value that names no attribute, or a
-  required marked attribute without a value. An optional one (`optional` in a DL type, lower
-  bound 0 and `unsettable` in an Ecore class) may stay without value, as `'random-population'`
-  leaves it.
+  if the type of that data has no attributes. An optional attribute (`optional` in a DL type,
+  lower bound 0 and `unsettable` in an Ecore class) may stay without value.
 - A class of an Ecore metamodel (`@EcoreType`) carries the same marking as the annotation
   `https://evoal.de/v202704/models/optimisation/attribute-name` with the detail `problem-data`
   on the attribute (see
   [Structured Data](/docs/user/dsl/data-definition-language/#structured-data)).
-- The value is a string until models support references to the attributes (issue #309).
+- The value is a string, the name of an attribute of a type. A model refers to data itself with
+  `@OneOf`, see the next section.
 
+#### References to Data of the Problem
+
+An attribute of the type `data` can refer to one of the data that the problem gives with
+[`given`](/docs/user/dsl/optimisation-language/#problem-data), e.g. to the signal that a formula
+compares with a threshold. Two annotations of `de.evoal.optimisation.core` describe it:
+
+- `@OneOf` marks the reference. Its `values` names the attribute of the problem data that lists the
+  data.
+- `@WithinBoundariesOf` gives an `int` or `real` attribute the boundaries of data. Its `feature`
+  names an attribute of the problem data or, with `self`, a reference of the same object. With
+  `self`, the boundaries follow the data that the object refers to.
+
+```text
+// DL, module formulas
+type 'signal-problem' extends 'problem-data' { signals : array data; time : data; }
+
+abstract type formula {}
+type comparison extends formula {
+  @OneOf { values := 'signal-problem'.signals; }
+  signal : data;
+  @WithinBoundariesOf { feature := self.signal; }
+  @Scale { scale := 'measurement-scale.cardinal'; }
+  threshold : real;
+}
+type eventually extends formula {
+  @WithinBoundariesOf { feature := 'signal-problem'.time; }
+  @Scale { scale := 'measurement-scale.cardinal'; }
+  start : real;
+  operand : instance formula;
+}
+
+// DDL
+data 'formula' of instance formula;
+@LowerBoundary { boundary := 0.0; } @UpperBoundary { boundary := 30.0; }
+quotient real data 'speed';
+@LowerBoundary { boundary := 600.0; } @UpperBoundary { boundary := 6000.0; }
+quotient real data 'engine speed';
+@LowerBoundary { boundary := 0.0; } @UpperBoundary { boundary := 50.0; }
+quotient real data 'time';
+
+// OL, in the problem
+given 'signal-problem' {
+  signals := [data 'speed', data 'engine speed'];
+  time := data 'time';
+}
+```
+
+A `comparison` of `speed` has a threshold between 0 and 30, one of `engine speed` a threshold between
+600 and 6000. The types do not name the signals, so they can be used for every problem that gives
+signals.
+
+- The population draws the references of an object first, uniformly from the list, and then its
+  numbers within the boundaries of the data.
+- `@WithinBoundariesOf` needs numeric data with a lower and an upper boundary. If the attribute has
+  `@LowerBoundary` or `@UpperBoundary` as well, the tighter boundary of each side applies. For an
+  `int`, the boundaries are rounded inwards. On an array, every element keeps the boundaries.
+- The scale does not follow the data. `'gaussian-mutation'` and `'polynomial-mutation'` change the
+  number only with a `@Scale` of at least cardinal, `'creep-mutation'` with one of at least ordinal.
+- `'random-reset-mutation'` also changes the references. Its attribute `'dependent-values'` says what
+  happens to the numbers that follow a changed reference (see
+  [Operators](/docs/user/dsl/optimisation-language/#operators)).
+- A class whose only attribute is a reference counts once per data in the default weights, like a
+  class with a single `@AttributeName`.
+- The editor, `evoal-lang` and every run report mistakes when the files are loaded, e.g. an empty list
+  in `given`, data that is listed twice, or data without boundaries for a `@WithinBoundariesOf`.
+- A class of an Ecore metamodel (`@EcoreType`) has annotations with the same meaning (see
+  [Structured Data](/docs/user/dsl/data-definition-language/#structured-data)). Mistakes in them stop
+  the run at its start.
+- Not supported are arrays of references, references to other objects of a model, and the writer
+  `model-xmi` for metamodels with references to data.
+
+The memory model writes the name of the data, e.g. `"signal" : "engine speed"`. The regression
+[ea-data-references](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/test/regressions/ea-data-references)
+is a complete configuration.
+
+#### Models in the Outputs
 
 The memory model writes a model as a tree (`{"type": …, "values": {…}}`, the type of a metamodel class as `<nsURI>#//<class>`). A model-to-text transformation of the memory model can also write it as a readable text, e.g. a GP expression as a formula (see [Readable Texts of Models](/docs/user/dsl/optimisation-language/#readable-texts-of-models)). `model-xmi` writes the models of a metamodel as XMI files. The pipeline step `'memory-model-reader'` reads the models of a finished run again, e.g. to evaluate them on other data (see [Reading the Candidates of a Finished Run](/docs/user/dsl/generator-language/#reading-the-candidates-of-a-finished-run)). The CSV writers of the candidates reject a search space with structured data.
 

@@ -252,6 +252,10 @@ module 'search' {
 variable of an expression names one of them. `'target'` is written in quotes because `target` is
 a keyword of the optimisation language (`towards target`).
 
+The objects of a searched model can refer to data of the problem too, e.g. a formula to one of its
+signals (see
+[References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem)).
+
 ## Configuring an Algorithm
 The `configure` block selects an algorithm and provides its parameters as key-value pairs. The
 algorithm is linked to a problem by name:
@@ -295,6 +299,10 @@ list, with repetition, or always taken in order, starting again after the last o
 
 The value of an [enum](/docs/user/dsl/data-definition-language/#enums) is one of its literals, e.g.
 `'variable' { var := data 'frame'; val := 'material.steel'; }`.
+
+Models cannot be given yet, neither here nor in a file: with
+[structured data](/docs/user/dsl/data-definition-language/#structured-data) in the search space, the
+run stops at its start.
 
 #### Candidates from a File
 `'candidates-from-file'` takes the starting candidates from the file `'candidate-file'`, read
@@ -1002,7 +1010,8 @@ ends). A file holds only the model; its fitness is in the
 memory model under the same iteration and individual id. The files have no schema location: a
 reader registers the packages of the metamodel by their namespace URIs. A new search or evaluation
 deletes the models of the same data of the one before. Models of DL types are written by the memory
-model only.
+model only, and so are models that
+[refer to data of the problem](/docs/user/optimisers/#references-to-data-of-the-problem).
 
 ```text
 document := ['memory-model' {}, 'model-xmi' { feature := data 'policy'; candidates := 'model-candidates.best-so-far'; }];
@@ -1139,7 +1148,8 @@ the model as `model`, the same tree as the JSON:
   `plus`.
 - `model.values` holds the values of the features by name, in the order of the features
   (`<#list model.values as name, value>`). A contained object has the same form, an array is a
-  list, an enum literal is its name, and a number that is not finite is one of the strings
+  list, an enum literal is its name, a reference to data of the problem is the name of the data, and
+  a number that is not finite is one of the strings
   `"NaN"`, `"Infinity"` and `"-Infinity"`. A missing value, e.g. an unset optional one, is
   missing in the template too (`value??`, `value!"-"`).
 
@@ -1316,8 +1326,20 @@ copies.
 `random-reset-mutation` draws from all values by default, so a mutated gene may keep its value. With
 `'allow-same-value' := false`, it draws from the other values only (Doerr, Doerr and Kötzing 2016,
 https://doi.org/10.1145/2908812.2908891). This applies to integers and enums, in models also to
-booleans and to the names of attributes marked with `@AttributeName`, and has no effect on real
-values. A gene with only one possible value keeps it.
+booleans, to the names of attributes marked with `@AttributeName` and to references marked with
+`@OneOf`, and has no effect on real values. A gene with only one possible value keeps it.
+
+In a model, numbers can have the boundaries of the data that their object refers to
+(`@WithinBoundariesOf`, see
+[References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem)). If
+`random-reset-mutation` changes the reference, its attribute `'dependent-values'` decides about these
+numbers:
+
+| `'dependent-values'` | Numbers of the object |
+|---|---|
+| `'dependent-values.redraw'` (default) | A number outside the new boundaries is drawn again, one within them stays |
+| `'dependent-values.rescale'` | Every number keeps its relative position between the boundaries |
+| `'dependent-values.boundary-handling'` | The mutation leaves the numbers, and the `'boundary-handling'` of the algorithm brings them back |
 
 `creep-mutation` needs variables with an order. This is checked for all variables of a chromosome, so
 a nominal enum needs another `categorical-chromosome` than the ordinal ones. The `'boundary-handling'`

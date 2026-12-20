@@ -406,8 +406,8 @@ module search {
   subpackage), the file written as in `files`.
 - The multiplicities and enums are the ones of the metamodel. A single-valued containment with
   lower bound 0 is optional; an attribute only if it also is `unsettable`. References to the
-  container, derived, volatile, transient and unchangeable features are not searched; other
-  non-containment references are not supported.
+  container, derived, volatile, transient and unchangeable features are not searched. Of the other
+  non-containment references, only the ones to data of the problem are supported, see below.
 - Number boundaries come from the facets `minInclusive`, `maxInclusive`, `minExclusive` and
   `maxExclusive` of the attribute's data type (Ecore's extended metadata), also from its base
   types. Attributes of the types boolean, int and double (also restricted ones) and enums can be
@@ -422,6 +422,18 @@ module search {
   The comparison with a generated package (below) does not compare annotations: a package
   generated before the annotation was added to the `.ecore` file lacks it, and the attribute is
   an undrawable string again. Generate the package anew after adding the annotation.
+- References to data of the problem have two annotations, the counterparts of `@OneOf` and
+  `@WithinBoundariesOf` of a DL type (see
+  [References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem)).
+  They name an attribute as a text, `<full name of the DL type>.<attribute>`:
+
+  | Annotation | Where | Detail |
+  |---|---|---|
+  | `https://evoal.de/v202704/models/optimisation/one-of` | a single-valued reference of the type `ecore::EStructuralFeature` without containment | `values`, e.g. `formulas.signal-problem.signals` |
+  | `https://evoal.de/v202704/models/optimisation/within-boundaries-of` | an int or double attribute | `feature`, e.g. `formulas.signal-problem.time`, or `self.signal` for the reference `signal` of the same class |
+
+  Such a reference is optional only if it has the lower bound 0 and is `unsettable`. The editor does
+  not read `.ecore` files, so a mistake in these annotations stops the run at its start.
 - An annotation of an attribute or reference whose source starts with `https://evoal.de/` but is
   unknown is probably misspelled. EvoAl ignores it and logs a warning, which you see with the
   logging level `warn` (`EVOAL_LOGGING=warn`).

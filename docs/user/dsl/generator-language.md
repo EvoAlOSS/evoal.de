@@ -441,6 +441,12 @@ here `formula` and `size`, and ignores everything else of the run. The data need
 the run, so import the DDL module of the search. A value that is missing in the memory model is
 missing in the row.
 
+If the models
+[refer to data of the problem](/docs/user/optimisers/#references-to-data-of-the-problem), the memory
+model has the names of the data. The step looks for them in the DDL modules that the file imports, so
+import the modules that declare the data as well. A name that none or several of them declare is an
+error.
+
 | Attribute | Meaning |
 |---|---|
 | `folder` | The folder `memory-model` of a run or of a whole evaluation, see below. The name can contain [variables](#variables-in-file-names). |

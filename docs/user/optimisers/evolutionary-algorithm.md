@@ -75,13 +75,16 @@ initial models come from `'random-population'` with a tree `method` (see
 operators change the models:
 
 * The value mutations change the attribute values of the objects: `random-reset-mutation`
-  (boolean, int, real and enum attributes, and string attributes marked with `@AttributeName`,
-  see [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)),
+  (boolean, int, real and enum attributes, string attributes marked with `@AttributeName`, see
+  [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data),
+  and references marked with `@OneOf`, see
+  [References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem)),
   `gaussian-mutation` and `polynomial-mutation` (real
   attributes of at least cardinal scale), `creep-mutation` (int and enum attributes of at least
   ordinal scale) and `bit-flip-mutation` (boolean attributes). An attribute without `@Scale` is
   nominal. The default `'gene-probability'` 1 / n counts the attribute values a mutation
-  applies to.
+  applies to. Every `int` and `real` attribute needs both boundaries, its own or those of data
+  (`@WithinBoundariesOf`).
 * The structural operators change the trees. A node is chosen uniformly or, with
   `'internal-node-probability'` p, an inner node with probability p and a leaf with 1 - p
   (Koza's 90/10 rule; Koza 1992, ISBN 0-262-11170-5):
