@@ -5,8 +5,8 @@ permalink: /docs/user/installation/
 
 There are different usage scenarios and installation variants which we will describe in the
 following. The editor for EvoAl 2027.4.0 and later is our
-[Visual Studio Code extension](#working-in-visual-studio-code), whose downloads currently need
-developer access. For EvoAl 2026.4.0, external users can use the
+[Visual Studio Code extension](#working-in-visual-studio-code), which is in the Visual Studio
+Marketplace. For EvoAl 2026.4.0, external users can use the
 [Eclipse plugins](#eclipse-installation). Later versions have no Eclipse plugins, and without an
 editor you can [check your files on the command line](#checking-files-on-the-command-line).
 [EvoAl Installation](#evoal-installation) describes how to install EvoAl itself.
