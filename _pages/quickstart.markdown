@@ -72,16 +72,11 @@ The README of every example explains what it shows, what to look at and what to 
 
 ## 5. Get editor support
 
-EvoAl's languages come with editors that complete keywords and check your configuration while
-you type.
-
-- **Visual Studio Code:** the EvoAl extension for EvoAl 2027.4.0 and later is in the
-  [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=evoal.evoal-languages).
-  The [installation guide](/docs/user/installation/#working-in-visual-studio-code)
-  describes how to install it and where to find the extension for EvoAl 2026.4.0.
-- **Eclipse:** the release 2026.4.0 contains plugins for Eclipse in `eclipse-update-site.zip`, later
-  releases do not. The [installation guide](/docs/user/installation/#eclipse-installation)
-  describes how to install them.
+The EvoAl extension for Visual Studio Code completes keywords and checks your configuration while
+you type. The extension for EvoAl 2027.4.0 and later is in the
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=evoal.evoal-languages).
+The [installation guide](/docs/user/installation/#working-in-visual-studio-code)
+describes how to install it and where to find the extension for EvoAl 2026.4.0.
 
 ## Where to go next
 

@@ -57,9 +57,8 @@ A configuration imports the modules it uses, e.g. `import "definitions" from
 do not resolve, values outside their boundaries and combinations that an algorithm does not
 support are reported with the file and the line before the run starts.
 
-## Editors
+## Editor
 
 The Visual Studio Code extension for EvoAl 2027.4.0 and later reports the same errors and warnings
-as EvoAl's checks, completes names and goes to definitions. For EvoAl 2026.4.0, the Eclipse plugins
-of the release (`eclipse-update-site.zip`) provide syntax highlighting, content assist and
-validation for all languages. The [Installation](/docs/user/installation/) describes both editors.
+as EvoAl's checks, completes names and goes to definitions. The
+[Installation](/docs/user/installation/#working-in-visual-studio-code) describes how to install it.

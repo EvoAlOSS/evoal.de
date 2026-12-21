@@ -36,7 +36,7 @@ ordinal integer data month;
 Every component of EvoAl declares its parameters with their types and defaults and its
 requirements in the Definition Language, for example that an operator needs variables of a
 numeric scale with bounds. EvoAl checks the configuration against these declarations and
-against your data before the search starts. The editors complete keywords and check the syntax
+against your data before the search starts. The editor completes keywords and checks the syntax
 and the references while you type. Plugins declare their components in the same way, so the
 checks cover them as well.
 
