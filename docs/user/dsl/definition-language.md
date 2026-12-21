@@ -164,6 +164,8 @@ before the run starts, and some of them also on values of a run (see
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
 | `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean, string or enum data as listed. A component that supports [enums](/docs/user/dsl/data-definition-language/#enums) lists `'representation.enum'` |
 | `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean and enum data is always bounded |
+| `@RequiresOneEntryPerData { features := path "…"; entries := path "…"; 'data' := path "…"; }` | a type | the list that `entries` selects has exactly one entry for each data that `features` selects and no other entry; `'data'` is the path from an entry to its data. With the optional `when := path "…"`, the list is only checked if this path selects something |
+| `@FitsRepresentation { entries := path "…"; 'data' := path "…"; value := path "…"; }` | a type | the `value` of every entry fits its `'data'`: a whole number for an integer, a number for a real, `true` or `false` for a boolean, a string for a string, a literal of its enum for an enum. Without `entries`, the instance itself has the data and the value |
 | `@Requires { selection := path "…"; }` | a type | the path selects at least one object |
 | `@Excludes { selection := path "…"; }` | a type | the path selects nothing |
 | `@RequiresFitnessComponents { minimum := n; maximum := m; }` | a type | the fitness has at least `n` (default 1) and at most `m` (no limit if not set) components; checked when the run builds its fitness pipeline, see below |
@@ -180,6 +182,20 @@ type 'particle-swarm-optimisation' extends 'algorithm' { … }
 @RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
 @Requires { selection := path "../mover[arpso-mover]"; }
 type 'arpso-swarm' extends 'swarm' { … }
+```
+
+`@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData` and
+`@FitsRepresentation` have the optional setting `'applies-to'`, which limits them to data with the
+listed representations. So a component can ask for boundaries of the numbers only, or for a list
+without entries for enums, e.g.:
+
+```
+@RequiresOneEntryPerData {
+  features := path "/algorithm/problem/searchSpace";
+  entries := path "step-size";
+  'data' := path "var";
+  'applies-to' := ['representation.real', 'representation.integer'];
+}
 ```
 
 A configuration that violates one stops with the file, the line, the path of the instance and
@@ -226,7 +242,7 @@ annotations of `T` and of its attributes.
 | `@LowerBoundary`, `@UpperBoundary` | yes | yes, a number or every element of an array, also of the inner arrays of an array of arrays |
 | `@MinimumNumberOfElements`, `@MaximumNumberOfElements` | yes | yes |
 | `@MultiVariateConstraint` | yes | yes, with `self` as the object of the run, but without path expressions and function calls such as `count`, `exists`, `min` and `max`, which need the configuration tree. An array of arrays reads as nested lists, e.g. `self.'cells' = [[1.0, 2.0], [3.0]]` |
-| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@Requires`, `@Excludes` | yes | no |
+| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData`, `@FitsRepresentation`, `@Requires`, `@Excludes` | yes | no |
 | `@RequiresFitnessComponents` | when the run builds its fitness pipeline | no |
 | `@Scale`, `@Literature` | no check | no check |
 

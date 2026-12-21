@@ -96,6 +96,7 @@ Enums can be used as follows:
 | `random-population`, random search | yes | yes |
 | [`search-space-distance`](/docs/user/dsl/optimisation-language/#search-space-distance) | yes | yes |
 | [`moore-neighbourhood`](/docs/user/dsl/optimisation-language/#neighbour-choosing-strategy) of the local search | only with the step size 0 | yes |
+| [`one-exchange-neighbourhood`](/docs/user/dsl/optimisation-language/#one-exchange-neighbourhood) of the local search | yes | yes |
 | [`categorical-distribution`](/docs/user/dsl/generator-language/#generating-data-from-a-statistical-distribution) of the generator | yes | yes |
 | Comparisons with `=` and `!=`, e.g. in a [`condition-filter`](/docs/user/dsl/generator-language/#keeping-the-rows-that-satisfy-a-condition) | yes | yes |
 | Comparisons with `<`, `<=`, `>` and `>=` | no | yes |
