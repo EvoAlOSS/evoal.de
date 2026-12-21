@@ -297,8 +297,11 @@ list, with repetition, or always taken in order, starting again after the last o
 };
 ```
 
-The value of an [enum](/docs/user/dsl/data-definition-language/#enums) is one of its literals, e.g.
-`'variable' { var := data 'frame'; val := 'material.steel'; }`.
+Every value has to fit its data: a whole number for an integer, a number for a real, `true` or
+`false` for a boolean, a string for a string, and one of its literals for an
+[enum](/docs/user/dsl/data-definition-language/#enums), e.g.
+`'variable' { var := data 'frame'; val := 'material.steel'; }`. EvoAl checks this when it loads the
+configuration.
 
 Models cannot be given yet, neither here nor in a file: with
 [structured data](/docs/user/dsl/data-definition-language/#structured-data) in the search space, the
@@ -1667,9 +1670,29 @@ The key parameters are:
 ##### Neighbour Choosing Strategy
 
 The neighbour choosing strategy controls how the algorithm explores the neighbourhood of the
-current candidate. The `moore-neighbourhood` searches in all directions: it decreases every
-numeric variable by its step size, keeps it, or increases it. An ordinal enum moves by its step size
-in the order of its literals. All combinations except the unchanged candidate are neighbours:
+current candidate:
+
+| Strategy                      | A neighbour changes     | Use it for                                                                 |
+| ----------------------------- | ----------------------- | -------------------------------------------------------------------------- |
+| `moore-neighbourhood`         | any number of variables | few numbers that have to change together, e.g. in a narrow diagonal valley |
+| `one-exchange-neighbourhood`  | exactly one variable    | enums, booleans and many variables                                         |
+
+Hill climbing and threshold accepting move to the first neighbour that the accepting strategy
+accepts. The parameter `neighbour-order` of both strategies decides in which order the neighbours are
+offered:
+
+| Order                    | Description                                                                 |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `neighbour-order.random` | A new random order in every iteration (default). Threshold accepting accepts a random acceptable neighbour, hill climbing moves to a random better neighbour |
+| `neighbour-order.fixed`  | Always the same order. In the `moore-neighbourhood`, the first variable changes fastest. In the `one-exchange-neighbourhood`, the neighbours of the first variable come first, and a number goes up before it goes down. Threshold accepting tends to walk in the direction of the first neighbours, because it accepts worse neighbours, too |
+
+Simulated annealing does not use the order: it tests a single random neighbour per iteration.
+
+###### Moore Neighbourhood
+
+The `moore-neighbourhood` searches in all directions: it decreases every numeric variable by its step
+size, keeps it, or increases it. An ordinal enum moves by its step size in the order of its literals.
+All combinations except the unchanged candidate are neighbours:
 
 ```text
 'neighbour-choosing-strategy' := 'moore-neighbourhood' {
@@ -1681,28 +1704,73 @@ in the order of its literals. All combinations except the unchanged candidate ar
 };
 ```
 
-- `'step-size'` has an entry for every variable, at most 19. `m` variables that can change give
-  `3^m - 1` neighbours.
+- `'step-size'` has exactly one entry for every variable and none for other data, at most 19. `m`
+  variables that can change give `3^m - 1` neighbours.
+- The step size of an integer is a whole number, that of a real a number.
 - The step size of an [enum](/docs/user/dsl/data-definition-language/#enums) is a whole number of
   literals, e.g. `'variable' { var := data 'size'; val := 1; }`. A nominal enum has no order, so its
   step size has to be 0. EvoAl stops at start-up otherwise.
-- Other variables, e.g. boolean ones, and variables with a step size of 0 keep their value. The value
-  of the entry of a boolean variable is not used.
+- Other variables, e.g. boolean ones, and variables with a step size of 0 keep their value. A boolean
+  variable needs an entry as well, e.g. with `val := false`, but its value is not used.
 - Neighbours outside the boundaries of a variable, or beyond the first or the last literal of an enum,
   are skipped. If no neighbour is left, the search ends.
 
 The name comes from cellular automata (Zaitsev 2017, https://doi.org/10.1016/j.tcs.2016.11.002).
 Before EvoAl 2027.4.0, it was `manual-strategy`.
 
-Hill climbing and threshold accepting move to the first neighbour that the accepting strategy
-accepts. The parameter `neighbour-order` decides in which order the neighbours are offered:
+###### One-Exchange Neighbourhood
 
-| Order                    | Description                                                                 |
-| ------------------------ | --------------------------------------------------------------------------- |
-| `neighbour-order.random` | A new random order in every iteration (default). Threshold accepting accepts a random acceptable neighbour, hill climbing moves to a random better neighbour |
-| `neighbour-order.fixed`  | Always the same order, the first variable changes fastest. Threshold accepting tends to walk in the direction of the first neighbours, because it accepts worse neighbours, too |
+In the `one-exchange-neighbourhood`, every neighbour differs from the candidate in exactly one
+variable. The number of neighbours is the sum over the variables, so there is no limit on the number of
+variables:
 
-Simulated annealing does not use the order: it tests a single random neighbour per iteration.
+| Variable                               | Neighbours                                |
+| -------------------------------------- | ----------------------------------------- |
+| nominal enum                           | every other literal                       |
+| ordinal enum                           | the next and the previous literal         |
+| boolean                                | the other value                           |
+| integer or real with `fixed-steps`     | one step up and one step down             |
+| integer or real with `gaussian-samples` | random values around the current one     |
+
+```text
+'neighbour-choosing-strategy' := 'one-exchange-neighbourhood' {
+  'number-neighbours' := 'fixed-steps' {
+    'step-size' := [
+      'step' { var := data 'x:0'; size := 0.1; },
+      'step' { var := data 'gears'; size := 1; }
+    ];
+  };
+};
+```
+
+`'number-neighbours'` is one choice for all numbers. A search space without numbers does not need it:
+
+- **`fixed-steps`** needs exactly one `step` above 0 for every number and none for other variables. The
+  step of an integer is a whole number, and one above 1 leaves some values unreachable. Neighbours
+  outside the boundaries are skipped.
+- **`gaussian-samples`** draws `count` values (default 4) for every number in every iteration, normally
+  distributed around the current value. `'standard-deviation'` (default 0.2) is a share of the range of
+  the variable, so the numbers need both boundaries and a cardinal scale. A value outside the
+  boundaries is drawn again, and an integer that rounds to its current value moves by 1 instead. Hill
+  climbing ends when none of the drawn neighbours is better, so its last candidate is not necessarily a
+  local optimum.
+
+```text
+'number-neighbours' := 'gaussian-samples' {
+  count := 4;
+  'standard-deviation' := 0.2;
+};
+```
+
+Simulated annealing draws uniformly from all neighbours (van Laarhoven, Aarts and Lenstra 1992,
+https://doi.org/10.1287/opre.40.1.113), so a nominal enum with many literals changes more often than a
+boolean.
+
+The name comes from algorithm configuration (Hutter et al. 2009, https://doi.org/10.1613/jair.2861).
+The random values and their defaults are those of Hutter, Hoos and Leyton-Brown (2011,
+https://doi.org/10.1007/978-3-642-25566-3_40). The example
+[local-search-enums](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/main/examples/local-search-enums)
+searches two enums and a number.
 
 ##### Accepting Strategies
 
@@ -1955,7 +2023,8 @@ A function with a known optimum, e.g. for tests: for every `mapping` from a sear
 an objective, the objective gets the absolute difference between the variable and its `target`
 value. The distance of a nominal enum is 0 for the target and 1 for any other literal (Wilson and
 Martinez 1997, https://doi.org/10.1613/jair.346), that of an ordinal enum the difference of the
-positions of the literals.
+positions of the literals. The distance of a boolean is 0 for the target and 1 for the other value.
+Every target value has to fit its data, which EvoAl checks when it loads the configuration.
 
 ```text
 'optimisation-function' := 'search-space-distance' {

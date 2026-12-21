@@ -25,6 +25,7 @@ them in the folder `examples/`.
 | [local-search-hill-climbing](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/main/examples/local-search-hill-climbing) | Hill climbing stops in the first local minimum |
 | [local-search-simulated-annealing](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/main/examples/local-search-simulated-annealing) | Simulated annealing accepts worse neighbours with a falling probability |
 | [local-search-threshold-accepting](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/main/examples/local-search-threshold-accepting) | Threshold accepting accepts worse neighbours below a falling threshold |
+| [local-search-enums](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/main/examples/local-search-enums) | Hill climbing over enums and a number, where every neighbour changes one variable |
 | [pso-basic](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.pso/src/main/examples/pso-basic) | Particle swarm with personal and neighbourhood best and a falling inertia |
 | [pso-topologies](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.pso/src/main/examples/pso-topologies) | Global and ring topology in one run |
 | [pso-arpso](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.pso/src/main/examples/pso-arpso) | Switching between attraction and repulsion depending on the diversity of the swarm |
@@ -36,7 +37,8 @@ them in the folder `examples/`.
 | [ea-mixed-genotype](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/main/examples/ea-mixed-genotype) | A genotype of several chromosomes with their own operators |
 | [cma-es-rosenbrock](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.cma_es/src/main/examples/cma-es-rosenbrock) | CMA-ES adapts its sampling distribution to the curved valley of the Rosenbrock function |
 
-The three local search examples share the problem (Rastrigin function with two variables) and
+The examples `local-search-hill-climbing`, `local-search-simulated-annealing` and
+`local-search-threshold-accepting` share the problem (Rastrigin function with two variables) and
 the start (4.5, -4.5), so their results can be compared directly.
 
 To compare EvoAl's optimisers with published results, use the established benchmark suites COCO

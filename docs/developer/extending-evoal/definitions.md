@@ -137,7 +137,9 @@ configuration is checked when it is loaded and the users see the rules in the DL
   attributes, `@MinimumNumberOfElements` and `@MaximumNumberOfElements` for arrays;
 * requirement annotations such as `@Requires`, `@Excludes`, `@RequiresScale` and
   `@RequiresRepresentation` for the configuration around the component, e.g. the scale of the
-  search variables it works on.
+  search variables it works on;
+* `@RequiresOneEntryPerData` for a list with one entry for each data, e.g. the step sizes of the
+  search variables, and `@FitsRepresentation` for values that have to fit their data.
 
 The [Definition Language](/docs/user/dsl/definition-language/#constraint-annotations) page lists them.
 
