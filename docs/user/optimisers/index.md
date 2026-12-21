@@ -179,7 +179,7 @@ compares with a threshold. Two annotations of `de.evoal.optimisation.core` descr
 
 - `@OneOf` marks the reference. Its `values` names the attribute of the problem data that lists the
   data.
-- `@WithinBoundariesOf` gives an `int` or `real` attribute the boundaries of data. Its `feature`
+- `@WithinBoundariesOf` gives an `integer` or `real` attribute the boundaries of data. Its `feature`
   names an attribute of the problem data or, with `self`, a reference of the same object. With
   `self`, the boundaries follow the data that the object refers to.
 
@@ -226,7 +226,7 @@ signals.
   numbers within the boundaries of the data.
 - `@WithinBoundariesOf` needs numeric data with a lower and an upper boundary. If the attribute has
   `@LowerBoundary` or `@UpperBoundary` as well, the tighter boundary of each side applies. For an
-  `int`, the boundaries are rounded inwards. On an array, every element keeps the boundaries.
+  `integer`, the boundaries are rounded inwards. On an array, every element keeps the boundaries.
 - The scale does not follow the data. `'gaussian-mutation'` and `'polynomial-mutation'` change the
   number only with a `@Scale` of at least cardinal, `'creep-mutation'` with one of at least ordinal.
 - `'random-reset-mutation'` also changes the references. Its attribute `'dependent-values'` says what

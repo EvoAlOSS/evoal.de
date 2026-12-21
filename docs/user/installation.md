@@ -99,13 +99,13 @@ becomes
 
 ### Running EvoAl from VS Code
 
-The command palette has the commands "Run", "Run Evaluations", "Set Surrogate Folder" and "Run With
-Surrogate" for the file of the active editor. They are also in the context menu of a file in the
-explorer, and "Run" is in the status bar. A run uses the search path of the editor and starts in the
-workspace folder, or in the folder of the file if `evoal.search-path.main-file-directory` is on or
-if no workspace folder contains the file. The output channel "EvoAl Output" shows the command, the
-output while EvoAl works, and the exit code at the end. The runs need `bash` and Java, so they do
-not work in VS Code on Windows itself.
+The command palette has the commands "Run", "Run Evaluations" and "Set Surrogate Folder" for the file
+of the active editor. They are also in the context menu of a file in the explorer, and "Run" is in
+the status bar. A run uses the search path of the editor and starts in the workspace folder, or in
+the folder of the file if `evoal.search-path.main-file-directory` is on or if no workspace folder
+contains the file. The output channel "EvoAl Output" shows the command, the output while EvoAl works,
+and the exit code at the end. The runs need `bash` and Java, so they do not work in VS Code on Windows
+itself.
 
 ### Building the Extension
 

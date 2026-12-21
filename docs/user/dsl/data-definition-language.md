@@ -27,6 +27,9 @@ the following structure:
 <scale> <representation> data <name>;
 ```
 
+A module can define [constants](/docs/user/dsl/common-file-syntax/#constants) before `data:`, e.g. for a
+limit that its boundaries and constraints use (see [Annotations](#annotations)).
+
 Data of a data type takes its scale from the type and is declared as
 `<representation> data <name> of type <type>;` (see [Data Types](#data-types)). Data of an enum
 takes its scale from the enum and is declared as `data <name> of enum <enum>;` (see [Enums](#enums)).
@@ -134,6 +137,29 @@ Note that boundary annotations require the corresponding constraint definitions 
 ```text
 import "definitions" from 'de.evoal.core.constraints';
 ```
+
+A [constant](/docs/user/dsl/common-file-syntax/#constants) states a limit that several dimensions share
+only once:
+
+```text
+import "definitions" from 'de.evoal.core.constraints';
+
+module 'search' {
+  const real limit := 5.12;
+
+  data:
+    @LowerBoundary { 'boundary' := -limit; 'inclusive' := true; }
+    @UpperBoundary { 'boundary' := limit; 'inclusive' := true; }
+    quotient real data 'x:0';
+
+    @LowerBoundary { 'boundary' := -limit; 'inclusive' := true; }
+    @UpperBoundary { 'boundary' := limit; 'inclusive' := true; }
+    quotient real data 'x:1';
+}
+```
+
+The files that import this module can use `limit` as well. Before EvoAl 2027.4.0, only the Definition
+Language has constants.
 
 ## Data Types
 
@@ -304,6 +330,11 @@ The section contains only such declarations. Anything else, e.g. `data 'x:0' < 1
 declarations joined by `AND`, is a syntax error. Before EvoAl 2027.4.0, EvoAl ignored it or read
 only the first declaration.
 
+A side of a constraint can use [constants](/docs/user/dsl/common-file-syntax/#constants) that are
+numbers, also calculated ones: with `const real budget := 2 * limit;`, the constraint
+`constraint(data 'x:0' + data 'x:1' <= budget, "budget");` is valid. A constant without a value before
+the run, e.g. the call of a function that only the run computes, is an error.
+
 `'standard-deviation'` declares the measurement uncertainty of a dimension, which the
 `'tolerance-measure'` uses. How the optimisers measure and handle the groups is described in the
 [Optimisation Language](/docs/user/dsl/optimisation-language/#constraints).
@@ -324,6 +355,8 @@ constraints:
 | ----------- | ------- |
 | `correlation(f, g, rho)` | The features `f` and `g` are correlated with the coefficient `rho` in [-1, 1] |
 | `'ranged-correlation'(f, range(l, u), g, range(l, u), rho)` | Like `correlation`, but only while both features lie in their ranges (bounds included) |
+
+A range can be a constant too, e.g. `const expression 'lower half' := range(-5.12, 0.0);`.
 
 The coefficient is the Pearson correlation for cardinal and quotient features and the Spearman
 rank correlation if a feature is ordinal. An ordinal [enum](#enums) counts the positions of its

@@ -42,6 +42,11 @@ module training {
 
 Each section has a distinct responsibility, described below.
 
+The module can define [constants](/docs/user/dsl/common-file-syntax/#constants) before the learning task,
+e.g. for data that several sections name (see [Preparation Steps](#preparation-steps) and
+[Resampling](#resampling)). Every module has the pipelines `'validation'` and `'preparation'`, so no
+constant can have one of these names.
+
 ## Specifying the Learning Task
 
 The `specify learning-task` block defines what data to learn from, which dimensions are inputs and
@@ -118,7 +123,10 @@ specify preparation steps [
 ```
 
 - `'features'` (quoted: `features` is a keyword of the MLL) is required and names features of
-  the learning task. The step reads and writes them.
+  the learning task. The step reads and writes them. The list and its entries can be
+  [constants](/docs/user/dsl/common-file-syntax/#constants), e.g. `'features' := inputs;` with
+  `const array data inputs := [data 'x:0', data 'x:1'];`. The learning task itself names its features
+  as `'x:0', 'x:1'`.
 - While learning, a step without parameters collects all training data that reaches it, fits its
   parameters on it and passes the transformed data on; later steps fit on the output of earlier
   ones. Stated parameters are kept and never fitted, e.g. a known physical range
@@ -664,6 +672,22 @@ The blocks of a block cross-validation are required:
 | `'given-blocks' { feature := data 'site'; }` | rows with the same value of a feature form a block; the feature is read from the training files and must not be an input or output feature, an enum or structured data |
 
 Each scheme may be stated once, since its name is the name of its data set.
+
+A scheme and its blocks can be [constants](/docs/user/dsl/common-file-syntax/#constants). They give the
+same parts and the same values as a scheme that is written in place:
+
+```text
+module training {
+  const instance 'block-definition' batches := 'given-blocks' { feature := data 'batch'; };
+
+  specify learning-task {
+    // ...
+    assessing with [ 'block-cross-validation' { blocks := batches; } ]
+    // ...
+  }
+  // ...
+}
+```
 
 For each scheme, EvoAl derives the *resampling* use case unless the module writes it out:
 

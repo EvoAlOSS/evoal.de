@@ -33,9 +33,13 @@ Then, we have to specify the type—`real` in this case—of the constant.
 Existing types are described in the following [types section](#types).
 Afterwards, the constant's name is defined, followed by the constant value.
 
+A constant can also hold an instance of a [structured type](#structured-types), e.g. a mutation that several configurations share.
+The files of the other languages can define constants as well.
+The section [Constants](/docs/user/dsl/common-file-syntax/#constants) of the common file syntax describes the rules for all languages.
+
 # Types
 In EvoAl, data is typed, meaning every expression has a type.
-EvoAl pre-defines a limited set of basic data types to use: `boolean`, `int`, `real`, `string`, and `void`.
+EvoAl pre-defines a limited set of basic data types to use: `boolean`, `integer`, `real`, `string`, and `void`.
 Additionally, every type can be used in an array as well as shown in the following example:
 
 ```
@@ -45,13 +49,13 @@ module com.example {
 
 	const boolean booleanValue := true;
 
-	const int integerValue := 1;
+	const integer integerValue := 1;
 	
 	const real realValue := 2.0;
 	
 	const string stringValue := "Hello EvoAl";
 			
-	const array array int twoDimensional := [
+	const array array integer twoDimensional := [
 		[1, 2],
 		[3, 4]
 	];
@@ -59,6 +63,9 @@ module com.example {
     // the example is continued below
 }
 ```
+
+Before EvoAl 2027.4.0, the type `integer` was called `int`.
+This name is deprecated and gives a warning, and a later version removes it, so replace `int` with `integer` in your own files.
 
 Furthermore, it is possible to use a self-defined [structure type](/docs/user/dsl/definition-language/#structured-types) by using `instance <structured type name>` and self-defined [data](/docs/user/dsl/data-definition-language/).
 An attribute of type `path` takes a [path expression](#path-expressions), e.g. `features : path;`.
@@ -90,8 +97,8 @@ It is comparable to classes from object-oriented programming languages (except f
   // ...
 
   abstract type shape {
-    x : int := 0;
-    y : int := 0;
+    x : integer := 0;
+    y : integer := 0;
   }
 
   type circle extends shape {
@@ -333,7 +340,7 @@ search space, see [Optimisers](/docs/user/optimisers/#random-initial-population-
 annotations of its attributes also describe the values the search draws:
 
 - `@LowerBoundary`/`@UpperBoundary` on a number are the range of its random values; without them the
-  range of `int` or `real` is used.
+  range of `integer` or `real` is used.
 - `@MinimumNumberOfElements`/`@MaximumNumberOfElements` on an array are the number of its elements;
   an array of a model needs `@MaximumNumberOfElements`.
 - `@AttributeName { 'problem-data' := "…"; }` of `de.evoal.optimisation.core` on a string

@@ -34,6 +34,29 @@ module com.example {
 }
 ```
 
+The module can define [constants](/docs/user/dsl/common-file-syntax/#constants) before the problem, and
+it can use those of the modules that it imports, e.g. a limit of the data. The following constants
+are used by both chromosomes of a genotype:
+
+```text
+module com.example {
+  const instance mutation noise := 'gaussian-mutation' { sigma := 0.05 * limit; };
+  const instance recombination blend := 'sbx-crossover' { probability := 0.9; };
+
+  // specify problem ...
+
+  configure 'evolutionary-algorithm' for 'my-problem' {
+    genotype := genotype {
+      chromosomes := [
+        'double-chromosome' { features := [data 'x:0']; recombination := [blend]; mutation := [noise]; },
+        'double-chromosome' { features := [data 'x:1']; recombination := [blend]; mutation := [noise]; }
+      ];
+    };
+    // ...
+  }
+}
+```
+
 The problem of a search is the problem of its algorithm configuration (`for 'my-problem'`).
 A module that specifies one problem and configures its algorithm for another one is rejected.
 
@@ -127,10 +150,11 @@ and optimise data 'y:0' towards 3.0 with distance {}
 | `'squared-distance'`  | `(v - t)^2`; large deviations count more than small ones           |
 | `'relative-distance'` | `abs(v - t) / max(abs(t), scale)`; `scale` (default `1.0`, greater than 0) is the smallest denominator, so a target of 0 is measured absolutely in units of `scale` |
 
-The target is an expression, e.g. `-1.0`, `1 / 3` or a constant of a DL file. EvoAl computes it when it
-loads the file, and a target that is no finite number, e.g. `"x"` or `1 / 0`, stops EvoAl with an
-error that names the objective and the expression. Before EvoAl 2027.4.0, negative targets and
-calculations were syntax errors.
+The target is an expression, e.g. `-1.0`, `1 / 3` or a
+[constant](/docs/user/dsl/common-file-syntax/#constants). EvoAl computes it when it loads the file,
+and a target that is no finite number, e.g. `"x"` or `1 / 0`, stops EvoAl with an error that names the
+objective and the expression. Before EvoAl 2027.4.0, negative targets and calculations were syntax
+errors.
 
 With `towards target` instead of a value, the target is taken from the target points of a
 search evaluation (`evoal-evaluate-search.sh` with `-Boptimisation:target-points-file=<file>`):
@@ -856,6 +880,9 @@ document := [
   'candidates-per-iteration' {}
 ];
 ```
+
+An entry can also be a [constant](/docs/user/dsl/common-file-syntax/#constants) with one writer, but not
+one with a list of writers.
 
 Before EvoAl 2027.4.0, `document` in a problem was written `document [ ... ].`, which is a syntax
 error now.
