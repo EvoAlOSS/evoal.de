@@ -16,8 +16,8 @@ the pages of the languages describe them in detail.
 | [Machine Learning Language](/docs/user/dsl/machine-learning-language/) (MLL) | `.mll` | the training, assessment and storing of surrogate models |
 | [Optimisation Language](/docs/user/dsl/optimisation-language/) (OL) | `.ol` | an optimisation problem and the algorithms that solve it |
 
-All languages share the same file layout, modules, imports, names, numbers and comments, see
-[Common File Syntax](/docs/user/dsl/common-file-syntax/).
+All languages share the same file layout, modules, imports, names, numbers, constants and comments,
+see [Common File Syntax](/docs/user/dsl/common-file-syntax/).
 
 ## How the languages work together
 

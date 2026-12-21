@@ -40,6 +40,33 @@ module com.example {
 }
 ```
 
+The module can define [constants](/docs/user/dsl/common-file-syntax/#constants) before its pipelines,
+e.g. for numbers that several pipelines and the `begin`/`end` block use:
+
+```text
+module com.example {
+  const integer rows := 1000;
+  const real sigma := 0.1;
+
+  pipeline 'my-pipeline' [
+    step {
+      component 'noise-data' {
+        distributions := [ 'normal-distribution' { 'μ' := 0.0; 'σ' := sigma; } ];
+      }
+
+      reads  [data 'y:0'];
+      writes [data 'y:0'];
+    }
+  ]
+
+  begin
+    write "output.csv" with rows samples from executing ['my-pipeline'];
+  end
+}
+```
+
+A constant cannot have the name of a pipeline of the module.
+
 ## Pipelines
 
 A pipeline is a named sequence of steps. Each step reads data dimensions, processes them using a
@@ -581,7 +608,7 @@ distributed points that lie in the triangle `x >= 0`, `y >= 0`, `x + y <= 1`.
 ### Keeping the Rows that Satisfy a Condition
 
 `condition-filter` keeps the rows for which its `condition` is true. The condition may only use
-data the step reads:
+data the step reads, also in the constants that it uses:
 
 ```text
 step {

@@ -39,7 +39,7 @@ classDiagram
 ```
 
 The `genotype` is required, and every chromosome lists its operators. Every search variable
-that is neither boolean nor an enum needs a lower and an upper bound; in a model, every int and real attribute
+that is neither boolean nor an enum needs a lower and an upper bound; in a model, every integer and real attribute
 needs both boundaries.
 
 ### `double-chromosome`
@@ -75,15 +75,15 @@ initial models come from `'random-population'` with a tree `method` (see
 operators change the models:
 
 * The value mutations change the attribute values of the objects: `random-reset-mutation`
-  (boolean, int, real and enum attributes, string attributes marked with `@AttributeName`, see
+  (boolean, integer, real and enum attributes, string attributes marked with `@AttributeName`, see
   [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data),
   and references marked with `@OneOf`, see
   [References to Data of the Problem](/docs/user/optimisers/#references-to-data-of-the-problem)),
   `gaussian-mutation` and `polynomial-mutation` (real
-  attributes of at least cardinal scale), `creep-mutation` (int and enum attributes of at least
+  attributes of at least cardinal scale), `creep-mutation` (integer and enum attributes of at least
   ordinal scale) and `bit-flip-mutation` (boolean attributes). An attribute without `@Scale` is
   nominal. The default `'gene-probability'` 1 / n counts the attribute values a mutation
-  applies to. Every `int` and `real` attribute needs both boundaries, its own or those of data
+  applies to. Every `integer` and `real` attribute needs both boundaries, its own or those of data
   (`@WithinBoundariesOf`).
 * The structural operators change the trees. A node is chosen uniformly or, with
   `'internal-node-probability'` p, an inner node with probability p and a leaf with 1 - p

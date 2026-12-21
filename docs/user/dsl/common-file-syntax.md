@@ -71,12 +71,14 @@ If you need more expressive names, EvoAl allows any character sequence as long a
 single quotes. For example, `'my special name'` is a valid name in EvoAl.
 
 A keyword of the language, e.g. `data` or `type`, needs the quotes as well to be a name. Every
-language reserves only the words it uses: `real` is a keyword of the Definition Language, but a name
-in the Optimisation Language. `self` is a keyword of all languages.
+language reserves only the words it uses: `configure` is a keyword of the Optimisation Language, but
+a name in the Definition Language. All languages can define [constants](#constants), so `const` and
+the names of the types (`integer`, `real`, `string`, `boolean`, `void`, `array`, `enum`, `literal` and
+`expression`) are keywords of all languages, as `self` is.
 
-Before EvoAl 2027.4.0, the languages had more keywords, e.g. `value`, `tree`, in the Optimisation
-Language `real`, and in the Definition Language `cardinal` and `quotient`, and `^data` was another way
-to write the name `'data'`. Quoted names (`'value'`) work everywhere.
+Before EvoAl 2027.4.0, the languages had other keywords: `value` and `tree` were reserved as well, in
+the Definition Language also `cardinal` and `quotient`, and `integer` was a name there. `^data` was
+another way to write the name `'data'`. Quoted names (`'value'`) work everywhere.
 
 ## Numbers and Arithmetic
 
@@ -135,6 +137,87 @@ and `!`:
 
 Before EvoAl 2027.4.0, `XOR` gave the opposite result, `1 = 1.0` was false, and an operand that
 is not boolean counted as true if it had any value.
+
+## Constants
+
+A constant gives a value a name, so that a number, a reference to data or a whole configuration
+block is written once and used in many places. It has a type, a name and a value:
+
+```text
+module 'search' {
+  const real limit := 5.12;
+  const real width := 2 * limit;
+
+  data:
+    // ...
+}
+```
+
+Every language can define constants. In a Definition Language file, they can stand anywhere in the
+module. In all other files, they stand directly after `module … {`, before everything else.
+
+The type is one of the [types](/docs/user/dsl/definition-language/#types) of the Definition Language,
+e.g. in an Optimisation Language file:
+
+```text
+const integer generations := 100;
+const array real rates := [0.9, 1 / 2];
+const string group := "budget";
+const enum 'check-reaction' reaction := 'check-reaction.replace';
+const data objective := data 'y:0';
+const array data variables := [data 'x:0', data 'x:1'];
+const instance mutation noise := 'gaussian-mutation' { sigma := 0.5; };
+```
+
+A Definition Language file cannot define a constant for data, since it cannot import data.
+
+### Using a Constant
+
+A file knows its own constants and those of the modules that it imports itself. A Data Definition
+Language file can so define a limit once, and the Optimisation Language file that imports it uses the
+same limit for its algorithm.
+
+If the module and an imported one have a constant of the same name, the name means the one of the
+module. The full name, i.e. the module and the constant, still finds the imported one:
+
+```text
+import "data" from 'ranges';
+
+module 'search' {
+  const real limit := 1.0;
+  const real sum := limit + ranges.limit;   // 1.0 plus the limit of ranges.ddl
+}
+```
+
+A part of the full name that is a keyword needs quotes, e.g. `'search'.limit` in an Optimisation
+Language file.
+
+A constant with an instance, e.g. `noise` above, works as if its value was written in each place that
+uses it. Two chromosomes that use `noise` have a mutation of their own each. EvoAl checks the instance
+in each of these places, and the message names the constant:
+
+```text
+In the constant 'noise': 'gaussian-mutation' requires path "(..)+[double-chromosome] | (..)+[model-chromosome]" to select something, but it selects nothing.
+```
+
+An instance in the default value of an attribute is not checked in the places that use the default.
+
+### Names of Constants
+
+A constant that cannot be named is an error when EvoAl loads the file:
+
+- Two constants of a module have the same name.
+- A constant has the name of a [pipeline](/docs/user/dsl/generator-language/#pipelines) of its module.
+  Every Machine Learning Language module has the pipelines `'validation'` and `'preparation'`, also
+  without these sections.
+- A constant has the same full name as an imported one. This happens if the modules have the same
+  name, e.g. `search` in `search.ol` and `search.ddl`, and both define `limit`.
+- An imported constant has the same full name as a pipeline of the module.
+- Two imported modules have a constant with the same full name.
+
+A pipeline has no value, so it cannot be the value of a constant or an attribute.
+
+Before EvoAl 2027.4.0, only the Definition Language has constants.
 
 ## File Layout
 

@@ -26,15 +26,18 @@ Declare a type that extends `'algorithm'` in a `.dl` file of your plugin. The ty
 `'candidate-checks'`, among others. Add the options of your algorithm:
 
 ```text
+import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.optimisation.core';
 
 module com.example.optimisation {
   type 'new-algorithm' extends 'algorithm' {
     @LowerBoundary { boundary := 1; }
-    'samples-per-iteration' : int;
+    'samples-per-iteration' : integer;
   }
 }
 ```
+
+Before EvoAl 2027.4.0, the type `integer` was called `int`.
 
 ## Java: the template
 
