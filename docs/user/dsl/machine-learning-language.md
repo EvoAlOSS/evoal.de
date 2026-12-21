@@ -71,7 +71,13 @@ specify learning-task {
 - **`assessing with`** (optional) — a list of [resampling schemes](#resampling) that assess the
   learning on parts of the training data
 - **`serialise to`** — the file in which the trained model is stored, optionally followed by
-  `and` and a file for the [goodness-of-fit values](#stored-goodness-of-fit-values)
+  `and` and a file for the [goodness-of-fit values](#stored-goodness-of-fit-values). The extension
+  of the model file selects its [format](#model-file-formats)
+
+Every data file that `'training-data-loader'` or `'test-data-loader'` reads has to exist when the
+training starts. Otherwise the training stops before its first [use case](#specifying-use-cases) and
+names the missing files, so no model is learned from a part of the data. Only a file that an earlier
+step names, e.g. the `filename` of a `writer`, may still be missing at the start.
 
 ## Specifying Validation and Preparation Steps
 
@@ -140,15 +146,17 @@ pipeline: the goodness of fit (training and test data), the generator step `'tra
 the optimisation function and the surrogate adaption. Predictions are therefore always in the
 original unit of the outputs, and nothing is refitted on the data to predict.
 
-A PSON model file without prediction pipeline is rejected; train the model again. A foreign
-ONNX model has no stored pipeline and predicts with the model only.
+A model file without prediction pipeline is rejected, and so is one with a preparation step that
+has no parameters, since the step would be fitted on the first predicted row. Train the model again
+in both cases. A foreign ONNX model has no stored pipeline and predicts with the model only.
 
 The example `training.preparation` of the plugin surrogate.smile trains an SVR on prepared data
 and predicts with it in a generator pipeline.
 
 ### Model File Formats
 
-The extension of the model file (`serialise to`, `'model-file'`) selects its format:
+The extension of the model file (`serialise to`, `'model-file'`), in upper or lower case, selects its
+format. A name without an extension is an error. A training creates the missing folders of the file.
 
 | Format  | Content                                                                                      |
 | ------- | -------------------------------------------------------------------------------------------- |
@@ -394,18 +402,26 @@ calculators for a surrogate adaption (see below).
 Available measures depend on which definition files you have imported. The module
 `de.evoal.surrogate.ml` provides the following ones. They are computed for every output feature
 on the assessed data set (the training data while learning, the test data while
-[testing](#testing)) and stored with the model; *y* are the values of the data, *ŷ* the
-predictions of the model and *ȳ* the mean of the values.
+[testing](#testing)) and stored with the model. *y* are the values of the data, *ŷ* the
+predictions of the model, *ȳ* is the mean of the assessed values and *ȳₜ* the mean of the rows that
+the model learned from.
 
 | Measure                 | Definition                         | Meaning                                                        |
 |-------------------------|------------------------------------|----------------------------------------------------------------|
 | `'rmse'()`              | √(Σ(y − ŷ)² / n)                   | Root mean squared error, in the unit of the feature           |
-| `'rrse'()`              | √(Σ(ŷ − y)² / Σ(y − ȳ)²)           | Root relative squared error: 0 is perfect, 1 is as good as predicting the mean |
-| `'R²'()`                | 1 − Σ(y − ŷ)² / Σ(y − ȳ)²          | Coefficient of determination: 1 is perfect, 0 is as good as predicting the mean, worse models are negative |
+| `'rrse'('reference-mean.assessment')` | √(Σ(ŷ − y)² / Σ(y − ȳ)²) | Root relative squared error: 0 is perfect, 1 is as good as predicting the mean of the assessed values. It equals √(1 − R²) |
+| `'rrse'('reference-mean.training')` | √(Σ(ŷ − y)² / Σ(y − ȳₜ)²) | Root relative squared error as Witten, Frank and Hall (2011) define it: 1 is as good as predicting the mean of the training rows |
+| `'R²'()`                | 1 − Σ(y − ŷ)² / Σ(y − ȳ)²          | Coefficient of determination (Kvålseth 1985, Alexander et al. 2015): 1 is perfect, 0 is as good as predicting the mean, worse models are negative |
 | `'picp'()`              | #{L ≤ y ≤ U} / n                   | Prediction interval coverage probability: the share of values in their interval [L, U]; close to the coverage of a well-calibrated model |
 | `'mpiw'()`              | Σ(U − L) / n                       | Mean prediction interval width, in the unit of the feature |
 
-`rrse` and `R²` are undefined if all values of a feature are equal; they are then not stored
+`rrse` needs the mean that it compares with, and one `specify gof` can list both calls. The means are
+the same on the training data. In a [resampling scheme](#resampling), *ȳₜ* is the mean of the
+training rows of each part. Before EvoAl 2027.4.0, `rrse` had no argument. An MLL file with `rrse()`
+no longer loads and has to name one of the two means.
+
+`R²` and `rrse('reference-mean.assessment')` are undefined if all values of a feature are equal, and
+`rrse('reference-mean.training')` if every value equals its mean *ȳₜ*. They are then not stored
 and a warning is logged. `picp` and `mpiw` (Khosravi et al. 2011) need a model that predicts an
 interval, e.g. `gradient-boosting`; the bounds are converted by the
 [prediction pipeline](#the-stored-prediction-pipeline) like the prediction. For another model
@@ -423,14 +439,19 @@ EvoAl 2027.4.0, `'gaussian-density-estimation'` took a bandwidth that it did not
 that still passes one no longer loads.
 
 Literature: Rosenblatt 1956 (https://doi.org/10.1214/aoms/1177728190), Parzen 1962
-(https://doi.org/10.1214/aoms/1177704472).
+(https://doi.org/10.1214/aoms/1177704472), Kvålseth 1985
+(https://doi.org/10.1080/00031305.1985.10479448), Alexander et al. 2015
+(https://doi.org/10.1021/acs.jcim.5b00206), Witten, Frank and Hall 2011
+(https://doi.org/10.1016/B978-0-12-374856-0.00005-5), Khosravi et al. 2011
+(https://doi.org/10.1109/TNN.2011.2162110).
 
 ### Stored Goodness-of-Fit Values
 
 `'store-model'()` stores one entry per output feature and measure, named by the qualified name
-of the measure, with the value of each data set: `training`, after testing `test`, and after
-[resampling](#resampling) one entry per scheme with the mean, the standard deviation, the pooled
-value and the values of its parts. If the
+of the measure (for `rrse` with its mean, e.g. `de.evoal.surrogate.ml.rrse(training)`), with the
+value of each data set: `training`, after testing `test`, and after [resampling](#resampling) one
+entry per scheme with the mean, the standard deviation, the pooled value and the values of its
+parts. If the
 learning task names a goodness-of-fit file (`serialise to "model.pson" and "gof.json"`), the
 values are written to it as JSON as well. The example `surrogate.adaption-training` of the
 `de.evoal.surrogate.adaption` plugin trains an SVR on the Forrester function without the
@@ -484,18 +505,34 @@ EvoAl derives everything the module leaves out from the learning task:
 string. Apart from pipelines, steps can only be written as arguments of calls.
 
 A value that the module states is kept. It may be a subset of the features of the learning task,
-e.g. a prediction step that reads only some inputs; a feature outside the learning task (or an
-output feature in `'input-features'`) stops EvoAl with an error that names the use case, the step
-and the feature. EvoAl logs the effective use cases, including the derived parts, in MLL syntax.
+e.g. a prediction step that reads only some inputs. A feature outside the learning task (or an
+output feature in `'input-features'`) is an error. EvoAl logs the effective use cases, including the
+derived parts, in MLL syntax.
 
 The goodness of fit on the training data and the estimates for the
 [surrogate adaption](/docs/user/dsl/optimisation-language/#surrogate-adaption) use the training rows that
 `'assessment-data' { 'data-set' := "training"; }` records after the validation pipeline, i.e.
-the rows the model learned from. A written-out learning use case that calls `'gof-calculator'()`
-must contain this step; otherwise EvoAl stops with an error that names the missing step. The
-example `surrogate.adaption-validation` of the plugin surrogate.adaption cuts a gap with two
-outliers out of the training data and shows the goodness of fit and the density of the inputs
-on the rows that are left.
+the rows the model learned from. The example `surrogate.adaption-validation` of the plugin
+surrogate.adaption cuts a gap with two outliers out of the training data and shows the goodness of
+fit and the density of the inputs on the rows that are left.
+
+### Rules for Written-Out Use Cases
+
+The derived use cases follow these rules. The editor, `evoal-lang check` (see
+[Checking files without a run](/docs/user/running-evoal/#checking-files-without-a-run)) and every run
+report a use case that breaks one, since its model or its goodness of fit would be wrong:
+
+- Learning and predicting run the same preparation steps in the same order, and so do the learning
+  steps of `'resample'`. Write the steps in `specify preparation steps` and run
+  `pipeline 'preparation'` in each use case. A copy of a step is an error, also with the same
+  attributes, because the fitted parameters belong to the step.
+- No preparation step runs before `'assessment-data'` in the same `'execute'` or in the assessment
+  steps of `'resample'`. The prediction prepares the assessed rows itself, so they would be prepared
+  twice.
+- A use case that calls `'gof-calculator'()` records the rows to assess with `'assessment-data'`:
+  learning as the data set `"training"`, testing as another one, e.g. `"test"`.
+- `'resample'` is only called in `specify resampling`, with each scheme at most once and not in a
+  loop.
 
 ## Learning
 
@@ -541,7 +578,7 @@ The key function calls after `execute` are:
 | `gof-calculator()` | Evaluates the goodness-of-fit measures defined in `specify gof` on the recorded training rows |
 | `store-model()`    | Saves the trained model to the file specified in the learning task |
 
-A training run records its provenance and the literature of its methods in
+A training run records its provenance and the literature of its methods and measures in
 `provenance/<name of the MLL file>/` in the execution folder. The model file lists the DL types of
 the training as `definitions`, so a search that uses the model cites them as well (see
 [Provenance of a Run](/docs/user/provenance-of-a-run/)).
@@ -600,7 +637,7 @@ end;
 
 The measures predict the outputs from the inputs of every test point and compare them with its
 outputs. A `'test-data-loader'` without `'testing-files'` in a module without `testing with`
-stops EvoAl with an error.
+is an error.
 
 ## Resampling
 
@@ -613,16 +650,16 @@ The schemes are stated in the learning task (`assessing with [...]`, DL module
 
 | Scheme | Parts |
 |--------|-------|
-| `'k-fold-cross-validation' { 'k' := 10; }` | the shuffled rows in `'k'` folds whose sizes differ by at most one; each fold is held out once (Stone 1974; Arlot and Celisse 2010) |
-| `'leave-one-out-cross-validation' {}` | each row is held out once; R² and rrse have only a pooled value |
-| `'bootstrap' { 'repetitions' := 100; }` | each repetition draws as many rows as there are with replacement and holds out the rows not drawn (out of bag); a repetition without such rows is skipped (Efron 1979) |
-| `'block-cross-validation' { blocks := ...; }` | each block of rows is held out once, so the model predicts a region it never saw: the estimate is the extrapolation error (Roberts et al. 2017) |
+| `'k-fold-cross-validation' { 'k' := 10; }` | the shuffled rows in `'k'` folds whose sizes differ by at most one. Each fold is held out once (Geisser 1975, Arlot and Celisse 2010) |
+| `'leave-one-out-cross-validation' {}` | each row is held out once (Stone 1974, Arlot and Celisse 2010). R² and `rrse('reference-mean.assessment')` have only a pooled value |
+| `'bootstrap' { 'repetitions' := 100; }` | each repetition draws as many rows as there are with replacement (Efron 1979) and holds out the rows not drawn (out of bag, Efron 1983). A repetition without such rows is skipped |
+| `'block-cross-validation' { blocks := ...; }` | each block of rows is held out once (Roberts et al. 2017). With blocks of the input space, the model predicts a region it never saw, so the estimate is the extrapolation error. With `'given-blocks'`, it is the error on the rows of a new block |
 
 The blocks of a block cross-validation are required:
 
 | Blocks | Meaning |
 |--------|---------|
-| `'k-means-blocks' { 'k' := 5; }` | clusters of the inputs (min-max normalised on the training data) by k-means (Lloyd 1982) with k-means++ seeding; each non-empty cluster is a block |
+| `'k-means-blocks' { 'k' := 5; }` | clusters of the inputs (min-max normalised on the training data) by k-means (Lloyd 1982) with k-means++ seeding (Arthur and Vassilvitskii 2007). Each non-empty cluster is a block |
 | `'grid-blocks' { intervals := 4; }` | the range of every input cut into equal intervals; each non-empty cell is a block (a warning is logged if there are more blocks than half the rows) |
 | `'given-blocks' { feature := data 'site'; }` | rows with the same value of a feature form a block; the feature is read from the training files and must not be an input or output feature, an enum or structured data |
 
@@ -639,6 +676,11 @@ begin
   'store-model'();
 end;
 ```
+
+A module that writes the use case out needs no `assessing with`, since the calls of `'resample'` name
+the schemes. The example `training.given-blocks` of the plugin surrogate.knn holds out each batch of
+its training data with `'given-blocks'`, once with `assessing with` and once with a written-out use
+case, and both give the same values.
 
 `'resample'(scheme, learning, assessment)` runs every part in an interpreter state of its own:
 the `learning` steps on the training rows (so the preparation is fitted on these rows), the
@@ -658,30 +700,36 @@ a scheme holds, per output feature and measure, the mean, the standard deviation
 }
 ```
 
-A measure that is undefined on a part (`R²` and `rrse` on a single held-out row, e.g. with
-leave-one-out) adds no value, and the log says on how many parts; mean and standard deviation
-are left out if no part has a value. The pooled value is left out if the measure is undefined on
-all held-out rows.
+A measure that is undefined on a part (`R²` and `rrse('reference-mean.assessment')` on a single
+held-out row, e.g. with leave-one-out) adds no value, and the log says on how many parts. Mean and
+standard deviation are left out if no part has a value. The pooled value is left out if the measure
+is undefined on all held-out rows.
 
 Which value to read: with k-fold, leave-one-out and block cross-validation every row is held
 out once, so the pooled value is the measure on the cross-validated predictions. It is the
-better estimate when the parts are small or homogeneous: R² and rrse of a part compare with the
-mean of the part's rows, so a block of similar rows gets a strongly negative R² even for a
-reasonable model, and the mean of the parts' RMSEs is not the RMSE of all predictions (Forman and
-Scholz 2010 show this for the F-measure). For leave-one-out, the pooled RMSE is the root of the
-PRESS statistic (Allen 1974) divided by the number of rows, and the pooled R² is also called Q².
+better estimate when the parts are small or homogeneous: R² and `rrse('reference-mean.assessment')`
+of a part compare with the mean of the part's rows, so a block of similar rows gets a strongly
+negative R² even for a reasonable model. `rrse('reference-mean.training')` of a part is very large if
+its held-out rows are close to the mean of its training rows. The mean of R² over the folds is biased
+downwards and varies strongly for few rows (Hawinkel et al. 2024), and the mean of the parts' RMSEs is
+not the RMSE of all predictions. Forman and Scholz (2010) recommend the pooled value for the
+F-measure. For leave-one-out, the pooled RMSE is √(PRESS / n) with the prediction sum of squares PRESS
+(Allen 1974) of the n rows, and the pooled R² is also called Q².
 The standard deviation of the parts shows how much the estimate varies between parts. For the
 bootstrap, a row counts in the pooled value as often as it was out of bag. The splits, the bootstrap draws
 and the k-means seeding use random streams of the run's seed (`EVOAL_SEED`), so the same seed
 gives the same values. The example `training.resampling` of the plugin surrogate.knn compares
 the values of a nearest neighbour on its training data with those of all four schemes.
 
-Literature: Stone 1974, https://doi.org/10.1111/j.2517-6161.1974.tb00994.x; Arlot and Celisse
-2010, https://doi.org/10.1214/09-SS054; Efron 1979, https://doi.org/10.1214/aos/1176344552;
-Allen 1974, https://doi.org/10.1080/00401706.1974.10489157; Forman and Scholz 2010,
-https://doi.org/10.1145/1882471.1882479;
-Roberts et al. 2017, https://doi.org/10.1111/ecog.02881; Lloyd 1982,
-https://doi.org/10.1109/TIT.1982.1056489.
+Literature: Geisser 1975 (https://doi.org/10.1080/01621459.1975.10479865), Stone 1974
+(https://doi.org/10.1111/j.2517-6161.1974.tb00994.x), Arlot and Celisse 2010
+(https://doi.org/10.1214/09-SS054), Efron 1979 (https://doi.org/10.1214/aos/1176344552), Efron 1983
+(https://doi.org/10.1080/01621459.1983.10477973), Roberts et al. 2017
+(https://doi.org/10.1111/ecog.02881), Lloyd 1982 (https://doi.org/10.1109/TIT.1982.1056489), Arthur
+and Vassilvitskii 2007 (in the proceedings of SODA 2007, ISBN 978-0-89871-624-5), Allen 1974
+(https://doi.org/10.1080/00401706.1974.10489157), Forman and Scholz 2010
+(https://doi.org/10.1145/1882471.1882479), Hawinkel et al. 2024
+(https://doi.org/10.1080/00031305.2023.2216252).
 
 ## A Complete Example
 

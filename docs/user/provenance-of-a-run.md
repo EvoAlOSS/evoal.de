@@ -82,14 +82,15 @@ paper first, then the sources of every DL type of the configuration with its sup
 citations the plugins ask for. For a search, see
 [Literature of a run](/docs/user/dsl/optimisation-language/#literature-of-a-run).
 
-- A **training** run cites the types of its learning and testing use cases, e.g. the machine
-  learning method with its kernel. The model file (`.pson`) records these types as
-  `definitions`.
+- A **training** run cites the types of its use cases, e.g. the machine learning method with its
+  kernel, and the functions that its file calls, e.g. the measure `'R²'`. The model file
+  records the types as `definitions`, but not the functions.
 - A **search or pipeline that uses a surrogate model** (`surrogate` as fitness function,
   `'trained-model'` in a pipeline) also cites the types recorded in the model file: the method,
   the types of its training (`definitions`) and of its prediction pipeline. A model file written
   before the types were recorded gives only the method and the prediction pipeline.
-- A **pipeline** run cites the types of its components, e.g. a copula or a Sobol' sequence.
+- A **pipeline** run cites the types of its components, e.g. a copula or a Sobol' sequence, and the
+  functions that its file calls.
 - A run of the **ARFF tools** cites EvoAl and WEKA, which reads the ARFF file.
 
 ## Repeating a run

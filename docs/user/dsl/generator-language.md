@@ -868,7 +868,7 @@ It is unknown outside its loop and in the range of its own loop, and it hides a 
 name. The expressions in the attributes of a step cannot use it, since EvoAl reads them before the loop
 runs, but file names can (see [Variables in File Names](#variables-in-file-names)).
 
-A pipeline run records its provenance and the literature of its components in
+A pipeline run records its provenance and the literature of its components and functions in
 `provenance/<name of the generator file>/` in the execution folder (see
 [Provenance of a Run](/docs/user/provenance-of-a-run/)).
 

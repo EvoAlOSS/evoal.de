@@ -73,7 +73,6 @@ other paths are relative to it.
 | ------ | --------- | ---- |
 | `evoal-search.sh` | `<execution-folder> <ol-file> <output-folder> [EvoAl parameters]` | an optimisation |
 | `evoal-evaluate-search.sh` | `<execution-folder> <ol-file> <output-folder> <number-of-runs> [EvoAl parameters]` | repeated runs of one optimisation, e.g. to compare algorithms (`heuristic-search-evaluation`) |
-| `evoal-search-with-surrogate.sh` | `<execution-folder> <ol-file> <mll-file> <pre-trained.pson> <training-points.json> <output-folder> [EvoAl parameters]` | an optimisation with a trained surrogate and its training data |
 | `evoal-training.sh` | `<execution-folder> <mll-file> [EvoAl parameters]` | the training of a surrogate ([Machine Learning Language](/docs/user/dsl/machine-learning-language/)) |
 | `evoal-pipeline.sh` | `<execution-folder> <pipeline-file> [EvoAl parameters]` | a data pipeline ([Generator Language](/docs/user/dsl/generator-language/)) |
 | `evoal-arff-to-ddl.sh` | `<execution-folder> <input.arff> <output.ddl> [EvoAl parameters]` | derives a DDL file from an ARFF file ([ARFF](/docs/user/arff/)) |
@@ -86,6 +85,13 @@ EvoAl parameters of the form `-B<name>=<value>` after the file arguments set fur
 e.g. `-Bcore:search-path=<folders>` for the [search path](/docs/user/search-path/) of the
 imports. `evoal-print-help.sh` lists them all. The scripts quote their arguments, so the
 installation, the execution folder and the files may have spaces in their paths.
+
+A search with a trained surrogate runs with `evoal-search.sh` as well. Its OL file names the model file
+(see [Surrogate](/docs/user/dsl/optimisation-language/#surrogate)). Before EvoAl 2027.4.0, there was the
+script `evoal-search-with-surrogate.sh`. Use `evoal-search.sh` with
+`-Bsurrogate:training-data-file=<file>` instead, which only a
+[training population](/docs/user/optimisers/#training-population-deevoalsurrogateoptimisation) without
+`'training-file'` needs.
 
 ### Checking files without a run
 
