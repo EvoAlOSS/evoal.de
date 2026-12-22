@@ -2030,11 +2030,13 @@ Evaluates candidates using a previously trained machine learning model:
 - An output that the model does not predict is an error that names the model and the feature.
   The outputs are cleared before every prediction, so an old value never passes for a
   prediction.
+- An input without a value is an error that names the model and the input, for every model
+  type (see [the stored prediction pipeline](/docs/user/dsl/machine-learning-language/#the-stored-prediction-pipeline)).
 
 The generator step [`'trained-model'`](/docs/user/dsl/generator-language/#using-a-trained-model)
 follows the same rules for its `reads` and `writes`. Before EvoAl 2027.4.0, the spaces were not
-checked, a model wrote into the first optimisation features whatever they were, and an output
-that the model did not predict became 0.0.
+checked, a model wrote into the first optimisation features whatever they were, an output
+that the model did not predict became 0.0, and an input without a value was read as 0.0.
 
 ##### Problem Function
 

@@ -111,7 +111,7 @@ The module parses the training specification, loads data, starts the training pr
 The module `surrogate.knn` implements k-nearest-neighbour regression.
 
 ### surrogate.simple
-The module `surrogate.simple` implements some very simple model learners, such as linear and quadratic regression.
+The module `surrogate.simple` implements simple model learners with one input: linear and polynomial regression, and the identity as a baseline.
 
 ### surrogate.smile
 The module `surrogate.smile` uses the SMILE library to offer *support vector regression*, *Gaussian process regression* and *gradient boosting*.

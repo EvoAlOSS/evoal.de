@@ -78,7 +78,7 @@ Offered machine learning algorithms (we currently have a focus on regression alg
 
 * Support Vector Regression (ε-SVR)
 * Linear Regression
-* Quadratic Regression
+* Polynomial Regression
 * k-Nearest Neighbours
 * Gaussian Processes
 * Gradient Boosting with regression trees and a prediction interval

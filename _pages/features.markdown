@@ -73,7 +73,7 @@ If evaluating a candidate means an expensive simulation or a real experiment, Ev
 surrogate model from data and optimises on the model.
 
 - **Models:** Gaussian processes with many kernels (Matérn, Gaussian, Laplacian and more),
-  ε-support vector regression, gradient boosting, k-nearest neighbours and linear or quadratic
+  ε-support vector regression, gradient boosting, k-nearest neighbours and linear or polynomial
   regression. Models of other tools are used in the ONNX format.
 - **Validation:** cross-validation and the bootstrap, with R² and RMSE.
 - **Surrogate adaption:** where the model is uncertain, for example far from its training
