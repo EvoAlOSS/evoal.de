@@ -161,6 +161,12 @@ with an error that names the model and the input, for every model type:
 0.0 is a value. Before EvoAl 2027.4.0, an input without a value was read as 0.0, and the model
 predicted from it without a message.
 
+An input that is NaN or infinite after the preparation steps stops the prediction as well, with an
+error that names the model and the input and adds that the value may be a result of the data
+preparation. This holds for every prediction and every model type, a foreign ONNX model included.
+A training stops in the same way if an input or an output of a training row is NaN or infinite
+after the preparation steps.
+
 A model file without prediction pipeline is rejected, and so is one with a preparation step that
 has no parameters, since the step would be fitted on the first predicted row. Train the model again
 in both cases. A foreign ONNX model has no stored pipeline and predicts with the model only.
@@ -179,8 +185,9 @@ format. A name without an extension is an error. A training creates the missing 
 | `.onnx` | an [ONNX](https://onnx.ai) model: the model as an ONNX graph, and the model information as JSON in the metadata of the model (key `de.evoal.surrogate.configuration`) |
 
 The model information is the same in both formats: the model type (it selects the reader of the
-file), the DL types of the training (cited by a run that uses the model), the input and output
-features, the [prediction pipeline](#the-stored-prediction-pipeline), and per feature the
+file), the [format revision](#format-revisions) of the model type, the DL types of the training
+(cited by a run that uses the model), the input and output features, the
+[prediction pipeline](#the-stored-prediction-pipeline), and per feature the
 [goodness-of-fit values](#stored-goodness-of-fit-values) and the data of the surrogate
 adaption. Other ONNX tools ignore the metadata: they run the model without the prediction
 pipeline.
@@ -200,6 +207,22 @@ pipeline.
   `y.lower` and `y.upper`, the bounds of the interval; its coverage is in the model information.
 - ONNX Runtime runs every model on one thread, so a model predicts the same values on every
   machine; with several threads, the last digits of a sum can depend on the machine.
+
+#### Format Revisions
+
+Every model file that EvoAl writes names the format revision of its model type in the model
+information (`formatRevision`), in PSON as in ONNX. The revision says how the model type stores
+its model, and each model type counts its own revisions. A model type raises its revision when
+the content of its model files changes, e.g. `knn` with EvoAl 2027.4.0. A
+[multi-model](#several-outputs-the-multi-model) names a revision for itself and one for each of
+its parts.
+
+- A model file without a revision has the revision 1. Every model file of an EvoAl release before
+  2027.4.0 has none.
+- A model file of a revision that EvoAl does not read stops with an error that names the file, the
+  model type, the revision of the file and the one EvoAl reads, and asks to train the model again.
+  For a multi-model, this holds for each part.
+- A foreign ONNX model has no model information and therefore no revision. It is not affected.
 
 ## Specifying the Model
 
@@ -342,7 +365,9 @@ input, all outputs from the same neighbours. The distance is the Euclidean dista
 prepared inputs, without a scaling of its own, so inputs of different ranges should be scaled by
 a preparation step such as `'z-score-normalisation'`. A training row with a missing value in any
 input or output is left out for all outputs. A training without a complete row is an error, and
-so is an input that is not a finite number. The model file stores the training rows.
+so is a value that is NaN or infinite after the preparation steps, in a training row or in the
+input of a prediction, as for [every model type](#the-stored-prediction-pipeline). The model file
+stores the training rows once (see below).
 
 ```text
 specify model 'knn' {
@@ -370,16 +395,34 @@ count. Without ties, every rule gives the mean of the k nearest rows:
   (`EVOAL_SEED`) and stores them in the model file. Devroye et al. draw a new z for every query.
   EvoAl keeps one z, so the model is deterministic and a loaded model predicts like the trained
   one.
-- A model file written before EvoAl 2027.4.0 names no rule. It is read with `'by-indices'`, the
-  rule it was trained with, and a warning.
+
+The state of a kNN model file holds `k`, `tie-breaking`, for `'randomisation'` also
+`tie-breaking-query` and `tie-breaking-rows`, and the training rows as two matrices:
+
+| Entry | Content |
+|---|---|
+| `training-inputs` | the inputs of the training rows, one row per complete training row and one column per input |
+| `training-outputs` | the outputs of the training rows, one row per complete training row and one column per output |
+
+- The rows follow the order of the training, the columns the order of the input and the output
+  features of the model (`inputFeatures` and `outputFeatures` of the file). A run keeps this
+  order, but a hand-edited order of these lists would swap the columns without a message.
+- The values are those after the preparation steps. The prediction pipeline of the file applies
+  the same steps to an input.
+- A kNN model file has the [format revision](#format-revisions) 2. A file of the revision 1,
+  which every EvoAl release before 2027.4.0 writes, stores the training rows in another form and
+  stops with an error that asks to train the model again.
+- A model file without `tie-breaking` is an error that names the file and the entry, like one
+  without `k`.
 
 The example `training.knn` of the plugin surrogate.knn uses `'by-indices'`, the example
 `training.resampling` uses `'stone'`.
 
-Literature: Stone 1977 (https://doi.org/10.1214/aos/1176343886), Devroye 1981
-(https://doi.org/10.1214/aos/1176345647), Devroye et al. 1994
-(https://doi.org/10.1214/aos/1176325633), Ripley, R package class
-(https://CRAN.R-project.org/package=class).
+Literature: Cover 1968 (https://doi.org/10.1109/TIT.1968.1054098), Hastie, Tibshirani and
+Friedman 2009 (https://doi.org/10.1007/978-0-387-84858-7), Stone 1977
+(https://doi.org/10.1214/aos/1176343886), Devroye 1981 (https://doi.org/10.1214/aos/1176345647),
+Devroye et al. 1994 (https://doi.org/10.1214/aos/1176325633), Ripley, R package class
+(https://doi.org/10.32614/CRAN.package.class).
 
 ### Gradient Boosting with a Prediction Interval
 
