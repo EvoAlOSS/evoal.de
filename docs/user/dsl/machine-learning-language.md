@@ -99,7 +99,8 @@ Before EvoAl 2027.4.0, both blocks were required, and a module without steps con
 
 A preparation step transforms the features it names with parameters that are fitted on the
 training data. Scale-sensitive models (SVR, Gaussian processes, k-nearest neighbours) usually
-need it. EvoAl has two steps (Han, Kamber and Pei 2012,
+need it, and so does a [polynomial regression](#linear-and-polynomial-regression) whose input is far
+from 0. EvoAl has two steps (Han, Kamber and Pei 2012,
 https://doi.org/10.1016/B978-0-12-381479-1.00003-4):
 
 | Step                        | Transformation                                              | Fitted parameters (one value per feature) |
@@ -153,6 +154,12 @@ step with `inverse` true; it is derived and never written by hand. Every predict
 pipeline: the goodness of fit (training and test data), the generator step `'trained-model'`,
 the optimisation function and the surrogate adaption. Predictions are therefore always in the
 original unit of the outputs, and nothing is refitted on the data to predict.
+
+A prediction needs a value of every input of the model. An input without a value stops the run
+with an error that names the model and the input, for every model type:
+`The model '<model>' cannot predict, because these input features have no value: x:0.` An input of
+0.0 is a value. Before EvoAl 2027.4.0, an input without a value was read as 0.0, and the model
+predicted from it without a message.
 
 A model file without prediction pipeline is rejected, and so is one with a preparation step that
 has no parameters, since the step would be fitted on the first predicted row. Train the model again
@@ -218,9 +225,9 @@ depend on which definition files you have imported. The following models are ava
 | `gradient-boosting`           | `de.evoal.surrogate.smile.ml`         | Gradient boosting with regression trees and a prediction interval |
 | `identity`                    | `de.evoal.surrogate.simple.ml`        | Predicts the i-th output as the i-th input of the learning task, which need the same number and types of features |
 | `knn`                         | `de.evoal.surrogate.knn.ml`           | [k-nearest-neighbour regression](#k-nearest-neighbour-regression) with the number of neighbours `'k'` and the rule `'tie-breaking'` |
-| `linear-regression`           | `de.evoal.surrogate.simple.ml`        | Linear regression                  |
+| `linear-regression`           | `de.evoal.surrogate.simple.ml`        | [Linear regression](#linear-and-polynomial-regression) with one input and one output |
 | `multi-model`                 | `de.evoal.surrogate.ml`               | One model of its own per part of the outputs (see below) |
-| `simple-quadratic-regression` | `de.evoal.surrogate.simple.ml`        | Simple quadratic regression        |
+| `polynomial-regression`       | `de.evoal.surrogate.simple.ml`        | [Polynomial regression](#linear-and-polynomial-regression) of the `degree` d ≥ 1 with one input and one output |
 
 SVR and Gaussian processes take a kernel, e.g. `gaussian { 'σ' := 0.2; }` or
 `'matérn' { 'σ' := 0.2; 'ν' := 2.5; }`:
@@ -265,6 +272,68 @@ into a linear kernel in a Gaussian process, an SVR with a constant feature predi
 `knn` model predicted only its first output, and `identity` predicted 0.0.
 
 Literature: Vedaldi and Zisserman 2012 (https://doi.org/10.1109/TPAMI.2011.153).
+
+### Linear and Polynomial Regression
+
+`linear-regression` fits the line ŷ = β₀ + β₁·x, and `polynomial-regression` the polynomial
+ŷ = β₀ + β₁·x + β₂·x² + … + β_d·x^d of the `degree` d with all powers up to d. Both use ordinary
+least squares: the coefficients minimise the sum of the squared errors on the training rows.
+
+```text
+specify model 'polynomial-regression' {
+  degree := 2;
+}
+```
+
+- Both models predict exactly one output from exactly one input. The editor, `evoal-lang` and every
+  run report a learning task, a part of a [multi-model](#several-outputs-the-multi-model) or a
+  written-out `'model-learner'` step with more. They count the features of all `'model-learner'`
+  steps together, so two such steps with one input each are reported as well. For several outputs,
+  use a multi-model with a part per output.
+- `degree` is an integer of at least 1, without an upper limit. 1 gives a line and 2 a parabola. A
+  large degree follows the noise of the data and can oscillate between the points.
+- The line needs at least two different values of the input, the polynomial at least d + 1.
+  With fewer, the training stops with an error. This also holds for every part of a
+  [resampling](#resampling) scheme.
+- An input or an output of a training row without a value, or with one that is not a finite
+  number, is an error, and so is a coefficient that is not a finite number. The errors name the
+  model and the feature. `'training-data-loader'` leaves out an incomplete row of a data file with
+  a warning.
+- The model file stores `slope` (β₁) and `intercept` (β₀) of the line, and `degree` and
+  `coefficients` (β₀, …, β_d) of the polynomial.
+
+The models use the input as the [preparation steps](#preparation-steps) give it, without a
+standardisation of their own, so the coefficients in the model file belong to the prepared input.
+The powers of an input that is far from 0 compared with its range are almost linearly dependent
+(Bradley and Srivastava 1979, Brubeck, Nakatsukasa and Trefethen 2021), and the predictions of a
+polynomial lose digits without a message. For such an input, add `'z-score-normalisation'` to
+`specify preparation steps [...]`. The model stays the same polynomial, only the rounding
+changes. The largest error of the prediction for 100 points on a polynomial with values of about 1:
+
+| Inputs       | Degree | Without the step | With the step |
+| ------------ | ------ | ---------------- | ------------- |
+| [-5, 5]      | 8      | 3e-15            | 4e-15         |
+| [100, 110]   | 3      | 3e-11            | 7e-16         |
+| [100, 110]   | 8      | 4e-4             | 5e-15         |
+| [1000, 1010] | 5      | 5e-3             | 2e-15         |
+
+If the calculation finds the powers linearly dependent, the training stops with an error that
+recommends the step.
+
+The example `training.simple` of the plugin surrogate.simple trains a line and a polynomial of
+degree 2 on the same curved data and compares their R². The example `surrogate.simple` searches
+the maximum of this polynomial.
+
+Before EvoAl 2027.4.0, the model `simple-quadratic-regression` fitted ŷ = a·x² + b, a parabola
+with its vertex at x = 0. It is removed, and an MLL file with it no longer loads.
+`'polynomial-regression' { degree := 2; }` learns every parabola, including those of the old
+model. A model file of the old type has to be trained again. The one input and the one output
+were only checked when the training started.
+
+Literature: Draper and Smith 1998 (https://doi.org/10.1002/9781118625590), Seber and Lee 2003
+(https://doi.org/10.1002/9780471722199), Bradley and Srivastava 1979
+(https://doi.org/10.1080/00031305.1979.10482644), Brubeck, Nakatsukasa and Trefethen 2021
+(https://doi.org/10.1137/19M130100X).
 
 ### k-Nearest-Neighbour Regression
 
