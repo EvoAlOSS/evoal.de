@@ -2173,8 +2173,11 @@ which gave huge, infinite or NaN fitness values.
   original unit;
 - a model with a predictive standard deviation σ (`gaussian-process`): ŷ ± z · σ for every
   output, with the 95 % quantile z of the standard normal distribution;
-- an SVR model: the prediction error data calculated during training (`'predictive-error'()`),
-  for its first output only.
+- an SVR model: the prediction error data calculated during training (`'predictive-error'()`).
+  It evaluates the kernel of the SVR on the prepared inputs and adds 1/C to the diagonal of the
+  kernel matrix. This assumes an SVR trained on an output with a spread of about 1, e.g. after a
+  `'z-score-normalisation'`. With the output in its own unit and a large C the matrix is nearly
+  singular.
 
 ```text
 'optimisation-function' := 'surrogate' {
