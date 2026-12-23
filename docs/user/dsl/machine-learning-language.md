@@ -622,7 +622,8 @@ EvoAl derives everything the module leaves out from the learning task:
 
 `'execute'` takes an array of steps, as in the defaults below, or one pipeline, e.g.
 `'execute'('validation');`. Unlike in the Generator Language, the name of the pipeline cannot be a
-string. Apart from pipelines, steps can only be written as arguments of calls.
+string. Apart from pipelines, steps can only be written as arguments of calls. The training does not
+run `write`, so both of its forms are an error in an MLL file.
 
 A value that the module states is kept. It may be a subset of the features of the learning task,
 e.g. a prediction step that reads only some inputs. A feature outside the learning task (or an

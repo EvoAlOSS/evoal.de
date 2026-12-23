@@ -400,7 +400,8 @@ step {
 
 In contrast, `write ... from executing` in [the `begin`/`end` block](#the-beginend-block) writes all
 data that the steps of the module read or write. Use a `writer` in a pipeline that `execute` runs if
-the file should hold only some of them.
+the file should hold only some of them. To divide the rows among several files, see
+[Splitting the Rows into Several Files](#splitting-the-rows-into-several-files).
 
 Steps can also read and write
 [structured data](/docs/user/dsl/data-definition-language/#structured-data), i.e. models, but a data
@@ -901,6 +902,76 @@ A pipeline run records its provenance and the literature of its components and f
 `provenance/<name of the generator file>/` in the execution folder (see
 [Provenance of a Run](/docs/user/provenance-of-a-run/)).
 
+### Splitting the Rows into Several Files
+
+A `write` can divide its rows among several files, e.g. into training and test data. Each row goes to
+exactly one file, so a row read from a file does not end up in both, and the sizes of the files add up
+to the number of rows:
+
+```text
+import "definitions" from 'de.evoal.pipeline.split';
+
+...
+
+begin
+  write all samples from executing ['events']
+    split with 'random-split' { groups := data 'trace'; strata := data 'outcome'; }
+    into "output/training.csv" with 0.7, "output/test.csv" with 0.3;
+end
+```
+
+The split schemes are defined in `de.evoal.pipeline.split`, which the generator file imports. A split
+needs at least two files, each with its share. Every share is a number in (0, 1], and the shares add up
+to 1 within 1e-9, so thirds can be written as `1/3`. Shares are expressions, and both the shares and the
+file names can use the variables of loops. `write 1000 samples from executing [...] split with ...`
+writes 1000 rows across all files. The rows keep their order within a file, and the extension of each
+file selects its format.
+
+| Scheme | Divides the rows |
+|---|---|
+| `'random-split'` | at random, the hold-out method (Kohavi 1995) for several files. The same seed (`EVOAL_SEED`) gives the same files. |
+| `'ordered-split'` | in their order: the first rows go to the first file, the next to the second, and so on, e.g. the latest cases of a process as test data. This is known as a temporal split (Teinemaa et al. 2019) or a chronological split (Tax et al. 2017). The scheme sorts nothing, so the order is the temporal one only if the rows come in time order. |
+
+Both schemes take `groups`: rows with the same value of this data stay in one file, and the shares count
+groups instead of rows. With the events of a case as a group, a model is never tested on a case that it
+has partly seen in training (Saeb et al. 2017). `groups` needs `write all samples`, because a sample
+count could end in the middle of a group. `'random-split'` also takes `strata`: every file gets its share
+of the rows or groups of every value of this data, e.g. of the late and of the on-time cases
+(proportional allocation, Neyman 1934). All rows of a group need the same stratum, and `strata` cannot be
+a real number, since every value would then be a stratum of its own.
+
+The number of rows or groups of every file, and of every stratum in it, is its exact share rounded down
+or up. For example, 10 strata of 9 groups each, split 0.5, 0.3 and 0.2, give files of exactly 45, 27 and
+18 groups. A stratum with fewer rows or groups than files gives a warning that names it, and a file that
+gets no rows is written with its header only, also with a warning.
+
+The editor reports what is known before the run: fewer than two files, a file named twice (also if the
+names differ only in case), shares outside (0, 1] or not adding up to 1, `groups` and `strata` naming the
+same data, data that no step of the written pipelines reads or writes, and `groups` with a sample count.
+The run checks the rest before it creates a file: shares from loop variables, two names of the same file
+after their variables are replaced, a group with two strata, and a row without a value of `groups` or
+`strata`. Each of these stops the run, and no file is created.
+
+The step `'split-writer'` of `de.evoal.pipeline.io` splits the rows in a pipeline that `execute` runs.
+It writes the data of its `reads`:
+
+```text
+step {
+  component 'split-writer' {
+    targets := [
+      'split-target' { filename := "output/training.csv"; share := 0.7; },
+      'split-target' { filename := "output/test.csv"; share := 0.3; }
+    ];
+    scheme := 'ordered-split' { groups := data 'trace'; };
+  }
+
+  reads [data 'trace', data 'event', data 'duration', data 'outcome'];
+}
+```
+
+The example `generator-split` of the generator plugin splits the events of 20 cases into training and
+test data, once at random with the cases as groups and their outcome as strata, and once in their order.
+
 ### Variables in File Names
 
 A file name can contain the variables of the loops around its statement. The following loop reads 30
@@ -934,9 +1005,9 @@ repetitions, `"output/search/memory-model/repetition-${i:2}"` is the folder of o
 digits follows from the largest number, so with 10 repetitions the folders are `repetition-0` to
 `repetition-9`, and the name needs `${i}`.
 
-Variables work in the file name of `write`, in `filename` of `reader`, `writer`, `'csv-writer'` and
-`template`, and in `folder` of `'memory-model-reader'`. They do not work in the attribute `template` of
-`template`, in the steps of a prediction pipeline and of `'resample'` of the
+Variables work in the file names of `write`, in `filename` of `reader`, `writer`, `'split-target'`,
+`'csv-writer'` and `template`, and in `folder` of `'memory-model-reader'`. They do not work in the
+attribute `template` of `template`, in the steps of a prediction pipeline and of `'resample'` of the
 [Machine Learning Language](/docs/user/dsl/machine-learning-language/), or in the other file names of its
 steps.
 
