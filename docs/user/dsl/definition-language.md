@@ -379,6 +379,7 @@ because `//` starts a comment and `/` is the division in the expressions.
 | `[T]` | the selected instances of the DL type `T` or one of its subtypes; after a step (`criteria[T]`) or as a step of its own (`[T]/criteria`) |
 | `[exactly T]` | the selected instances of exactly the type `T` |
 | `p1 \| p2` | the union of the selections of both paths |
+| `p1 otherwise p2` | for each object, what `p1` selects, or what `p2` selects if `p1` selects nothing (the operator `otherwise` of XPath 4.0) |
 | `(p)` | a group |
 | `(p)*` | `p` zero or more times |
 | `(p)+` | `p` one or more times |
@@ -399,6 +400,16 @@ because `//` starts a comment and `/` is the division in the expressions.
   number) has no parent.
 - A path selects every object once, a value as often as it is reached. A type name that no DL
   module of the configuration declares is an error.
+- `otherwise` binds less tightly than `|`, so `a | b otherwise c` selects `c` only if neither `a`
+  nor `b` selects something. It applies to each selected object on its own: in
+  `*/(x otherwise y)`, every child gives its `x`, or its `y` if it has no `x`.
+- `otherwise` is an operator only as a whole unquoted name after a complete path. Elsewhere it is
+  the name of a step, so no valid path changes its meaning.
+- If `p1` leaves out a value that is only known during the run, `p1 otherwise p2` cannot tell
+  whether `p2` applies. The path is then incomplete, and a check that uses it is not made in the
+  configuration, as for other values that are only known during the run.
+- The operator comes from the draft of XPath 4.0 (W3C, section 4.17), which is not yet a
+  recommendation and may still change.
 
 Examples:
 
@@ -407,6 +418,7 @@ Examples:
 | `path "/algorithm/problem/searchSpace"` | the search variables of the problem the configuration is bound to, also if the problem is declared in another module |
 | `path "../features"` | the data of the attribute `features` of the containing instance |
 | `path "(..)+[double-chromosome]"` | the enclosing `'double-chromosome'`, at any depth (e.g. for an EA operator inside another operator) |
+| `path "../inputs otherwise (..)+[model-learner]/input-features otherwise //[model-learner]/input-features otherwise /task/inputs"` | the `'inputs'` of the containing instance, otherwise the `'input-features'` of the `'model-learner'` whose `'model'` holds the instance, otherwise those of the `'model-learner'` steps of the file (for a model of `specify model`), otherwise the inputs of the learning task (the DL constant `'model-inputs'` of the [machine learning language](/docs/user/dsl/machine-learning-language/#regressions-and-their-outputs)) |
 | `path "/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]"` | the `'iteration-count'`s among the stopping criteria, also inside (nested) `'any-of'`s, but not inside an `'all-of'` |
 
 In a `@MultiVariateConstraint`, the functions `count`, `exists`, `min` and `max` of

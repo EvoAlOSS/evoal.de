@@ -138,12 +138,11 @@ specify preparation steps [
   output feature (`@InvertibleOnOutputs`); EvoAl rejects such a module when it is loaded.
 
 The model learns on the prepared data, so its settings refer to them, e.g. the length scale σ
-of a kernel refers to the prepared inputs. The SVR additionally standardises its inputs and its
-output itself (mean 0, standard deviation 1). For the SVR, σ and the other lengths of its kernel
-are therefore in standard deviations of the prepared inputs, and `'ε' := 0.05` always means 0.05
-standard deviations of the output it learns on. A feature with the standard deviation 0 (a
-constant input or output, or a single training row) is standardised with 1 instead, and a
-warning names it.
+of a kernel refers to the prepared inputs. No model standardises its inputs or its output itself.
+A `'z-score-normalisation'` of the inputs and the output gives the settings the same meaning for
+every data set: σ and the other lengths of a kernel are then in standard deviations of the inputs,
+and the `'ε' := 0.05` of an SVR means 0.05 standard deviations of the output. Without the step, the
+settings are in the units of the data, e.g. the ε of an SVR is in the unit of its output.
 
 ### The Stored Prediction Pipeline
 
@@ -213,7 +212,7 @@ pipeline.
 Every model file that EvoAl writes names the format revision of its model type in the model
 information (`formatRevision`), in PSON as in ONNX. The revision says how the model type stores
 its model, and each model type counts its own revisions. A model type raises its revision when
-the content of its model files changes, e.g. `knn` with EvoAl 2027.4.0. A
+the content of its model files changes, e.g. `knn` and `epsilon-svr` with EvoAl 2027.4.0. A
 [multi-model](#several-outputs-the-multi-model) names a revision for itself and one for each of
 its parts.
 
@@ -221,20 +220,24 @@ its parts.
   2027.4.0 has none.
 - A model file of a revision that EvoAl does not read stops with an error that names the file, the
   model type, the revision of the file and the one EvoAl reads, and asks to train the model again.
-  For a multi-model, this holds for each part.
+  For a multi-model, this holds for each part. If the model needs something else since the change,
+  the error says so, e.g. an SVR model file of the revision 1 asks for a `'z-score-normalisation'`
+  (see [below](#support-vector-regression-and-gaussian-processes)).
 - A foreign ONNX model has no model information and therefore no revision. It is not affected.
 
 ## Specifying the Model
 
 The `specify model` block selects the type of model to train and provides its configuration
-parameters as key-value pairs:
+parameters as key-value pairs, e.g. the SVR of the example `training.svr` of the plugin
+surrogate.smile, which learns on data that a `'z-score-normalisation'` of `'x:0'` and `'y:0'`
+prepares:
 
 ```text
 specify model 'epsilon-svr' {
-  'ε'            := 1.4;
-  'soft-margin'  := 0.1;
-  tolerance      := 0.15;
-  'kernel'       := linear {};
+  'ε'            := 0.1;
+  'soft-margin'  := 10.0;
+  tolerance      := 0.001;
+  'kernel'       := gaussian { 'σ' := 1.0; };
 }
 ```
 
@@ -243,58 +246,185 @@ depend on which definition files you have imported. The following models are ava
 
 | Model name                    | Import required                       | Description                        |
 | ----------------------------- | ------------------------------------- | ---------------------------------- |
-| `epsilon-svr`                 | `de.evoal.surrogate.smile.ml`         | Support vector regression          |
-| `gaussian-process`            | `de.evoal.surrogate.smile.ml`         | Gaussian process regression        |
-| `gradient-boosting`           | `de.evoal.surrogate.smile.ml`         | Gradient boosting with regression trees and a prediction interval |
+| `epsilon-svr`                 | `de.evoal.surrogate.smile.ml`         | [Support vector regression](#support-vector-regression-and-gaussian-processes) with one output |
+| `gaussian-process`            | `de.evoal.surrogate.smile.ml`         | [Gaussian process regression](#support-vector-regression-and-gaussian-processes) with one output and a predictive standard deviation |
+| `gradient-boosting`           | `de.evoal.surrogate.smile.ml`         | [Gradient boosting](#gradient-boosting-with-a-prediction-interval) with regression trees, one output and a prediction interval |
 | `identity`                    | `de.evoal.surrogate.simple.ml`        | Predicts the i-th output as the i-th input of the learning task, which need the same number and types of features |
-| `knn`                         | `de.evoal.surrogate.knn.ml`           | [k-nearest-neighbour regression](#k-nearest-neighbour-regression) with the number of neighbours `'k'` and the rule `'tie-breaking'` |
+| `knn`                         | `de.evoal.surrogate.knn.ml`           | [k-nearest-neighbour regression](#k-nearest-neighbour-regression) of one or more outputs with the number of neighbours `'k'` and the rule `'tie-breaking'` |
 | `linear-regression`           | `de.evoal.surrogate.simple.ml`        | [Linear regression](#linear-and-polynomial-regression) with one input and one output |
-| `multi-model`                 | `de.evoal.surrogate.ml`               | One model of its own per part of the outputs (see below) |
+| `multi-model`                 | `de.evoal.surrogate.ml`               | One model of its own per part of the outputs (see [below](#several-outputs-the-multi-model)) |
 | `polynomial-regression`       | `de.evoal.surrogate.simple.ml`        | [Polynomial regression](#linear-and-polynomial-regression) of the `degree` d ≥ 1 with one input and one output |
 
-SVR and Gaussian processes take a kernel, e.g. `gaussian { 'σ' := 0.2; }` or
+### Regressions and their Outputs
+
+All models of the table except `identity` and `multi-model` are regressions in the sense of
+machine learning: their outputs are quantitative (Hastie, Tibshirani and Friedman 2009, §2.2).
+Classification and ordinal regression (McCullagh 1980) are not regression in this sense. Two
+abstract types of `de.evoal.surrogate.ml` state the rules of the regressions:
+
+| Type | Rule | Extended by |
+|---|---|---|
+| `regression` | every output has at least the [scale](/docs/user/dsl/data-definition-language/#scales) cardinal | `knn` and the types of `'single-output-regression'` |
+| `'single-output-regression'` | exactly one output | `epsilon-svr`, `gaussian-process`, `gradient-boosting`, `linear-regression`, `polynomial-regression` |
+
+- A model that predicts exactly one output is also called a single-target regression
+  (Spyromitros-Xioufis et al. 2016), the name single-output regression follows Borchani et al.
+  (2015). For several outputs, such a model needs a [multi-model](#several-outputs-the-multi-model)
+  with a part per output. `knn` predicts all outputs from the same neighbours.
+- The editor, `evoal-lang` and every run check the rules before the training, e.g. a nominal or an
+  ordinal output of a regression and a second output of an SVR are errors that name the model.
+- The rules on the outputs and the scale requirements on the inputs (cardinal for the SVR, the
+  Gaussian process, kNN and the simple regressions, ordinal for gradient boosting) apply to the
+  features of the model: the `'inputs'` and `'outputs'` of its part of a multi-model, otherwise the
+  `'input-features'` and `'output-features'` of the `'model-learner'` step whose `'model'` holds
+  it, otherwise those of the `'model-learner'` steps of the file (for a model of `specify model`),
+  otherwise those of the learning task. A part with its own cardinal inputs can therefore be a
+  Gaussian process, although another input of the learning task is ordinal. The DL constants
+  `'model-inputs'` and `'model-outputs'` of `de.evoal.surrogate.ml` select these features with the
+  path operator [`otherwise`](/docs/user/dsl/definition-language/#path-expressions):
+  `../inputs otherwise (..)+[model-learner]/input-features otherwise //[model-learner]/input-features otherwise /task/inputs`,
+  and the outputs alike. With a model of `specify model`, the features of a second
+  `'model-learner'` step in the file also count.
+- A plugin's own model type extends `regression` or `'single-output-regression'` to get their rules.
+
+Before EvoAl 2027.4.0, no model checked the scales of its features, and a second output of an SVR
+or a Gaussian process stopped the training only when it started.
+
+Literature: Hastie, Tibshirani and Friedman 2009 (https://doi.org/10.1007/978-0-387-84858-7),
+McCullagh 1980 (https://doi.org/10.1111/j.2517-6161.1980.tb01109.x), Borchani et al. 2015
+(https://doi.org/10.1002/widm.1157), Spyromitros-Xioufis et al. 2016
+(https://doi.org/10.1007/s10994-016-5546-z).
+
+### Checks of the Settings
+
+EvoAl checks the hyperparameters when it loads the module (see
+[constraint annotations](/docs/user/dsl/definition-language/#constraint-annotations)): a value that the
+library rejects, such as a degree of 0, ν = 1.0 or a `'soft-margin'` C of 0, is an error. A value
+that is likely a mistake, such as a negative offset of the hyperbolic tangent kernel in a Gaussian
+process, is a warning. Some mistakes depend on the training data and are logged as warnings during
+training: an SVR whose ε is at least half the range of its prepared output, and a kNN model whose k
+is at least the number of complete training rows, are constant.
+
+### Support Vector Regression and Gaussian Processes
+
+`epsilon-svr` is ε support vector regression (Smola and Schölkopf 2004): errors up to ε are not
+penalised, and the soft margin C weighs the errors outside this ε-tube against the flatness of the
+model. `gaussian-process` is Gaussian process regression, also called kriging (Rasmussen and
+Williams 2006): the kernel is the covariance of the modelled function, and the prediction at a
+point is the mean of the function given the training data. A Gaussian process also gives the
+predictive standard deviation of its prediction, which the surrogate adaption step
+`'prediction-interval'` uses. The [complete example](#a-complete-example) at the end of this page
+trains one.
+
+Both models learn on the data as the [preparation steps](#preparation-steps) leave them, without a
+standardisation of their own:
+
+- The ε of the SVR is in the unit of the prepared output, and C weighs the errors in that unit.
+  With a `'z-score-normalisation'` of the output, a C of about 1 to 100 is usual. Without it, a
+  large output needs a much larger C, and the training becomes much slower. On the data of the
+  example `training.preparation`, whose output is about 20000, the SVR has a test RMSE of 397 with
+  C = 10 and of 1.03 with C = 1e5 on the raw output, and of 21.2 with C = 10 on the z-scored
+  output.
+- The `'noise'` of the Gaussian process is a variance in the unit of the prepared output, e.g. a
+  share of its variance with a `'z-score-normalisation'` of the output. A small value (e.g. 1e-6)
+  makes the model interpolate the training data, a larger one smooths it.
+- The prior of a Gaussian process has the mean 0 and, with a stationary kernel (`gaussian`,
+  `laplacian`, `'matérn'`, `pearson`), the variance 1 (Rasmussen and Williams 2006, eqs. 2.31 and
+  5.1). The output should therefore be centred at 0 with a spread of about 1, e.g. by a
+  `'z-score-normalisation'`. Otherwise the predictions are pulled towards 0 away from the training
+  data. A constant output is no problem: the step only shifts it, and the process predicts the
+  constant.
+- σ and the other lengths of a kernel are in the unit of the prepared inputs.
+
+Both models take a kernel, e.g. `gaussian { 'σ' := 0.2; }` or
 `'matérn' { 'σ' := 0.2; 'ν' := 2.5; }`:
 
 | Kernel | Parameters | k(u, v) |
 |---|---|---|
 | `linear` | – | uᵀv |
-| `polynomial` | `degree` d ≥ 1, `scale` γ, `offset` λ ≥ 0 | (γ uᵀv + λ)^d |
+| `polynomial` | `degree` d ≥ 1, `scale` γ > 0, `offset` λ ≥ 0 | (γ uᵀv + λ)^d |
 | `gaussian` | `'σ'` > 0 | exp(−‖u − v‖² / (2σ²)) |
-| `laplacian` | `'σ'` > 0 | exp(−‖u − v‖ / σ) |
-| `'matérn'` | `'σ'` > 0, `'ν'` ∈ {0.5, 1.5, 2.5} | Matérn kernel of smoothness ν |
-| `'hyperbolic-tangent'` | `scale` γ, `offset` λ (a negative λ gives a warning) | tanh(γ uᵀv + λ) |
+| `laplacian` | `'σ'` > 0 | exp(−‖u − v‖ / σ), the `'matérn'` kernel with ν = 1/2 |
+| `'matérn'` | `'σ'` > 0, `'ν'` ∈ {0.5, 1.5, 2.5} | Matérn kernel of smoothness ν (Rasmussen and Williams 2006, eq. 4.17) |
+| `'hyperbolic-tangent'` | `scale` γ, `offset` λ (in a `gaussian-process`, a negative λ gives a warning) | tanh(γ uᵀv + λ), the sigmoid kernel |
 | `pearson` | `'σ'` > 0, `'ω'` > 0 | (1 + 4‖u − v‖² (2^(1/ω) − 1) / σ²)^(−ω) |
-| `hellinger` | – (`gaussian-process` only, prepared inputs ≥ 0) | Σᵢ √(uᵢ vᵢ) |
+| `hellinger` | – (prepared inputs ≥ 0) | Σᵢ √(uᵢ vᵢ) |
 | `sum`, `product` | `'kernel-1'`, `'kernel-2'` | k₁ + k₂, k₁ · k₂ |
 
-EvoAl checks the hyperparameters when it loads the module (see
-[constraint annotations](/docs/user/dsl/definition-language/#constraint-annotations)): a value that the
-library rejects, such as a degree of 0, ν = 1.0 or a `'soft-margin'` C of 0, is an error. A value
-that is likely a mistake, such as a negative offset of the hyperbolic tangent kernel, is a
-warning. Some mistakes depend on the training data and are logged as warnings during training:
-an SVR whose ε is at least half the range of its standardised output, and a kNN model whose k is
-at least the number of complete training rows, are constant. A Gaussian process with
-`'iterations' > 0` fits the hyperparameters of its kernel (e.g. the length scale σ) and the
-noise to the training data; the configured values are starting values, and the model file
-stores the fitted ones. A Gaussian process also gives the predictive standard deviation of its
-prediction, which the surrogate adaption step `'prediction-interval'` uses.
+The scale γ of the polynomial kernel is positive (Hsu, Chang and Lin 2003). The kernel matrix of
+the hyperbolic tangent kernel is not positive semi-definite for every γ and λ (Burges 1998), and the
+kernel is in general not better than the Gaussian kernel (Lin and Lin 2003). For an SVM, Lin and Lin
+(2003) find γ > 0 and λ < 0 the most suitable parameters. A Gaussian process needs a positive
+definite kernel, and the kernel is positive definite only if γ ≥ 0 and λ ≥ 0 (Burges 1999, cited by
+Lin and Lin 2003), so a negative offset gives a warning there. A positive offset is no guarantee
+either. In both models, an offset of the hyperbolic tangent kernel beyond ±1e5 gives a warning,
+since the kernel is then about ±1 for prepared inputs and a usual scale, a constant kernel.
 
 `hellinger` (Vedaldi and Zisserman 2012) is meant for non-negative features such as histograms.
 For probability vectors (non-negative, sum 1) it equals 1 − H²(u, v), with H the Hellinger
-distance. It needs non-negative inputs after the preparation steps, so it can only be used in a
-`gaussian-process`, also inside `sum` and `product`. The SVR standardises its inputs, which makes
-some of them negative, and EvoAl rejects `hellinger` there when it loads the module. A Gaussian
-process stops at the start of the training if a prepared training input is negative. In a
-search, a candidate whose prepared input is negative stops the run with the input named, so the
-search space must keep the prepared inputs non-negative.
+distance. It needs non-negative inputs after the preparation steps. The SVR and the Gaussian
+process stop at the start of the training if a prepared training input is negative. In a search, a
+candidate whose prepared input is negative stops the run with the input named, so the search space
+and the preparation steps must keep the prepared inputs non-negative. A `'z-score-normalisation'`
+makes some inputs negative, a `'min-max-normalisation'` to [0, 1] keeps them non-negative.
 
-Before EvoAl 2027.4.0, the kernel `'thin-plate-spline'` existed. It is removed because its
-k(u, u) is not defined and its matrices are never positive semi-definite, so an MLL file with it
-no longer loads. A `'soft-margin'` of 0 was accepted and gave a constant model. `hellinger` turned
-into a linear kernel in a Gaussian process, an SVR with a constant feature predicted NaN, a
-`knn` model predicted only its first output, and `identity` predicted 0.0.
+With `'iterations'` > 0, a Gaussian process fits the hyperparameters of its kernel and the noise
+by maximising the log marginal likelihood of the training data (Rasmussen and Williams 2006,
+section 5.4.1), with L-BFGS-B and 5 corrections (Byrd et al. 1995). `'tolerance'` is its gradient
+tolerance, and `'iterations' := 0` switches the fit off. The configured values are the starting
+point, and the model file stores the fitted ones. The fit keeps the values in bounds:
 
-Literature: Vedaldi and Zisserman 2012 (https://doi.org/10.1109/TPAMI.2011.153).
+| Kernel | Fitted, with its bounds |
+|---|---|
+| `gaussian`, `laplacian`, `'matérn'`, `pearson` | `'σ'` in [1e-5, 1e5] |
+| `polynomial`, `'hyperbolic-tangent'` | `scale` in [0.01, 100], `offset` in [1e-5, 1e5] |
+| `linear`, `hellinger` | nothing |
+| `sum`, `product` | the parameters of both kernels |
+| every kernel | `'noise'` in [1e-10, 1e5] |
+
+- ν, ω and the degree stay as configured.
+- A starting value outside these bounds gives a warning when EvoAl loads the module, and the fit
+  moves it into them. Without the fit (`'iterations' := 0`) the values are not bounded and give no
+  warning.
+- The result depends on the start: the fit can stop early at a point of lower likelihood. The
+  example `training.gaussianprocess` starts with the noise 0.1 for this reason.
+- If the fit fails, the learner warns and the model keeps the configured kernel and noise. If these
+  do not give a model either, only their error stops the training.
+- A kernel matrix that is not positive definite, also with the noise on its diagonal, stops the
+  training with an error that names the kernel and the noise and advises to raise `'noise'` or to
+  choose a positive definite kernel. Loading such a model file names the file.
+- Smile 5.0.1 computes the derivatives of the Matérn, Pearson and polynomial kernels wrongly, and
+  for the product kernel already its value (the sum instead of the product). EvoAl computes these
+  kernels itself, so the fit gets the correct gradients.
+
+An SVR model file has the [format revision](#format-revisions) 2 and holds no standardisation. A
+file of the revision 1, which every EvoAl release before 2027.4.0 writes, stops with an error that
+asks to train the model again with a `'z-score-normalisation'` of the inputs and the output.
+
+Before EvoAl 2027.4.0, the SVR standardised its inputs and its output itself, and the attribute
+`'normalize'` of `gaussian-process` standardised its output. Both divided by n − 1.
+
+- `'normalize'` is removed, and an MLL file that sets it no longer loads ("Could not resolve
+  reference"). Remove it and add a `'z-score-normalisation'` of the output to the preparation
+  steps.
+- To keep the meaning of the settings of an SVR, add a `'z-score-normalisation'` of the inputs and
+  the output. The step divides by n, so for few rows the same SVR needs ε, C and σ larger by
+  √(n / (n − 1)), 4.9 % for 11 rows and 0.5 % for 100.
+- Any real `scale` of the polynomial kernel was accepted. The fit of a Gaussian process with a
+  Matérn, Pearson, polynomial or product kernel used the wrong derivatives of Smile.
+- The kernel `'thin-plate-spline'` existed. It is removed because its k(u, u) is not defined and
+  its matrices are never positive semi-definite, so an MLL file with it no longer loads.
+- A `'soft-margin'` of 0 was accepted and gave a constant model. `hellinger` turned into a linear
+  kernel in a Gaussian process, an SVR with a constant feature predicted NaN, a `knn` model
+  predicted only its first output, and `identity` predicted 0.0.
+
+Literature: Smola and Schölkopf 2004 (https://doi.org/10.1023/B:STCO.0000035301.49549.88),
+Rasmussen and Williams 2006 (https://doi.org/10.7551/mitpress/3206.001.0001), Byrd et al. 1995
+(https://doi.org/10.1137/0916069), Hsu, Chang and Lin 2003
+(https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf), Burges 1998
+(https://doi.org/10.1023/A:1009715923555), Lin and Lin 2003
+(https://www.csie.ntu.edu.tw/~cjlin/papers/tanh.pdf), Vedaldi and Zisserman 2012
+(https://doi.org/10.1109/TPAMI.2011.153).
 
 ### Linear and Polynomial Regression
 
@@ -310,9 +440,10 @@ specify model 'polynomial-regression' {
 
 - Both models predict exactly one output from exactly one input. The editor, `evoal-lang` and every
   run report a learning task, a part of a [multi-model](#several-outputs-the-multi-model) or a
-  written-out `'model-learner'` step with more. They count the features of all `'model-learner'`
-  steps together, so two such steps with one input each are reported as well. For several outputs,
-  use a multi-model with a part per output.
+  written-out `'model-learner'` step with more, with the features of the model as
+  [above](#regressions-and-their-outputs). Each `'model-learner'` step with its own `'model'`
+  counts its own features, so two such steps with one input and one output each are fine. For several outputs, use a
+  multi-model with a part per output.
 - `degree` is an integer of at least 1, without an upper limit. 1 gives a line and 2 a parabola. A
   large degree follows the noise of the data and can oscillate between the points.
 - The line needs at least two different values of the input, the polynomial at least d + 1.
@@ -474,10 +605,15 @@ surrogate adaption step `'prediction-interval'` uses the interval, and the measu
 
 ### Several Outputs: the Multi-Model
 
-Most models learn one output feature. A learning task with several outputs uses a
-`multi-model`, whose parts are models of their own. Every output belongs to exactly one part.
-A part uses the inputs in `'inputs'`, a subset of the inputs of the learning task, or all of
-them without `'inputs'`:
+The SVR, the Gaussian process, gradient boosting and the simple regressions learn one output
+feature (`'single-output-regression'`, see [above](#regressions-and-their-outputs)). A learning task
+with several outputs uses a `multi-model`, whose parts are models of their own. Every output
+belongs to exactly one part. With one part per output, this is the single-target method of problem
+transformation (Borchani et al. 2015, Spyromitros-Xioufis et al. 2016). A part uses the inputs in
+`'inputs'`, a subset of the inputs of the learning task. Without `'inputs'`, it uses all inputs of
+the multi-model: those of the `'model-learner'` step that learns it, otherwise those of the learning
+task. A `multi-model` needs the [preparation steps](#preparation-steps) that its parts need, e.g.
+a `'z-score-normalisation'` of `'f:1'` for the Gaussian process below:
 
 ```text
 specify model 'multi-model' {
@@ -485,7 +621,7 @@ specify model 'multi-model' {
     'model-part' {
       'inputs'  := [data 'x:0'];
       'outputs' := [data 'f:1'];
-      'model'   := 'gaussian-process' { 'kernel' := gaussian { 'σ' := 0.2; }; 'noise' := 0.01; 'normalize' := true; 'tolerance' := 1e-5; 'iterations' := 0; };
+      'model'   := 'gaussian-process' { 'kernel' := gaussian { 'σ' := 0.2; }; 'noise' := 0.01; 'tolerance' := 1e-5; 'iterations' := 0; };
     },
     'model-part' {
       'outputs' := [data 'f:2'];
@@ -500,6 +636,8 @@ specify model 'multi-model' {
   adaption works per output.
 - The goodness-of-fit values are stored per output, as for every model. The preparation steps
   of the learning task are shared by all parts.
+- The rules and scale requirements of the model of a part apply to the inputs and outputs of its
+  part (see [above](#regressions-and-their-outputs)).
 - A multi-model is stored as `.pson`. The file holds all parts: a part whose type supports
   `.pson` as its state, otherwise (`gradient-boosting`) as its ONNX model in Base64.
 - The example `training.multi-model` of the plugin surrogate.smile learns ZDT1 with a Gaussian
@@ -553,10 +691,13 @@ the training data for a surrogate adaption. `'kernel-density-estimation'(0.05)` 
 density estimate with Gaussian kernels of the standard deviation h = 0.05 in the unit of each
 feature (Rosenblatt 1956, Parzen 1962). `'gaussian-density-estimation'()` stores a normal
 distribution per feature with the sample mean and the sample standard deviation.
-`'predictive-error'()` stores the prediction errors. The density estimations need at least two
-complete training rows. The calculators run only while learning, never on test data. Before
-EvoAl 2027.4.0, `'gaussian-density-estimation'` took a bandwidth that it did not use. An MLL file
-that still passes one no longer loads.
+`'predictive-error'()` stores the prediction errors of an SVR for the adaption step
+`'prediction-interval'`, which expects an SVR trained on an output with a spread of about 1, e.g.
+after a `'z-score-normalisation'` (see
+[Surrogate Adaption](/docs/user/dsl/optimisation-language/#surrogate-adaption)). The density
+estimations need at least two complete training rows. The calculators run only while learning,
+never on test data. Before EvoAl 2027.4.0, `'gaussian-density-estimation'` took a bandwidth that it
+did not use. An MLL file that still passes one no longer loads.
 
 Literature: Rosenblatt 1956 (https://doi.org/10.1214/aoms/1177728190), Parzen 1962
 (https://doi.org/10.1214/aoms/1177704472), Kvålseth 1985
@@ -575,14 +716,14 @@ parts. If the
 learning task names a goodness-of-fit file (`serialise to "model.pson" and "gof.json"`), the
 values are written to it as JSON as well. The example `surrogate.adaption-training` of the
 `de.evoal.surrogate.adaption` plugin trains an SVR on the Forrester function without the
-points in (0.69, 0.81) and tests it on that gap (rounded; the trained model differs slightly
+points in (0.69, 0.81) and tests it on that gap (rounded, the trained model differs slightly
 between platforms):
 
 ```json
 {
   "y:0" : {
-    "de.evoal.surrogate.ml.rmse" : { "training" : 0.19, "test" : 0.93 },
-    "de.evoal.surrogate.ml.R²" : { "training" : 0.998, "test" : -3.18 }
+    "de.evoal.surrogate.ml.rmse" : { "training" : 0.19, "test" : 0.95 },
+    "de.evoal.surrogate.ml.R²" : { "training" : 0.998, "test" : -3.39 }
   }
 }
 ```
@@ -871,10 +1012,10 @@ and Vassilvitskii 2007 (in the proceedings of SODA 2007, ISBN 978-0-89871-624-5)
 ## A Complete Example
 
 The following example trains a Gaussian process on the Forrester function from nine points
-with a gap around the function's minimum, tests it on the gap, evaluates it using RMSE and R²,
-and stores the model and the goodness of fit (example `training.gaussianprocess` of the plugin
-surrogate.smile; its generator writes the CSV files). It leaves out the `use cases`, so EvoAl
-uses the default learning, predicting and testing use cases:
+with a gap around the function's minimum after a `'z-score-normalisation'` of its output, tests it
+on the gap, evaluates it using RMSE and R², and stores the model and the goodness of fit (example
+`training.gaussianprocess` of the plugin surrogate.smile, whose generator writes the CSV files). It
+leaves out the `use cases`, so EvoAl uses the default learning, predicting and testing use cases:
 
 ```text
 import "definitions" from 'de.evoal.pipeline.base';
@@ -895,11 +1036,21 @@ module 'training' {
     serialise to "output/gaussian-process.pson" and "output/gof.json"
   }
 
-  // σ and the noise are starting values; with 'iterations' > 0 they are fitted
+  // y:0 with mean 0 and standard deviation 1 for the prior of the Gaussian process (mean 0,
+  // variance 1). The model file undoes the step after the prediction
+  specify preparation steps [
+    step {
+      component 'z-score-normalisation' {
+        'features' := [data 'y:0'];
+      }
+    }
+  ]
+
+  // σ and the noise (in the unit of the prepared y:0) are starting values, which the fit with
+  // 'iterations' > 0 changes
   specify model 'gaussian-process' {
     'kernel'     := gaussian { 'σ' := 0.2; };
-    'noise'      := 0.01;
-    'normalize'  := true;
+    'noise'      := 0.1;
     'tolerance'  := 1e-5;
     'iterations' := 100;
   }
