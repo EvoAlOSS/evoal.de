@@ -931,14 +931,45 @@ file selects its format.
 |---|---|
 | `'random-split'` | at random, the hold-out method (Kohavi 1995) for several files. The same seed (`EVOAL_SEED`) gives the same files. |
 | `'ordered-split'` | in their order: the first rows go to the first file, the next to the second, and so on, e.g. the latest cases of a process as test data. This is known as a temporal split (Teinemaa et al. 2019) or a chronological split (Tax et al. 2017). The scheme sorts nothing, so the order is the temporal one only if the rows come in time order. |
+| `'kennard-stone-split'` | by their position in the space of `features`: the first files get the rows that cover this space evenly, chosen with the algorithm of Kennard and Stone (1969), the last file the rest. The scheme uses no random numbers. |
 
-Both schemes take `groups`: rows with the same value of this data stay in one file, and the shares count
+`'random-split'` and `'ordered-split'` take `groups`: rows with the same value of this data stay in one file, and the shares count
 groups instead of rows. With the events of a case as a group, a model is never tested on a case that it
 has partly seen in training (Saeb et al. 2017). `groups` needs `write all samples`, because a sample
 count could end in the middle of a group. `'random-split'` also takes `strata`: every file gets its share
 of the rows or groups of every value of this data, e.g. of the late and of the on-time cases
 (proportional allocation, Neyman 1934). All rows of a group need the same stratum, and `strata` cannot be
 a real number, since every value would then be a stratum of its own.
+
+`'kennard-stone-split'` chooses rows that cover the space of its `features` evenly, the usual way in
+chemometrics to choose the training set of a model:
+
+```text
+split with 'kennard-stone-split' {
+    features := [data 'x', data 'y'];
+    distance := 'standardised-euclidean-distance' {};
+}
+into "output/training.csv" with 0.7, "output/test.csv" with 0.3;
+```
+
+It starts with the two rows farthest apart and then again and again takes the row farthest from its
+nearest chosen row, with ties to the smallest index. This order is cut into the files in their order, so
+the first file gets the rows chosen first, a second file the next ones, and the last file the rest. The
+`features` are cardinal real or integer data, usually the inputs of the later model. The `distance`
+between two rows is one of these:
+
+| Distance | Between two rows |
+|---|---|
+| `'euclidean-distance'` | the Euclidean distance of the raw values |
+| `'standardised-euclidean-distance'` | each difference divided by the standard deviation of its feature, the scaling that Kennard and Stone recommend |
+| `'range-scaled-euclidean-distance'` | each difference divided by the range of its feature |
+| `'mahalanobis-distance'` | the distance of Mahalanobis (1936), which takes the correlations of the features into account |
+
+The scheme starts on the boundary of the space, so the rows of the later files lie inside the space that
+the first file covers, and an error measured on them is optimistic. An independent test set comes from a
+`'random-split'` before. A row at the same point as a chosen row goes to the last file, with a warning
+that counts these rows. The scheme computes about n² distances for n rows, on as many threads as
+`EVOAL_THREADS` gives, and every number of threads gives the same files.
 
 The number of rows or groups of every file, and of every stratum in it, is its exact share rounded down
 or up. For example, 10 strata of 9 groups each, split 0.5, 0.3 and 0.2, give files of exactly 45, 27 and
@@ -948,9 +979,13 @@ gets no rows is written with its header only, also with a warning.
 The editor reports what is known before the run: fewer than two files, a file named twice (also if the
 names differ only in case), shares outside (0, 1] or not adding up to 1, `groups` and `strata` naming the
 same data, data that no step of the written pipelines reads or writes, and `groups` with a sample count.
+It also reports `features` of `'kennard-stone-split'` that name data twice or data that is not cardinal
+real or integer.
 The run checks the rest before it creates a file: shares from loop variables, two names of the same file
 after their variables are replaced, a group with two strata, and a row without a value of `groups` or
-`strata`. Each of these stops the run, and no file is created.
+`strata`. Each of these stops the run, and no file is created. `'kennard-stone-split'` also stops the
+run on a row without a value of a feature or with one that is not finite, on features that are all
+constant, and on a covariance matrix of `'mahalanobis-distance'` without an inverse.
 
 The step `'split-writer'` of `de.evoal.pipeline.io` splits the rows in a pipeline that `execute` runs.
 It writes the data of its `reads`:
@@ -971,6 +1006,8 @@ step {
 
 The example `generator-split` of the generator plugin splits the events of 20 cases into training and
 test data, once at random with the cases as groups and their outcome as strata, and once in their order.
+The example `generator-kennard-stone` splits 40 measurements into training and test data with
+`'kennard-stone-split'`.
 
 ### Variables in File Names
 

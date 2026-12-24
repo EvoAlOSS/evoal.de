@@ -64,7 +64,8 @@ of the Optimisation Language describes them in detail.
 EvoAl evaluates the candidates of an iteration on several threads. The number of threads
 is set with the environment variable `EVOAL_THREADS` of the start scripts or with the
 command-line option `-Bcore:evaluation-threads=<n>`. The default is the number of
-processors:
+processors. The same setting gives the threads of the split `'kennard-stone-split'` of a
+generator:
 
 ```bash
 EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output

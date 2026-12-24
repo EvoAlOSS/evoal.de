@@ -72,7 +72,9 @@ specify learning-task {
 - **`learning from`** — a list of data files to train from, JSON, CSV or ARFF by their
   extension, also compressed (`data.csv.gz`)
 - **`testing with`** (optional) — a list of data files the trained model is
-  [tested](#testing) on; the model never sees them while learning
+  [tested](#testing) on; the model never sees them while learning. A generator file can write the
+  training and test files with a [split](/docs/user/dsl/generator-language/#splitting-the-rows-into-several-files),
+  at random, in their order or by their position in the input space
 - **`assessing with`** (optional) — a list of [resampling schemes](#resampling) that assess the
   learning on parts of the training data
 - **`serialise to`** — the file in which the trained model is stored, optionally followed by
