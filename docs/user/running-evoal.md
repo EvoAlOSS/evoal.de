@@ -146,7 +146,7 @@ The scripts read these environment variables:
 | -------- | ------ |
 | `EVOAL_HOME` | the release to use, by default the release that contains the script |
 | `EVOAL_SEED` | the seed of the random numbers (`-Bcore:seed`). The same seed gives the same results. |
-| `EVOAL_THREADS` | the number of threads that evaluate candidates in parallel (`-Bcore:evaluation-threads`), see [Running a Search in Parallel](/docs/user/optimisers/#running-a-search-in-parallel) |
+| `EVOAL_THREADS` | the number of threads that evaluate candidates in parallel or run other parallel work, such as the split `'kennard-stone-split'` of a generator (`-Bcore:evaluation-threads`), see [Running a Search in Parallel](/docs/user/optimisers/#running-a-search-in-parallel) |
 | `EVOAL_LOGGING` | the logging level `TRACE`, `DEBUG`, `INFO`, `WARN` (also `WARNING`), `ERROR` or `OFF`, in any case (`-Bcore:logging`). An empty value is the default `ERROR`. |
 | `EVOAL_DEBUG` | if set, Java waits for a debugger on port 1044 before EvoAl starts |
 | `EVOAL_VM` | further options for the Java virtual machine, separated by spaces |
