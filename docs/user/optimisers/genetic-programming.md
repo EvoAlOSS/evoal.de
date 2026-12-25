@@ -14,7 +14,9 @@ the functions, the terminal `variable`, the problem data `'symbolic-regression'`
 function and a check. The search itself is the one of every model search space:
 
 * `'random-population'` builds the initial trees with `grow`, `full` or
-  `'ramped-half-and-half'` (see [Optimisers](/docs/user/optimisers/#random-initial-population-deevoaloptimisationcore)),
+  `'ramped-half-and-half'` (see [Optimisers](/docs/user/optimisers/#random-initial-population-deevoaloptimisationcore)).
+  The root of a grown tree is a function, as in Koza (1990), so no initial tree is a single
+  terminal,
 * the evolutionary algorithm changes them with the operators of a `'model-chromosome'`:
   `'subtree-crossover'`, `'subtree-mutation'` and the value mutations of the constants (see
   [Evolutionary Algorithm](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome)),
@@ -45,7 +47,7 @@ The module `de.evoal.optimisation.gp.genetic-programming` declares the functions
 | DL type | Value |
 |---|---|
 | `plus`, `minus`, `multiply` | `left + right`, `left - right`, `left * right` |
-| `'protected-division'` | `left / right`, 1 if `right` is 0 |
+| `'protected-division'` | `left / right`, 1 if `right` is 0 (Poli, Langdon and McPhee 2008, sec. 3.2.1, p. 22) |
 | `'protected-square-root'` | the square root of `\|operand\|` (Koza 1990) |
 | `'protected-power'` | `\|left\|^right`, 1 if the result is not finite |
 | `variable` | the value of the input that its `'input'` names |
@@ -80,19 +82,24 @@ carries `@AttributeName { 'problem-data' := "inputs"; }`, so the builder draws i
 the attributes of the type of the `inputs` (see
 [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)),
 and `'subtree-mutation'` and `'random-reset-mutation'` change it. The name is a string,
-since it names an attribute of a type. There are no subtypes of `variable`: a type such as
-`type x extends variable {}` is rejected with the hint to declare the inputs as attributes of the
-type of the `inputs`.
+since it names an attribute of a type. There are no subtypes of `variable`: the language (`evoal-lang`, the editor and every run)
+reports a type such as `type x extends variable {}` in the DL file that declares it, with the hint
+to declare the inputs as attributes of the type of the `inputs`.
 
 A terminal is drawn as in Koza (1990) and Poli, Langdon and McPhee (2008, Algorithm 2.1), which
 count every variable as a terminal of its own: without `'subtype-weights'`, the builder counts
 `variable` once per input, so a terminal is a variable with the probability n/(n+k) for n
 inputs and k constant types. With one input, all terminals are equally likely.
 
-A constant type has exactly one real attribute `'value'` with its boundaries and scale. A
-constant is an ephemeral random constant: its value is drawn when the tree is built and then
-changed only by mutations (`'gaussian-mutation'`, `'random-reset-mutation'`), and a fixed
-constant has equal boundaries. A tree may contain every concrete subtype of `'expression'` of
+A constant type has exactly one real attribute `'value'` with its scale and both boundaries,
+`@LowerBoundary` and `@UpperBoundary`. The language reports in the DL file that declares it a
+constant type without exactly one real `'value'`, declared or inherited, and a `'value'` that lacks
+a boundary, since the builder would draw its values from the whole range of real. The value of a
+constant is drawn when the tree or a new subtree is built, an ephemeral random constant (Poli,
+Langdon and McPhee 2008, sec. 3.1, p. 20). The Field Guide keeps it fixed for the rest of the run.
+EvoAl's value mutations (`'gaussian-mutation'`, `'random-reset-mutation'`) can change it, as the
+Gaussian mutation of constants of Schoenauer et al. (1996) does (Poli, Langdon and McPhee 2008,
+sec. 5.2.2, p. 43). A fixed constant, e.g. pi, has equal boundaries. A tree may contain every concrete subtype of `'expression'` of
 the loaded modules. `'expression'` is written in quotes because `expression` is a keyword.
 
 The builder takes the types in the order of their qualified names and draws a place in that
@@ -163,16 +170,19 @@ an input, if a row has no value of a column, or if the table has no row.
 ```
 
 * `function`: the searched expression.
-* `error`: the numeric objective that gets the error.
+* `error`: the real objective data that gets the error.
 * `measure`: `'regression-error.sum-of-absolute-errors'` or `'regression-error.mean-squared-error'`.
 
 The fitness cases come from the problem data. The function can also be the function of the
 problem (`map with 'symbolic-regression-fitness' { ... }`), and the algorithm then uses
 `'problem-function' {}`.
 
-When the configuration is loaded, the function checks that the problem gives
-`'symbolic-regression'`, that every subtype of `'expression'` is a function, `variable` or a
-constant and that every constant type has one real `'value'`. A prediction that is not finite
+Before the run, the language checks that the `function` is structured data whose type extends
+`'expression'` and that the `error` is real data, since an integer error would stop the run at the
+first error that is not a whole number. When the configuration is loaded, the function checks
+that the problem gives `'symbolic-regression'` and that every subtype of `'expression'` is a
+function, `variable` or a constant. A candidate without an expression stops the run with an error
+that names the `function`. A prediction that is not finite
 gives an error that is not finite, which ranks worst when the error is minimised.
 
 ## Check `'uses-variable'`
@@ -182,7 +192,8 @@ fails a new candidate whose expression uses fewer than `count` different inputs,
 expression. It counts the different values of `'input'` of the variables of the expression. A
 `count` above the number of inputs stops the run at its start, since no expression could pass.
 Its reactions are `warn`, `replace` and `resample`. A `'random-population'` as
-`'replacement-source'` needs a `method`, e.g. the one of the `'initialisation'`.
+`'replacement-source'` needs a `method`, e.g. the one of the `'initialisation'`. The language
+checks before the run that `model` is structured data whose type extends `'expression'`.
 
 ## Readable formulas
 
@@ -222,7 +233,7 @@ The template prints an expression infix with parentheses:
 
 A variable is written in the tree as `{"type": "de.evoal.optimisation.gp.genetic-programming.variable", "values": {"input": "x0"}}`.
 Every candidate of `iteration-<n>.json` then has its formula in `texts`, e.g.
-`((x0 * (x0 * (x0 + (x0 + x0)))) + (x0 * (x0 * (x0 + 15.663105310722987))))`. `plus`, `minus` and `multiply` are
+`(32.44493290334067 * (49.17922195877084 * x0))`. `plus`, `minus` and `multiply` are
 written as `+`, `-` and `*`. The protected operators have no common infix notation. The
 protected division is written `%`, as GP often writes it (Poli, Langdon and McPhee 2008, sec.
 3.2.1), although `%` is the remainder in most programming languages. The protected square root
@@ -236,10 +247,12 @@ The example
 [genetic-programming](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.gp/src/main/examples/genetic-programming)
 searches an expression for the fitness cases of `y = 5 x^3 + 42` on `x0 = -1000, -998, ..., 1000`
 with the evolutionary algorithm, and its README explains the configuration. With the seed 42,
-the best candidate of the last generation is the formula above, i.e. 4 x0^3 + 15.66 x0^2: 20
+the best candidate of the last generation is the straight line 2670851.59 x0 + 16620.73: 20
 generations are too few to find the formula. The
 [README of the plugin](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.gp)
 gives the details and the literature: Koza 1990 (technical report STAN-CS-90-1314, Stanford
 University), Koza 1992 (ISBN 0-262-11170-5), Poli, Langdon and McPhee 2008, *A Field Guide to
-Genetic Programming* (ISBN 978-1-4092-0073-4), and Montana 1995,
-https://doi.org/10.1162/evco.1995.3.2.199.
+Genetic Programming* (ISBN 978-1-4092-0073-4), Montana 1995,
+https://doi.org/10.1162/evco.1995.3.2.199, and Schoenauer, Sebag, Jouve, Lamy and Maitournam
+1996, *Evolutionary Identification of Macro-Mechanical Models*, in *Advances in Genetic
+Programming*, https://doi.org/10.7551/mitpress/1109.003.0030.
