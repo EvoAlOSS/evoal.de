@@ -91,19 +91,21 @@ operators change the models:
 
 | Operator | Change |
 |---|---|
-| `subtree-crossover` | the two children exchange a subtree of every model; each subtree fits the place of the other (strongly typed genetic programming, Montana 1995, https://doi.org/10.1162/evco.1995.3.2.199), the roots are not exchanged |
-| `subtree-mutation { method := ...; }` | a node, the root included, is replaced by a new random tree of its type, built with `method` |
-| `array-size-mutation { method := ...; }` | an array of every model gets one element more or less within its element counts; `method` builds new objects |
+| `subtree-crossover` | the two children exchange a subtree of every model; each subtree fits the place of the other (strongly typed genetic programming, Montana 1995, https://doi.org/10.1162/evco.1995.3.2.199). Every node may be exchanged, the roots included (Koza 1990, sec. 3.5.2, p. 13), and the exchange of the two roots gives copies of the parents |
+| `subtree-mutation { method := ...; }` | a node, the root included, is replaced by a new random tree of its type, built with `method`. The depth limit of `method` counts from the root of the new tree and its `'maximum-size'` limits the new tree alone (Koza 1990, sec. 7.1, p. 99) |
+| `array-size-mutation { method := ...; }` | an array of every model gets one element more or less within its element counts. `method` builds new objects, its limits counting from the new object as in `subtree-mutation` |
 | `array-reorder-mutation` | two elements of an array of every model are exchanged |
 
-The structural mutations change every model once and have no `'gene-probability'`. The
-operators keep no size or depth limit: the candidate checks `'maximum-size'` and
-`'maximum-depth'` test the new candidates and can repair them (see
+The structural mutations change every model once and have no `'gene-probability'`. If no class
+of a place fits the limits of the `method`, the new tree is a single object of one of the smallest
+classes, drawn by the weights. The operators keep no size or depth limit of the whole model: the
+candidate checks `'maximum-size'` and `'maximum-depth'` test the new candidates and can repair them (see
 [Candidate Checks](/docs/user/dsl/optimisation-language/#candidate-checks)). The operators also
 often create a model that already exists, which `'duplicate-check'` finds (see
 [Duplicates](/docs/user/dsl/optimisation-language/#duplicates)).
 
-The `'nesting-limits'` of a `method` also count the objects above the new tree. `subtree-mutation`
+Unlike its depth and size limits, the `'nesting-limits'` of a `method` also count the objects above
+the new tree. `subtree-mutation`
 chooses a node only if its place can take a tree within the limits. An array that can take no further
 object within them only loses one in `array-size-mutation`, and it is not chosen at its smallest
 element count. `subtree-crossover` has no `method` and can exceed the limits, so a configuration with
