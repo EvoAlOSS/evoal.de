@@ -868,6 +868,10 @@ end;
 The `model-prediction` component applies the trained model to the input dimensions and writes
 the predicted values to the output dimensions.
 
+The model runs the steps of predicting once per prediction, so a `writer` cannot be one of them,
+neither directly nor in `pipeline 'preparation'`: it would close its file after the first
+prediction. The editor, `evoal-lang check` and every run report such a `writer`.
+
 ## Testing
 
 The `specify testing` block assesses the trained model on the test data of the learning task

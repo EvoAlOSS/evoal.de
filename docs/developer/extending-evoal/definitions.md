@@ -40,6 +40,12 @@ implements `ModelToText` and turns the root object of the model into a text in `
 [Readable Texts of Models](/docs/user/dsl/optimisation-language/#readable-texts-of-models)),
 or `'algorithm'` for an optimisation algorithm (see [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/)).
 Its documentation comments describe the component for the users.
+A type cannot extend a final type, e.g. `variable` of genetic programming or the tree method
+`grow`, which the Java code knows by their exact names, and no configuration can write an
+instance of a type with the annotation `@Internal {}`, e.g. `'limit'`, which only EvoAl creates
+(see [Structured types](/docs/user/dsl/definition-language/#structured-types)). Declare a type of
+the plugin as `final type` if its Java code looks for the type by its exact name, so that a subtype
+is reported in the DL file instead of failing during the run.
 
 ```text
 import "definitions" from 'de.evoal.optimisation.core';
@@ -115,6 +121,10 @@ public class SumOfSquares extends OptimisationFunctionImpl {
   the function draw different numbers. The
   [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#thread-safe-optimisation-functions)
   lists the rules.
+* A benchmark of the generator (a type that extends `benchmark` of `de.evoal.pipeline.benchmarks`)
+  is a pipeline component with `isThreadSafe()` of its own (default `false`). A
+  `'benchmark-function'` is evaluated in parallel only if all its benchmarks return `true`, so a
+  benchmark of a plugin without an `isThreadSafe` override is evaluated sequentially.
 * An optional attribute without a default that is not set has no value: `lookup` gives `null`
   and logs a warning. Test it with `eIsSet` before `lookup` to avoid the warning, and use
   `lookupRequired` for a value that the component cannot do without: it stops with a message

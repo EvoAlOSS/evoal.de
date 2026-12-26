@@ -78,8 +78,8 @@ The modules `releng.jacoco` and `releng.regressions` (not shown in the overview)
 The module `core.arff` contains code to support the Weka ARFF format for datasets.
 
 ### generator.main
-The module `generator.main` implements a data generation framework based on benchmark functions typically used in the optimisation domain. Therefore, it uses the [Generator DSL](/docs/user/dsl/generator-language/).
-Additionally, the benchmark functions can be used as fitness functions in the optimisation use-case.
+The module `generator.main` runs the pipelines of the [Generator DSL](/docs/user/dsl/generator-language/): it generates, reads, filters and writes data with pipelines of steps, e.g. data drawn from distributions, sequences or the values of a function.
+The benchmark functions of the optimisation domain, e.g. `ackley` or `zdt1`, are some of these steps, and the `'benchmark-function'` makes them the optimisation function of a search.
 
 ### optimisation.api
 The module `optimisation.api` provides the core concepts that are common to all optimisation algorithms, such as fitness functions, initial population providers, and so on.

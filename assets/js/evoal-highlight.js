@@ -10,8 +10,8 @@
     'module', 'import', 'from', 'specify', 'problem', 'search', 'for', 'map', 'with', 'and',
     'minimise', 'maximise', 'given', 'configure', 'document', 'data', 'constraints', 'value',
     'quotient', 'cardinal', 'interval', 'ordinal', 'nominal', 'real', 'integer', 'boolean',
-    'string', 'array', 'type', 'extends', 'abstract', 'instance', 'of', 'true', 'false',
-    'const', 'enum', 'void', 'literal', 'expression'
+    'string', 'array', 'type', 'extends', 'abstract', 'final', 'instance', 'of', 'true',
+    'false', 'const', 'enum', 'void', 'literal', 'expression'
   ];
   var TOKEN = new RegExp(
     '(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)' +          // 1: comment
