@@ -82,9 +82,12 @@ carries `@AttributeName { 'problem-data' := "inputs"; }`, so the builder draws i
 the attributes of the type of the `inputs` (see
 [Attribute Names from the Problem Data](/docs/user/optimisers/#attribute-names-from-the-problem-data)),
 and `'subtree-mutation'` and `'random-reset-mutation'` change it. The name is a string,
-since it names an attribute of a type. There are no subtypes of `variable`: the language (`evoal-lang`, the editor and every run)
-reports a type such as `type x extends variable {}` in the DL file that declares it, with the hint
-to declare the inputs as attributes of the type of the `inputs`.
+since it names an attribute of a type. `variable` is a
+[final type](/docs/user/dsl/definition-language/#structured-types), so it has no subtypes: the
+language (`evoal-lang`, the editor and every run) reports a type such as
+`type x extends variable {}` at its `extends` in the DL file that declares it, with the hint to
+declare the inputs as attributes of the type of the `inputs`. The functions are final as well,
+since the evaluator knows them by their names.
 
 A terminal is drawn as in Koza (1990) and Poli, Langdon and McPhee (2008, Algorithm 2.1), which
 count every variable as a terminal of its own: without `'subtype-weights'`, the builder counts

@@ -102,7 +102,10 @@ component 'some-component' {
 ```
 
 The following components are shown in the examples. Note that available components depend on
-which definition files you have imported.
+which definition files you have imported. The source `empty`, with which every `write` starts, and
+the step `'limit'` of `write ... with n samples` are internal (`@Internal`, see
+[Structured types](/docs/user/dsl/definition-language/#structured-types)): only EvoAl creates them,
+and a file cannot use them as a component.
 
 ### Generating Data from a Statistical Distribution
 
@@ -131,7 +134,9 @@ step {
 
 Each of the following distributions gives one value per sample. They all have a quantile function,
 so they can also be the marginals of a copula (see below). EvoAl checks their parameters when it
-loads the file: a σ of 0, or a mode outside [a, b], stops the run before it starts.
+loads the file: a σ of 0, a `'lower'` that is not below `'upper'` or a mode outside [a, b] stops the
+run before it starts. A parameter that the call of a function computes is checked once more when the
+pipeline starts.
 
 | Distribution | Parameters | Values | Typical use |
 |---|---|---|---|
@@ -272,8 +277,10 @@ step {
     other marginals.
 - `points` is `random-points` or a low-discrepancy sequence on the unit cube (every `lower` 0,
   every `upper` 1), one dimension per output. Use `random-shift` with a Sobol' sequence: its
-  first unrandomised point (0, 0) would map to −∞ for a normal marginal, which stops EvoAl with an
-  error.
+  first unrandomised point is the origin (0, 0), whose normal scores are infinite. EvoAl reports a
+  `gaussian-copula` over a `sobol-sequence` with `no-randomisation` when it loads the file. With
+  the `independence-copula`, the coordinate 0 gives the lower bound of a bounded marginal and −∞
+  for a marginal without lower bound, e.g. a normal one, which stops EvoAl with an error.
 
 The example `generator-gaussian-copula` couples a normal and a log-normal value with R = 0.8.
 Pearson's coefficient of the data is 0.754 (theory 0.751), Spearman's 0.789 (theory 0.786).
@@ -294,23 +301,49 @@ step {
 ```
 
 The benchmarks of `de.evoal.pipeline.benchmarks` are `ackley`, `forrester`, `rastrigin`,
-`rosenbrock`, `weighted-sphere`, `zdt1`, and `zdt2`. `zdt1` (Zitzler, Deb, and Thiele 2000) has two
-objectives: it reads n >= 2 variables in [0, 1] and writes two values, `f_1 = x_1` and
-`f_2 = g * (1 - sqrt(f_1 / g))` with `g = 1 + 9 / (n - 1) * (x_2 + ... + x_n)`. Its Pareto front
-is `f_2 = 1 - sqrt(f_1)`, which is convex. `zdt2` is the same with `f_2 = g * (1 - (f_1 / g)^2)`.
-Its Pareto front `f_2 = 1 - f_1^2` is not convex, so a weighted sum of both objectives only finds
-its two end points. `forrester` (Forrester, Sóbester, and Keane 2008), a one-dimensional
-test function of surrogate modelling, reads one variable x in [0, 1] and writes
-`f(x) = (6x - 2)^2 * sin(12x - 4)`; its global minimum is `f(0.7572) = -6.0207`. The example
-`surrogate.adaption-training` generates its training data with it.
+`rosenbrock`, `weighted-sphere`, `zdt1`, and `zdt2`. A benchmark reads its variables x_1, ..., x_n
+and writes its values. EvoAl reports a benchmark that reads or writes another number of data than
+its formula needs when it loads the file, in a step and as the benchmark function of a search.
+
+- `ackley` reads n >= 1 variables and writes
+  `f = -a * exp(-b * sqrt((x_1^2 + ... + x_n^2) / n)) - exp((cos(c * x_1) + ... + cos(c * x_n)) / n) + a + e`
+  with the attributes `'a'`, `b` and `'c'`, whose defaults are the usual values 20, 0.2 and 2π.
+  Its global minimum is `f(0, ..., 0) = 0` if a > 0 and b > 0. Ackley (1987) gives it for two
+  variables, the n-dimensional form is the one of Bäck and Schwefel (1993).
+- `rastrigin` reads n >= 1 variables and writes
+  `f = a * n + (x_1^2 - a * cos(2π * x_1)) + ... + (x_n^2 - a * cos(2π * x_n))` with the attribute
+  `'a'`, whose default is the usual value 10. Its global minimum is `f(0, ..., 0) = 0` if a >= 0.
+  Rastrigin (1974) gives it for two variables (after Törn and Žilinskas 1989), the n-dimensional
+  form is the one of Mühlenbein, Schomisch, and Born (1991).
+- `rosenbrock` reads n >= 2 variables and writes the chained form
+  `f = 100 * (x_2 - x_1^2)^2 + (1 - x_1)^2 + ... + 100 * (x_n - x_{n-1}^2)^2 + (1 - x_{n-1})^2`
+  (variant B of Kok and Sandrock 2009), not the sum of n/2 independent pairs. Rosenbrock (1960) gives
+  it for two variables. Its global minimum is `f(1, ..., 1) = 0`. A second, local minimum is found
+  numerically for 4 <= n <= 30 (Shang and Qiu 2006) and up to n = 100 (Kok and Sandrock 2009), for
+  n = 4 near (-0.78, 0.61, 0.38, 0.15), for large n near (-1, 1, ..., 1).
+- `weighted-sphere` reads n >= 1 variables and writes `f = 1 * x_1^2 + 2 * x_2^2 + ... + n * x_n^2`.
+  Its global minimum is `f(0, ..., 0) = 0`. The literature also calls it "sum squares function"
+  (Jamil and Yang 2013, function 143) or "axis parallel hyper-ellipsoid function" (Pohlheim,
+  GEATbx 3.8, function 1a, which names "weighted sphere model" as another name).
+- `zdt1` (Zitzler, Deb, and Thiele 2000) has two objectives: it reads n >= 2 variables in [0, 1]
+  and writes two values, `f_1 = x_1` and `f_2 = g * (1 - sqrt(f_1 / g))` with
+  `g = 1 + 9 / (n - 1) * (x_2 + ... + x_n)`. Its Pareto front is `f_2 = 1 - sqrt(f_1)`, which is
+  convex.
+- `zdt2` is the same with `f_2 = g * (1 - (f_1 / g)^2)`. Its Pareto front `f_2 = 1 - f_1^2` is not
+  convex, so a weighted sum of both objectives only finds its two end points.
+- `forrester` (Forrester, Sóbester, and Keane 2008), a one-dimensional test function of surrogate
+  modelling, reads one variable x in [0, 1] and writes `f(x) = (6x - 2)^2 * sin(12x - 4)`. Its
+  global minimum is `f(0.7572) = -6.0207`. The example `surrogate.adaption-training` generates its
+  training data with it.
 
 ### Sequences
 
 `'sequence-generator'` of `de.evoal.pipeline.sequences` generates data that depends on the
 previous row, e.g. a time series. Every `'expression-based-sequence'` writes one `variable`: the
 first row gets its `initial` value (default 0.0), every further row the value of its
-`'expression'` on the values so far. The sequences are evaluated in their order, so a sequence
-sees the new value of the sequences before it:
+`'expression'` on the values so far. The sequences advance in the order of `sequences`, whatever
+the order of `writes`, so a sequence sees the new values of the sequences before it and the old
+values of those after it:
 
 ```text
 step {
@@ -325,15 +358,21 @@ step {
 }
 ```
 
-The rows are (1, 1), (2, 84), (3, 126), and so on. The step writes every sequence; its `writes`
-lists their variables. The example `generator-timeseries` of the plugin generator.main writes 25
-rows.
+The rows are (1, 1), (2, 84), (3, 126), and so on. Every data that the step writes has exactly one
+sequence, and the step writes the `variable` of every sequence, which is real or integer data. An
+`'expression'` can only name the data of the sequences of its own step, since only their values are
+known to it. EvoAl reports written data without a sequence, two sequences of one data, a sequence
+of data that the step does not write and an expression over other data when it loads the file. The
+example `generator-timeseries` of the plugin generator.main writes 25 rows.
+
+Before EvoAl 2027.4.0, the sequences advanced in the order of the written data.
 
 ### Adding Noise
 
-The `noise-data` component adds noise sampled from a statistical distribution to existing data
+The `noise-data` component adds noise sampled from statistical distributions to existing data
 dimensions. This is useful for simulating experimental data or testing the robustness of machine
-learning models. You provide one distribution per dimension listed in the `reads` clause:
+learning models. It adds the i-th value of its distributions to the i-th data of `reads` and writes
+the sum into the i-th data of `writes`:
 
 ```text
 step {
@@ -351,8 +390,19 @@ step {
 }
 ```
 
-Note that the same dimension can appear in both `reads` and `writes`, meaning the noise is
-applied in place.
+Reading and writing the same data, as above, adds the noise in place. Writing other data, e.g.
+`reads [data 'y:0']; writes [data 'noisy y:0'];`, keeps the read data and writes a noisy copy. The
+step reads all values before it writes the first, so
+`reads [data 'a', data 'b']; writes [data 'b', data 'a'];` swaps the two values and adds the noise.
+
+The step reads as many different data as it writes, all of them real data. Together, its
+distributions give one value per written data, e.g. one `normal-distribution` per data or one
+`multivariate-normal-distribution` for all of them. A distribution of the literals of an enum
+cannot give noise, also not as a marginal of a copula. EvoAl checks all this when it loads the
+file.
+
+Before EvoAl 2027.4.0, `noise-data` added its noise to the data of `writes` and did not use
+`reads`.
 
 The steps that calculate (`noise-data`, `constants`, `sequence-generator` and the benchmarks) need
 numbers. EvoAl stops at start-up if one of them reads or writes data of an
@@ -397,6 +447,12 @@ step {
   reads [data 'x:0', data 'y:0'];
 }
 ```
+
+A `writer` without `reads` is an error. The writer writes each row and closes its file when the
+stream of rows has ended. If the run fails, the file keeps the rows written before, and EvoAl logs
+a warning with the file and their number. A trained model runs the steps of predicting once per
+prediction, so a `writer` cannot be one of them (see
+[Predicting](/docs/user/dsl/machine-learning-language/#predicting)).
 
 In contrast, `write ... from executing` in [the `begin`/`end` block](#the-beginend-block) writes all
 data that the steps of the module read or write. Use a `writer` in a pipeline that `execute` runs if
@@ -585,6 +641,11 @@ step logs how many passed rows violated each constraint) and `stop` (EvoAl stops
 the violated constraint). If a row violates several constraints, `stop` takes precedence over
 `drop`, and `drop` over `keep`.
 
+A read number without a value, e.g. an empty cell of a file that a `reader` reads, passes its
+annotations and every constraint that uses it, as a row without an object passes the checks of its
+type (see below). At the end, the step logs one warning with the number of rows that it passed with
+such a number.
+
 For structured data (`data 'r' of instance T`), the step checks the annotations of `T` and of its
 supertypes on the object of the row, e.g. a `@MultiVariateConstraint` with `self` as the object,
 and the annotations of the attributes of `T` on their values, e.g. `@LowerBoundary`. It goes
@@ -665,11 +726,12 @@ constant outside is rejected when the file is loaded, and an expression of data 
 ## Sinks and Pipeline Values
 
 A **sink** is a step that acts when the stream of rows has ended, e.g., to estimate values from
-all rows or to write a file. A sink passes the rows on unchanged, so several sinks can follow each
-other; they act in the order of the pipeline. Sinks can publish **pipeline values** under a name
-(`result := "…"`) that later sinks read by that name. A pipeline value is plain data (lists, maps
-with camelCase keys, strings, numbers and booleans). A name may be set once per execution of a
-pipeline; a later execution replaces the value.
+all rows or to write a file. A sink may also act on each row, as the `writer` does, which writes
+each row and closes its file when the stream has ended. A sink passes the rows on unchanged, so
+several sinks can follow each other, and they act in the order of the pipeline. Sinks can publish
+**pipeline values** under a name (`result := "…"`) that later sinks read by that name. A pipeline
+value is plain data (lists, maps with camelCase keys, strings, numbers and booleans). A name may be
+set once per execution of a pipeline, and a later execution replaces the value.
 
 ### Estimating Correlations
 
@@ -784,8 +846,8 @@ begin
 end
 ```
 
-The output file format is determined by the file extension. The examples show both `.csv` and
-`.json` as supported formats. The sample count counts the rows that passed the filters of the
+The output file format is determined by the file extension: `.csv`, `.json` or `.arff`, as for the
+[`writer`](#writing-to-a-file). The sample count counts the rows that passed the filters of the
 pipelines (see [Filtering Rows](#filtering-rows)). The pipelines of `executing [...]` run one after
 the other on every row, so a pipeline can hold only a filter and be combined with others, e.g.
 `executing ['grid', 'training-region', 'function']`.

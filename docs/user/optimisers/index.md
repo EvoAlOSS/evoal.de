@@ -76,7 +76,9 @@ a search gives the same output with 1 or 64 threads. Random search, the evolutio
 algorithm (also with genetic programming), particle swarm optimisation and CMA-ES evaluate
 in parallel, local search evaluates one neighbour after the other. Several samples of a
 noisy evaluation are evaluated in parallel as well. Optimisation functions that are not
-thread-safe are evaluated one after the other. A surrogate is thread-safe if its prediction
+thread-safe are evaluated one after the other. A `'benchmark-function'` is thread-safe if
+every one of its benchmarks is: the benchmarks of EvoAl are, a benchmark of a plugin only if its
+class says so. A surrogate is thread-safe if its prediction
 pipeline is: every model of EvoAl, the preparation steps with fitted parameters and
 `'model-prediction'` are thread-safe. A surrogate whose predicting use case contains another
 step is evaluated one after the other. Details are in the [README of `de.evoal.optimisation.api`](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/plugins/de.evoal.optimisation.api/README.md#parallel-evaluation).

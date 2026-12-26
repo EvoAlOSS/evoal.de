@@ -117,6 +117,17 @@ In the example, the type `circle` extends the `shape`.
 This means the circle inherits all attributes of `shape` and adds the `circumference` attribute.
 In this case, the default value is more complex and uses the constant `'π'` from module `de.evoal.core.math`.
 
+A final type cannot be extended, e.g. `final type circle extends shape { … }`.
+EvoAl reports a type that extends a final type at its `extends`, in the DL file that declares it.
+A final type may extend another type.
+The types that EvoAl knows by their exact names are final, e.g. `variable` of [genetic programming](/docs/user/optimisers/genetic-programming/) and the tree methods `grow` and `full`, since a subtype of them would not work as one.
+`final` stands after `abstract`, and a type that is `abstract final` is an error, since it could have no instance.
+`final` is a keyword of the Definition Language only.
+Before EvoAl 2027.4.0, it was a name.
+
+The annotation `@Internal {}` of `de.evoal.core.constraints` is the counterpart for instances: only EvoAl creates the instances of an internal type, and no DSL file can write an instance of it or of a type that extends it.
+An example is the step `'limit'`, which the generator adds for `write ... with n samples`.
+
 An attribute of type `instance shape` accepts an instance of `shape` or of a type that extends it, e.g. `circle {}`.
 The instance is part of the instance that holds it: an attribute `instance T` or `array instance T` is a containment, so a configuration or a model is a tree of instances.
 Likewise, an attribute of type `enum E` accepts only the literals of the enum `E`, and an `array` attribute applies these rules to each element.
@@ -176,6 +187,7 @@ before the run starts, and some of them also on values of a run (see
 | `@Requires { selection := path "…"; }` | a type | the path selects at least one object |
 | `@Excludes { selection := path "…"; }` | a type | the path selects nothing |
 | `@RequiresFitnessComponents { minimum := n; maximum := m; }` | a type | the fitness has at least `n` (default 1) and at most `m` (no limit if not set) components; checked when the run builds its fitness pipeline, see below |
+| `@Internal {}` | a type | no DSL file writes an instance of the type or of a type that extends it, since only EvoAl creates them (see [Structured types](#structured-types)) |
 
 The annotations on a type are checked for every instance of the type and of its subtypes. The
 requirement annotations state what a component needs from the data it works on or from the
@@ -249,7 +261,7 @@ annotations of `T` and of its attributes.
 | `@LowerBoundary`, `@UpperBoundary` | yes | yes, a number or every element of an array, also of the inner arrays of an array of arrays |
 | `@MinimumNumberOfElements`, `@MaximumNumberOfElements` | yes | yes |
 | `@MultiVariateConstraint` | yes | yes, with `self` as the object of the run, but without path expressions and function calls such as `count`, `exists`, `min` and `max`, which need the configuration tree. An array of arrays reads as nested lists, e.g. `self.'cells' = [[1.0, 2.0], [3.0]]` |
-| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData`, `@FitsRepresentation`, `@Requires`, `@Excludes` | yes | no |
+| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData`, `@FitsRepresentation`, `@Requires`, `@Excludes`, `@Internal` | yes | no |
 | `@RequiresFitnessComponents` | when the run builds its fitness pipeline | no |
 | `@Scale`, `@Literature` | no check | no check |
 
