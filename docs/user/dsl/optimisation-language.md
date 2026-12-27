@@ -954,7 +954,10 @@ e.g. `'candidate-file'`, are written as in the OL file; the files themselves are
 `setup` of the file holds EvoAl's version, the seed and the number of the run. In an evaluation
 (`heuristic-search-evaluation`), it also holds the position of the run (`repetition`, and `target` with
 target points) and the planned numbers (`numberOfRepetitions` and `numberOfTargets`), so a tool can
-find out whether a run is missing.
+find out whether a run is missing. From EvoAl 2027.4.0 on, `overrides` of `setup` lists the
+[overrides](/docs/user/running-evoal/#overrides-of-the-configuration-file) that the run applied to the
+OL file, in the form of the [record of the run](/docs/user/provenance-of-a-run/#paths-in-the-record),
+and is missing without applied overrides.
 
 `searchSpace` and `optimisationSpace` of the file list the features with their `type`. An
 [enum](/docs/user/dsl/data-definition-language/#enums) has the type `enum` and lists its `literals` in

@@ -198,7 +198,9 @@ final DataDescriptionModule data = LanguageHelper.parse("data.ddl", """
 
 Both resolve all references, also those of imported files, and fail with the file, the line and
 the text of each error. `loadFromFile(path)` reads a file of the file system, whose imports still
-come from the class path.
+come from the class path. `loadFromFile(path, overrides)` reads it after the overrides changed its
+values, as [`core:override`](/docs/user/running-evoal/#overrides-of-the-configuration-file) does for a
+run.
 
 From EvoAl 2027.4.0 on, the helper reads the files with `evoal-lang`, as a run does. It applies all
 checks of a configuration, e.g. of annotations and scales, and the name of the module has to match

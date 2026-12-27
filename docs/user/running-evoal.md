@@ -105,9 +105,19 @@ bash "$EVOAL_HOME/bin/evoal-lang.sh" export search.ol --output exported
 ```
 
 `check` prints the errors and warnings of the files, `export` writes their models into a new or
-empty folder, and `--help` prints how the tool is called. The exit code is 0 without errors, 1
-with errors in the files and 2 for wrong arguments or a failure. It is also 2 if the release has
-no Node.js or no `evoal-lang`, or if its Node.js does not start on the system, e.g. in a package
+empty folder, and `--help` prints how the tool is called. `--override <text>` checks or exports the
+configuration with a changed value, as [`core:override`](#overrides-of-the-configuration-file) of a
+run does, and leaves the file as it is. It can be given several times. `--override-file <file>`
+reads more overrides from a JSON array of strings, e.g. `["/algorithm/'size-of-population' := 40"]`,
+and applies them after those of `--override`, so no override needs quoting for the shell:
+
+```bash
+bash "$EVOAL_HOME/bin/evoal-lang.sh" check search.ol --override "/algorithm/'size-of-population' := 40"
+```
+
+The exit code is 0 without errors, 1 with errors in the files or the overrides and 2 for wrong
+arguments or a failure. An override file that cannot be read or holds no JSON array of strings is a
+wrong argument, and `--override-file` cannot be repeated. It is also 2 if the release has no Node.js or no `evoal-lang`, or if its Node.js does not start on the system, e.g. in a package
 of another platform. On Linux, Node.js needs the library `libatomic1`
 (`apt-get install libatomic1` on Debian and Ubuntu), which minimal systems and container images
 may lack.
@@ -127,7 +137,9 @@ a message on standard error if
 * `-Bcore:main` is missing or names an application that is not installed. The message lists
   the installed applications. The scripts set it themselves.
 
-A parameter given twice keeps its last value. The scripts pass the parameters of the
+A parameter given twice keeps its last value, except `core:override`, which can be given several
+times (see [Overrides of the configuration file](#overrides-of-the-configuration-file)). The help
+marks such a parameter as "(repeatable)". The scripts pass the parameters of the
 environment variables and of their file arguments after the EvoAl parameters, so these win
 over an EvoAl parameter of the same name.
 
@@ -136,7 +148,54 @@ over an EvoAl parameter of the same name.
 | 0 | the run succeeded |
 | 1 | the application failed, e.g. because a file cannot be read, and the log names the application. A script also ends with 1 if its arguments do not match its usage, which it prints. From EvoAl 2027.4.0 on, a run also ends with 1 if the release has no Node.js or no `evoal-lang`, or if its Node.js does not run on the system, e.g. in a package of another platform or on a Linux without `libatomic1`, or if `evoal-lang` itself fails. The message is that of `evoal-lang.sh` or of the failure. |
 | 2 | a parameter is wrong, see above |
-| 3 | a configuration file has errors, which EvoAl prints (see [Checking files without a run](#checking-files-without-a-run)) |
+| 3 | a configuration file or an override has errors, which EvoAl prints (see [Checking files without a run](#checking-files-without-a-run)) |
+
+## Overrides of the configuration file
+
+From EvoAl 2027.4.0 on, the parameter `core:override` changes a value of the configuration file of
+a run for this run only, without a copy of the file, e.g. for a series of runs with other budgets:
+
+```bash
+bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output/budget-150 \
+    "-Bcore:override=/algorithm/'stopping-criteria'[evaluation-budget]/'maximum-evaluations' := 150"
+```
+
+An override has one of three forms:
+
+| Override | Effect |
+| -------- | ------ |
+| `<path> := <expression>` | sets the value that the path selects. If the instance does not set the attribute, also one with a default, it adds the attribute. |
+| `<path> += <expression>` | appends one element to an array. If the instance does not set the attribute, it adds `'<name>' := [<expression>];`, if the attribute is optional, required without a default or has the default `[]`. |
+| `<path> -= <filters>` | removes the one element of the array that the filters select, e.g. `-= [2]` for the second element or `-= [iteration-count]` for the element of the type `'iteration-count'`. Without its last element the array is `[]`. `-=` never unsets an attribute. |
+
+* The path is a [path expression](/docs/user/dsl/definition-language/#path-expressions) without
+  `path "…"`, starting at the module of the file, e.g. `/algorithm/'size-of-population'`. It has to
+  select exactly one place, else the message lists the places it found. The places that the file
+  writes count first, an attribute that an instance does not set only if no written place matches.
+  `*` and `//` walk only what the file writes.
+* A value in a constant, in the default of a DL attribute or in an imported file is no target, and
+  the message says what to set instead. A `document` or a `given` that a block leaves out is added
+  with its keyword.
+* A step of a pipeline is no value: an override cannot replace, add or remove one, but it can change
+  a value inside a step.
+* The overrides apply in the order of the command line, each to the result of the ones before it.
+  Every check of the configuration then runs on the result. The file itself stays as it is.
+* Only the configuration file of the run gets the overrides, not the files that it imports. The
+  search, the evaluation of a search, the training and the pipeline apply them.
+  `evoal-arff-to-ddl.sh`, which reads no configuration file, stops with exit code 3 if overrides are
+  given.
+* An override that cannot be applied is an error of the configuration (exit code 3). Its message, and
+  every message at a place that an override wrote, names the override with its line and column in
+  the text of the override, e.g.
+  `search.ol (override 1):1:12: error: The path "/algorithm/unknown" selects no place: …`.
+* A search writes its results into a folder named after the OL file, so give each variant an output
+  folder of its own, e.g. `output/budget-150`. Otherwise the next run replaces them.
+* An override is one argument: always quote it in the shell. Inside double quotes, write a `"` of a
+  string as `\"`.
+* The [record of the run](/docs/user/provenance-of-a-run/) lists the overrides that the run applied.
+
+The [`stopping-criteria` example](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.api/src/main/examples/stopping-criteria)
+runs its search a second time with an override (`02-run-with-override.sh`).
 
 ## Settings of a run
 

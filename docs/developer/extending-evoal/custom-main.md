@@ -63,3 +63,31 @@ Declare every key that your application reads from the command line this way. Ev
 the command line only `core:main` and the keys of the `@Commandline` fields of the installed
 plugins. Any other key ends EvoAl with exit code 2 before the application starts, and the
 message proposes the closest known keys, e.g. `my:output-file` for `-Bmy:output-fil=data.csv`.
+
+A parameter that can be given several times is declared with `repeatable = true`. Its entry is then
+the list of its values in the order of the command line, and the help prints "(repeatable)" after its
+doc. Every other key keeps its last value.
+
+## Overrides of the configuration file
+
+From EvoAl 2027.4.0 on, `core:override` changes values of the configuration file of an application
+(see [Running EvoAl](/docs/user/running-evoal/#overrides-of-the-configuration-file)). The entry point
+of the application passes the overrides with its own configuration file to the loader of the
+language, e.g. `OptimisationModuleLoader` or `GeneratorModuleLoader`:
+
+```java
+final List<String> overrides = Overrides.of(board);
+final GeneratorModule module = loader.load(configurationFile, overrides);
+```
+
+`Overrides.of(board)` gives the overrides in the order of the command line, an empty list if there are
+none. `ModuleLoaderBase.load(file, overrides)` lets `evoal-lang` apply them to the text of the file
+before its checks, so an override that cannot be applied ends EvoAl with exit code 3. A load with
+overrides binds them as applied (`core:applied-overrides`), and the record of the run lists them. Every
+other load, e.g. `load(file)`, gets none, also the files that the configuration imports. A search
+passes them to `SearchRunner.setUp(file, overrides)`.
+
+An application without a configuration file calls `Overrides.rejectIfGiven(board, NAME)` at the start
+of `run`. If the command line gives overrides, it logs
+`<name> applies no overrides, but core:override is given.` and ends EvoAl with exit code 3, so that
+no override is left out without a word.
