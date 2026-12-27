@@ -99,13 +99,22 @@ becomes
 
 ### Running EvoAl from VS Code
 
-The command palette has the commands "Run", "Run Evaluations" and "Set Surrogate Folder" for the file
-of the active editor. They are also in the context menu of a file in the explorer, and "Run" is in
-the status bar. A run uses the search path of the editor and starts in the workspace folder, or in
-the folder of the file if `evoal.search-path.main-file-directory` is on or if no workspace folder
-contains the file. The output channel "EvoAl Output" shows the command, the output while EvoAl works,
-and the exit code at the end. The runs need `bash` and Java, so they do not work in VS Code on Windows
-itself.
+The command palette has "Run" and "Run Evaluations" for the file of the active editor, if it is a
+file on the disk that they run. "Run" runs `.ol`, `.mll` and `.generator` files, "Run Evaluations"
+only `.ol` files. The extension of the file decides, not the language mode of the editor. "Set
+Surrogate Folder" is always in the palette. It asks for a folder and for the file with the training
+data in it, which runs of `.ol` files pass to EvoAl, and it offers only the files of the folder, not
+its subfolders and hidden files. The commands are also in the context menu of a file in the
+explorer, and "Run" is in the status bar. A run uses the search path of the editor and starts in the
+workspace folder, or in the folder of the file if `evoal.search-path.main-file-directory` is on or
+if no workspace folder contains the file. The output channel "EvoAl Output" shows the command, the
+output while EvoAl works, and the exit code at the end. The runs need `bash` and Java, so they do
+not work in VS Code on Windows itself.
+
+Before a run, the extension saves the changed files of EvoAl's languages and checks that
+`evoal.home` is a folder with a readable `bin/paths.env`. If it is not, the run does not start, and
+the message names the folder and the setting. A file that a command does not run gets a message that
+says which files it runs.
 
 ### Building the Extension
 
