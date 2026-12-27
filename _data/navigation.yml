@@ -82,6 +82,8 @@ docs:
           - title: Optimisers
             url: /docs/user/optimisers/
             children:
+              - title: CMA-ES
+                url: /docs/user/optimisers/cma-es/
               - title: Evolutionary Algorithm
                 url: /docs/user/optimisers/evolutionary-algorithm/
               - title: Genetic Programming

@@ -46,7 +46,7 @@ checks cover them as well.
 | --- | --- |
 | [Evolutionary algorithm](/docs/user/optimisers/evolutionary-algorithm/) | Real, integer, bit, Gray-coded and model chromosomes, also mixed in one genotype. SBX, BLX-α, arithmetic, line, uniform and multi-point crossover. Polynomial, Gaussian, creep, bit-flip and random-reset mutation. Tournament, ranking, roulette-wheel, Boltzmann and stochastic universal sampling. (μ + λ) and (μ, λ) replacement with elitism. |
 | NSGA-II | Multi-objective optimisation with non-dominated sorting and crowding distance. |
-| CMA-ES | Full or diagonal covariance, IPOP and BIPOP restarts. |
+| [CMA-ES](/docs/user/optimisers/cma-es/) | Full or diagonal covariance, IPOP and BIPOP restarts. |
 | [Particle swarm optimisation](/docs/user/optimisers/particle-swarm-optimiser/) | Inertia weight, constriction factor, fully informed particle swarm (FIPS), attractive and repulsive PSO (ARPSO), global, ring, wheel and von Neumann topologies, velocity clamping. |
 | Local search | Hill climbing, simulated annealing and threshold accepting with linear, arithmetic, geometric (exponential) and logarithmic cooling. |
 | [Genetic programming](/docs/user/optimisers/genetic-programming/) | Symbolic regression with ramped half-and-half initialisation, subtree crossover and subtree mutation. |

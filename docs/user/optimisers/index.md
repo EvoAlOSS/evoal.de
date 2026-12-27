@@ -5,9 +5,10 @@ permalink: /docs/user/optimisers/
 
 EvoAl supports different optimisers, which are described in this section. While the algorithms work differently, they have common aspects. The following describes these common aspects, while the optimiser-specific aspects are described in the corresponding sub-pages: the
 [Evolutionary Algorithm (EA)](/docs/user/optimisers/evolutionary-algorithm/),
-[Particle Swarm Optimisation (PSO)](/docs/user/optimisers/particle-swarm-optimiser/) and
-[Genetic Programming (GP)](/docs/user/optimisers/genetic-programming/). The configuration of all
-algorithms, including local search, random search and CMA-ES, is described in the section
+[Particle Swarm Optimisation (PSO)](/docs/user/optimisers/particle-swarm-optimiser/),
+[Genetic Programming (GP)](/docs/user/optimisers/genetic-programming/) and the
+[Covariance Matrix Adaptation Evolution Strategy (CMA-ES)](/docs/user/optimisers/cma-es/). The configuration of all
+algorithms, including local search and random search, is described in the section
 [Algorithms](/docs/user/dsl/optimisation-language/#algorithms) of the Optimisation Language.
 
 ```mermaid
