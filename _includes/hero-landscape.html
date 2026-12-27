@@ -3,7 +3,10 @@
 
   The background shows contour lines of the Rastrigin function (assets/images/hero-landscape.svg).
   The white dots are the population of a real run: the example ea-basic with EVOAL_SEED=42,
-  variables x:0 against x:1 (_data/hero_population.json). The orange dot is the optimum at the
+  variables x:0 against x:1 (_data/hero_population.json). The data comes from the reference
+  expected/search/candidates-per-iteration.csv of the example (evoal-core 7a36d5cb8): 500 + 100 x:0
+  to the right and 500 - 100 x:1 upwards, clamped to the view box, and each dot moves to the nearest
+  free place of the next shown generation. The orange dot is the optimum at the
   origin. The animation loops and stops while the hero is out of view. Visitors who prefer
   reduced motion see a still image of the first and the last generation.
 -->
