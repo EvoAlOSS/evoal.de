@@ -74,7 +74,8 @@ EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output
 The result does not depend on the number of threads: with the same seed (`EVOAL_SEED`),
 a search gives the same output with 1 or 64 threads. Random search, the evolutionary
 algorithm (also with genetic programming), particle swarm optimisation and CMA-ES evaluate
-in parallel, local search evaluates one neighbour after the other. Several samples of a
+in parallel, and particle swarm optimisation also moves its particles in parallel. Local search
+evaluates one neighbour after the other. Several samples of a
 noisy evaluation are evaluated in parallel as well. Optimisation functions that are not
 thread-safe are evaluated one after the other. A `'benchmark-function'` is thread-safe if
 every one of its benchmarks is: the benchmarks of EvoAl are, a benchmark of a plugin only if its

@@ -196,11 +196,11 @@ other components of a configuration, e.g.:
 ```
 @RequiresRepresentation { representations := ['representation.real']; features := path "/algorithm/problem/searchSpace"; }
 @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/algorithm/problem/searchSpace"; }
+@RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
 type 'particle-swarm-optimisation' extends 'algorithm' { … }
 
-@RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
-@Requires { selection := path "../mover[arpso-mover]"; }
-type 'arpso-swarm' extends 'swarm' { … }
+@Requires { selection := path "../mover[attractive-repulsive-mover]"; }
+type 'attractive-repulsive-swarm' extends 'swarm' { … }
 ```
 
 `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData` and
@@ -377,7 +377,7 @@ annotations of its attributes also describe the values the search draws:
 
 # Path expressions
 A path expression selects objects of the configuration tree, starting at the instance it is
-evaluated for, in the style of XPath: `path "../mover[arpso-mover]"`. The path is a string
+evaluated for, in the style of XPath: `path "../mover[attractive-repulsive-mover]"`. The path is a string
 because `//` starts a comment and `/` is the division in the expressions.
 
 | Step | Selects |

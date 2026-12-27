@@ -1607,19 +1607,19 @@ Particle swarm optimisation maintains a swarm of candidates that move through th
 influenced by their own best position and their neighbours' best positions. Import
 `de.evoal.optimisation.pso.optimisation` to use this algorithm. It needs real search variables
 of at least cardinal scale with a lower and an upper boundary each, because the movers limit the
-velocity to the range of a variable. A configuration with other variables is rejected when it
-is loaded ([requirement annotations](/docs/user/dsl/definition-language/#constraint-annotations)).
+velocity to a fraction of the range of a variable. A configuration with other variables is rejected
+when it is loaded ([requirement annotations](/docs/user/dsl/definition-language/#constraint-annotations)).
 
 ```text
 configure 'particle-swarm-optimisation' for 'example-search' {
   'size-of-population'    := 25;
   'swarm'                 := 'default-swarm' {};
-  'neighborhood-size'     := 5;
   'mover'                 := 'fips-mover' {
-    'phi'           := 4.15;
-    'boundary-type' := 'boundary-handling.bounce';
+    'phi'                       := 4.1;
+    'boundary-handling'         := 'boundary-handling.bounce';
+    'maximum-velocity-fraction' := 1.0;
   };
-  'topology'              := 'topology.global';
+  'topology'              := 'ring-topology' { 'number-of-neighbours' := 2; };
   'initialisation'        := 'random-population' {};
   'comparator'            := 'numeric-comparator' {};
   'optimisation-function' := 'problem-function' {};
@@ -1635,10 +1635,9 @@ The key parameters are:
 | Parameter               | Description                                                          |
 | ----------------------- | -------------------------------------------------------------------- |
 | `size-of-population`    | Number of particles in the swarm, at least 1                         |
-| `swarm`                 | Swarm configuration strategy                                         |
-| `neighborhood-size`     | Number of particles in the neighbourhood of a ring topology, including the particle itself, at least 1 and at most `size-of-population` (required for every topology) |
-| `mover`                 | Strategy controlling how particles move through the search space     |
-| `topology`              | Defines the neighbourhood structure of the swarm                     |
+| `swarm`                 | How the swarm moves its particles in an iteration                    |
+| `mover`                 | How a particle computes its velocity from its own and its neighbours' personal bests |
+| `topology`              | Which particles a particle learns from, `global-topology` by default |
 | `initialisation`        | Strategy for creating the initial swarm                              |
 | `comparator`            | How candidates are ranked against each other                         |
 | `optimisation-function` | The function used to evaluate candidates                             |
@@ -1649,43 +1648,74 @@ The key parameters are:
 
 | Swarm           | Description                                                                         |
 | --------------- | ----------------------------------------------------------------------------------- |
-| `default-swarm` | Standard swarm with no additional adaptation                                        |
-| `arpso-swarm`   | Attracting-Repelling PSO swarm. Uses diversity thresholds to switch between attracting and repelling phases. Controlled by `diversity-low` and `diversity-high`, which lie in [0, 0.5) with `diversity-low` less than `diversity-high`. The diversity is the mean distance of the particles from their mean position relative to the diagonal of the search space, so it is at most 0.5. Requires the `arpso-mover`, which is checked when the configuration is loaded |
+| `default-swarm` | Moves every particle once per iteration with the mover, in parallel, and evaluates the new positions as one batch |
+| `attractive-repulsive-swarm` | The swarm of the attractive and repulsive PSO (ARPSO) of Riget and Vesterstrøm 2002. It switches the `attractive-repulsive-mover` to repulsion when the diversity of the swarm falls below `diversity-low` and back to attraction when it rises above `diversity-high`, and moves the particles in parallel like the `default-swarm`. The thresholds lie in [0, 0.5) with `diversity-low` less than `diversity-high`. They default to 0.000005 and 0.25, the values of Riget and Vesterstrøm, who took them from Ursem 2002 and found them reasonable in preliminary tests. The diversity is the mean distance of the particles from their mean position relative to the diagonal of the box that the boundaries of the search variables span, so it is at most 0.5. Requires the `attractive-repulsive-mover`, which is checked when the configuration is loaded |
 
 ##### Mover Strategies
 
 | Mover          | Description                                                                          |
 | -------------- | ------------------------------------------------------------------------------------ |
-| `fips-mover`   | Fully Informed Particle Swarm mover, controlled by a single parameter `phi` (greater than 4) |
-| `basic-mover`  | Classic PSO mover with inertia weight and acceleration coefficients `c1` and `c2` (each at least 0, their sum greater than 0) |
-| `constriction-factor-mover` | PSO mover with the constriction factor of Clerc and Kennedy. `c1` and `c2` are at least 0, and `c1 + c2` must be greater than 4 |
-| `arpso-mover`  | Attracting-Repelling PSO mover. Uses the same parameters as `basic-mover` but adapts behaviour based on the swarm's diversity |
+| `inertia-weight-mover` | The PSO with the inertia weight of Shi and Eberhart 1998 and the acceleration coefficients `c1` and `c2` (each at least 0, their sum greater than 0) |
+| `constriction-factor-mover` | The PSO with the constriction factor of Clerc and Kennedy 2002. `c1` and `c2` are at least 0, and `c1 + c2` must be greater than 4 |
+| `fips-mover`   | The fully informed particle swarm of Mendes, Kennedy and Neves 2004, controlled by a single parameter `phi` (greater than 4) |
+| `attractive-repulsive-mover` | The mover of the attractive and repulsive PSO. It has the parameters of the `inertia-weight-mover` and reverses the attraction while the swarm repels. Requires the `attractive-repulsive-swarm`, which is checked when the configuration is loaded |
 
-All movers accept a `boundary-type` parameter that controls how particles behave when they reach
-the boundary of the search space. No boundary type puts a position onto an excluded bound. The
-examples use `boundary-handling.bounce`.
+Every mover needs a `boundary-handling` that controls how particles behave when they reach the
+boundary of the search space. It has no default, since every choice changes the moves. No
+boundary handling puts a position onto an excluded bound. The examples use
+`boundary-handling.bounce`. The names are EvoAl's own, as in the boundary handling of the
+evolutionary algorithm, and the terms in brackets are those of Helwig 2010.
 
-| Boundary type                | Position                                   | Velocity               |
+| Boundary handling            | Position                                   | Velocity               |
 | ---------------------------- | ------------------------------------------ | ---------------------- |
-| `boundary-handling.wrap`     | Enters the range from the other side (default) | Kept               |
-| `boundary-handling.bounce`   | Reflected at the boundary                  | Component negated      |
-| `boundary-handling.stick`    | Set to the largest or smallest valid position | Component set to 0  |
+| `boundary-handling.wrap`     | Enters the range from the other side       | Kept (Unmodified)      |
+| `boundary-handling.bounce`   | Reflected at the boundary (Reflect)        | Component negated (Invert) |
+| `boundary-handling.stick`    | Set to the largest or smallest valid position (Nearest) | Component set to 0 (Zero) |
 
-The inertia weight of `basic-mover` and `arpso-mover` changes linearly from `inertia-start` to
-`inertia-end` within `inertia-iterations` iterations and stays at `inertia-end` afterwards. Both
-weights are greater than -1. For a constant weight w, -1 < w < 1 is necessary for a stable
-swarm, and the stable region also depends on `c1 + c2` (Trelea 2003, Poli 2009). A decreasing
-schedule may start above 1:
+Helwig 2010 has no term for the position of `wrap`. It is the repair that Padhye, Deb and Mittal
+2012 call "Periodic". It is not the Periodic mode of Zhang and Xie 2003, which evaluates the
+position mapped into the range and leaves the particle outside.
+
+Every mover also needs a `maximum-velocity-fraction` δ in (0, 1] without a default: every
+component of the velocity is limited to [-δ (u - l), δ (u - l)] with the boundaries l and u of its
+variable before the boundary handling (the velocity clamping of Engelbrecht 2007). 1.0 is the
+full range. The name is EvoAl's: Engelbrecht gives only the symbol δ and calls the value
+problem-dependent, so it has no default.
+
+The inertia weight of `inertia-weight-mover` and `attractive-repulsive-mover` changes linearly from
+`inertia-start` to `inertia-end` within `inertia-iterations` moves and stays at `inertia-end`
+afterwards. `inertia-start` is the weight before the first move, so the first move uses the weight
+one step after it, and the move `inertia-iterations` is the first with `inertia-end`. Both weights
+are greater than -1. For a constant weight w, -1 < w < 1 is necessary for a stable swarm, and the
+stable region also depends on `c1 + c2` (Trelea 2003, Poli 2009). A decreasing schedule may start
+above 1. Eberhart and Shi 2000 let the weight fall from 0.9 to 0.4:
 
 ```text
-'mover' := 'basic-mover' {
-  'inertia-start'      := 0.9;
-  'inertia-end'        := 0.4;
-  'inertia-iterations' := 100;
-  'c1'                 := 2.0;
-  'c2'                 := 2.0;
-  'boundary-type'      := 'boundary-handling.bounce';
+'mover' := 'inertia-weight-mover' {
+  'inertia-start'             := 0.9;
+  'inertia-end'               := 0.4;
+  'inertia-iterations'        := 100;
+  'c1'                        := 2.0;
+  'c2'                        := 2.0;
+  'boundary-handling'         := 'boundary-handling.bounce';
+  'maximum-velocity-fraction' := 1.0;
 };
+```
+
+##### Topologies
+
+The topology decides which particles a particle learns from. The particle itself is always one
+of them.
+
+| Topology               | Neighbours                                                                 |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `global-topology`      | All particles (the default)                                                |
+| `ring-topology`        | The `number-of-neighbours` k nearest particles on a ring, k/2 on each side. k is even, at least 2 and smaller than `size-of-population` |
+| `wheel-topology`       | The particle 0 learns from all particles, every other particle from the particle 0 |
+| `von-neumann-topology` | The particles to the left, to the right, above and below on a grid that wraps around at its edges, each once |
+
+```text
+'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
 ```
 
 The examples
@@ -1693,7 +1723,9 @@ The examples
 [pso-topologies](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.pso/src/main/examples/pso-topologies),
 and
 [pso-arpso](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.pso/src/main/examples/pso-arpso)
-show the movers, the topologies, and the ARPSO swarm.
+show the movers, the topologies, and the attractive and repulsive swarm. The README of the plugin
+[de.evoal.optimisation.pso](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.pso)
+gives the details and the literature.
 
 #### Local Search
 
