@@ -10,7 +10,7 @@ the section "Evolutionary Algorithm" of the
 
 ## Mapping domain data to the EA
 The `genotype` of the `evolutionary-algorithm` configuration maps the search variables to the
-EA. A genotype consists of chromosomes; every search variable belongs to exactly one
+EA. A genotype consists of chromosomes. Every search variable belongs to exactly one
 chromosome, and a chromosome holds the genes of its variables:
 
 ```mermaid
@@ -38,9 +38,18 @@ classDiagram
   ModelChromosome --|> Chromosome
 ```
 
-The `genotype` is required, and every chromosome lists its operators. Every search variable
-that is neither boolean nor an enum needs a lower and an upper bound; in a model, every integer and real attribute
-needs both boundaries.
+The `genotype` is required, and every chromosome lists its operators. Every integer and real
+search variable needs a lower and an upper bound. Boolean, enum and structured search variables
+need none, but in a model every integer and real attribute needs both boundaries. The editor,
+`evoal-lang` and every run report a search variable in no chromosome or in two, and a feature of a
+chromosome that is no search variable, when the configuration is loaded. A feature twice in one
+chromosome stops the algorithm at its start.
+
+After every operator, the `'boundary-handling'` of the algorithm (`stick`, `bounce` or `wrap`)
+brings values outside the bounds back. It is also applied to the genes of both parents before the
+first operator, so every operator gets genes within the bounds, also from a given candidate outside
+them. A value is never set onto an excluded bound: `stick` sets it to the nearest valid value. A
+real gene that is not a number (NaN) stops the run with its variable named.
 
 ### `double-chromosome`
 A gene is the real value of one variable. Real-valued operators such as `sbx-crossover`,
@@ -84,19 +93,22 @@ operators change the models:
   ordinal scale) and `bit-flip-mutation` (boolean attributes). An attribute without `@Scale` is
   nominal. The default `'gene-probability'` 1 / n counts the attribute values a mutation
   applies to. Every `integer` and `real` attribute needs both boundaries, its own or those of data
-  (`@WithinBoundariesOf`).
+  (`@WithinBoundariesOf`). A unique array of a class of an Ecore metamodel keeps its values distinct
+  (see [Structured Data](/docs/user/dsl/data-definition-language/#structured-data)).
 * The structural operators change the trees. A node is chosen uniformly or, with
   `'internal-node-probability'` p, an inner node with probability p and a leaf with 1 - p
-  (Koza's 90/10 rule; Koza 1992, ISBN 0-262-11170-5):
+  (Koza's 90/10 rule, Koza 1992, ISBN 0-262-11170-5):
 
 | Operator | Change |
 |---|---|
-| `subtree-crossover` | the two children exchange a subtree of every model; each subtree fits the place of the other (strongly typed genetic programming, Montana 1995, https://doi.org/10.1162/evco.1995.3.2.199). Every node may be exchanged, the roots included (Koza 1990, sec. 3.5.2, p. 13), and the exchange of the two roots gives copies of the parents |
+| `subtree-crossover` | the two children exchange a subtree of every model, and each subtree fits the place of the other (strongly typed genetic programming, Montana 1995, https://doi.org/10.1162/evco.1995.3.2.199). Every node may be exchanged, the roots included (Koza 1990, sec. 3.5.2, p. 13), and the exchange of the two roots gives copies of the parents |
 | `subtree-mutation { method := ...; }` | a node, the root included, is replaced by a new random tree of its type, built with `method`. The depth limit of `method` counts from the root of the new tree and its `'maximum-size'` limits the new tree alone (Koza 1990, sec. 7.1, p. 99) |
 | `array-size-mutation { method := ...; }` | an array of every model gets one element more or less within its element counts. `method` builds new objects, its limits counting from the new object as in `subtree-mutation` |
 | `array-reorder-mutation` | two elements of an array of every model are exchanged |
 
-The structural mutations change every model once and have no `'gene-probability'`. If no class
+The structural mutations change every model once and have no `'gene-probability'`, so the editor,
+`evoal-lang` and every run report one when the configuration is loaded (a structural mutation of a
+plugin whose type does not exclude it stops the run at its start). If no class
 of a place fits the limits of the `method`, the new tree is a single object of one of the smallest
 classes, drawn by the weights. The operators keep no size or depth limit of the whole model: the
 candidate checks `'maximum-size'` and `'maximum-depth'` test the new candidates and can repair them (see
@@ -127,7 +139,7 @@ nesting limits also needs the check `'maximum-nesting'` (see
 models are expressions.
 
 ### Operators of a chromosome
-Every chromosome lists its `recombination` and `mutation` operators; an empty list means that
+Every chromosome lists its `recombination` and `mutation` operators. An empty list means that
 the chromosome is not recombined or not mutated. An operator that does not apply to the
 representation of its chromosome is rejected. The algorithm has no operators of its own, and
 there are no default operators.
@@ -136,6 +148,6 @@ The examples
 [ea-basic](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/main/examples/ea-basic)
 (one double chromosome) and
 [ea-mixed-genotype](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/main/examples/ea-mixed-genotype)
-(Gray and integer chromosomes) show both ways;
+(Gray and integer chromosomes) show chromosomes with the operators of their representations, and
 [genetic-programming](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.gp/src/main/examples/genetic-programming)
 uses a model chromosome.

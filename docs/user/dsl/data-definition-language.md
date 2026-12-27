@@ -403,13 +403,14 @@ constraints:
 
 A building block needs at least two features, none of them twice, and all of them search
 features. A feature may belong to several building blocks (overlapping building blocks, as in
-the second line). Building blocks may contain features of every type. The declaration comes
+the second line). Building blocks may contain features of every type, and the model of a
+structured feature counts as one value. The declaration comes
 from `de.evoal.optimisation.constraint`. The term follows Harik and Goldberg (Learning
-linkage, FOGA 4, 1996, section 2): the linkage of a building block is the probability that
+linkage, FOGA 4, 1997, section 2): the linkage of a building block is the probability that
 crossover preserves it. The `linkage-crossover` of the evolutionary algorithm keeps building
 blocks together, and the writer `linkage-statistics` measures how often recombination
-preserves them; see the
-[Optimisation Language](/docs/user/dsl/optimisation-language/#correlation-aware-operators).
+preserves them (see the
+[Optimisation Language](/docs/user/dsl/optimisation-language/#correlation-aware-operators)).
 
 ## Structured Data
 
@@ -446,6 +447,18 @@ module search {
   `maxExclusive` of the attribute's data type (Ecore's extended metadata), also from its base
   types. Attributes of the types boolean, int and double (also restricted ones) and enums can be
   searched, strings only with the annotation of attribute names below, longs and floats not.
+- A multi-valued attribute is unique by Ecore's default (`unique="true"`), and a search keeps its
+  values distinct. The random population and `array-size-mutation` add only values that the array
+  does not hold yet, and an array that holds every value of its type only loses elements. A value
+  mutation onto a value that another element holds leaves the element unchanged, and the boundary
+  handling of the evolutionary algorithm moves such a value to the nearest free value within the
+  boundaries. A unique array needs at least as many different values as its minimum size: a search
+  stops at its start with a message for an array whose minimum size exceeds the number of values
+  of its type (two booleans, the literals of an enum, the whole numbers within the boundaries). An
+  array whose boundaries follow data of the problem (`within-boundaries-of`, below) is counted
+  within the boundaries of every data it can take them from, and the message names the data whose
+  boundaries are too narrow. A real array whose boundaries allow only a few doubles stops the run
+  after 1000 draws of values that it holds already. The arrays of DL types are never unique.
 - The scale of an attribute is the annotation `https://evoal.de/v202704/models/core/scale` with
   the detail `scale` (e.g. `ordinal`); without it the attribute is nominal.
 - A string attribute with the annotation
