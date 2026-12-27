@@ -30,8 +30,9 @@ flowchart LR
 The initial positions come from the `'initialisation'`, the initial velocities are 0. In every
 iteration, the mover computes the new velocity of every particle from its velocity, its
 personal best and the personal bests of its neighbours; the new position is the old one plus
-the velocity. The boundary handling (`wrap`, `bounce` or `stick`) keeps the position within the
-boundaries of its variable. Then all particles are evaluated (in parallel, see
+the velocity. The boundary handling (`wrap`, `bounce` or `stick`) keeps the position between the
+smallest and the largest valid position of its variable, so never on an excluded bound, and `stick`
+sets it to the largest or smallest valid position. Then all particles are evaluated (in parallel, see
 [Optimisers](/docs/user/optimisers/#running-a-search-in-parallel)), and a particle whose new position
 is better than its personal best keeps it as its new personal best. The best personal best of
 the swarm is the result of the run (`bestSoFar` in the memory model).

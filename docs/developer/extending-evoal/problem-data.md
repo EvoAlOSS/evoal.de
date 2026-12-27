@@ -167,7 +167,9 @@ type of the problem data needs no provider for it either. What a component has t
   goes over all values of a model uses `ModelFeatures.valuesOf` or `AttributeSlots` instead of
   `getEAllAttributes`.
 * The boundaries of a number can depend on its object. `ValueDrawer.boundariesOf(object, attribute)`
-  gives them.
+  gives them as a `FeatureBoundaries.Boundaries` of `de.evoal.core`, whose `lowest()`, `highest()`,
+  `lowestWhole()`, `highestWhole()`, `contains` and `clamp` give the values within them, so a
+  component that uses them never writes an excluded bound.
 * A mutation that extends `AbstractMutation` names the features it changes with `modelAttributes`, a
   predicate on `EStructuralFeature`. `Slot.attribute()` returns an `EStructuralFeature` too.
 

@@ -840,7 +840,8 @@ The repair strategies of `constraint-check` (reaction `repair`):
 | `saturation-repair` | linear in one search feature      | A violated bound sets the feature to the bound; an integer feature takes the nearest integer on the feasible side, one step inside a strict bound |
 | `projection-repair` | linear in the search features     | Projects the candidate onto every violated constraint once per attempt, in the order of the DDL (S. Agmon, 1954) |
 
-Both round integer features and move the values into the bounds of the DDL. If the candidate
+Both round integer features and move the values onto the nearest value within the bounds of the
+DDL, never onto an excluded bound. If the candidate
 still fails after `'maximum-attempts'` attempts, `'repair-fallback'` reacts (`warn`, the
 default, keeps the unrepaired candidate; `replace`; `resample`).
 
@@ -1266,17 +1267,26 @@ The key parameters are:
 | `size-of-population`    | Number of candidates in the population (N)                           |
 | `number-of-offspring`   | Number of children per generation (lambda)                           |
 | `genotype`              | Which chromosomes represent the search variables, with their operators |
-| `parent-selection`      | Selects 2 * ceil(lambda / 2) parents; consecutive parents form a pair |
+| `parent-selection`      | Selects 2 * ceil(lambda / 2) parents, and consecutive parents form a pair |
 | `replacement`           | Forms the next population of N candidates                            |
-| `boundary-handling`     | Brings values outside the bounds back after every operator: `boundary-handling.stick` (default), `bounce`, or `wrap` |
+| `boundary-handling`     | Brings values outside the bounds back after every operator and in the genes of the parents before the first operator: `boundary-handling.stick` (default, the nearest valid value), `bounce`, or `wrap` |
 | `initialisation`        | Strategy for creating the initial population                         |
 | `comparator`            | How candidates are ranked against each other                         |
 | `optimisation-function` | The function used to evaluate candidates                             |
 | `stopping-criteria`     | Conditions under which the algorithm stops                           |
 
-Every search variable that is neither boolean nor an enum needs a lower and an upper bound, and every
-chromosome needs features of its kind (real, integer, enum, or for bit and Gray chromosomes also
-boolean); both are checked when the configuration is loaded. The EA offers both
+Every integer and real search variable needs a lower and an upper bound (boolean, enum and
+structured search variables need none). Every search variable belongs to exactly one chromosome,
+a chromosome holds no feature that is not a search variable, and every chromosome needs features of
+its kind (real, integer, enum, or for bit and Gray chromosomes also boolean). The editor,
+`evoal-lang` and every run report a mistake in these rules when the configuration is loaded. A
+feature twice in one chromosome and a model chromosome whose features are not structured data or
+whose models cannot be built stop the algorithm at its start.
+
+The `'boundary-handling'` is also applied to the genes of both parents before the first operator,
+so every operator gets genes within the bounds, also from a given candidate outside them. No
+boundary handling sets a value onto an excluded bound. A real gene that is not a number (NaN)
+stops the run with its variable named. The EA offers both
 check points of [candidate checks](#candidate-checks), and it can `resample` a child that
 fails a check of new candidates: it recombines the parents again and mutates the child again,
 at most `'maximum-attempts'` times (default 10). A
@@ -1294,9 +1304,10 @@ A genotype maps every search variable to exactly one chromosome:
 | `categorical-chromosome` | One literal per variable                | [enum](/docs/user/dsl/data-definition-language/#enums), nominal or ordinal |
 | `bit-chromosome`     | 1 bit per boolean, `precision` bits (default 16) per real or integer, standard binary code | boolean, integer, real |
 | `gray-chromosome`    | Like `bit-chromosome`, real and integer variables in Gray code | boolean, integer, real |
+| `model-chromosome`   | One model, a tree of objects, per variable (see [`model-chromosome`](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome)) | structured data |
 
-Every chromosome lists its `recombination` and `mutation` operators, applied in list order;
-both lists are required, and an empty list means that the chromosome is not recombined or not
+Every chromosome lists its `recombination` and `mutation` operators, applied in list order.
+Both lists are required, and an empty list means that the chromosome is not recombined or not
 mutated. A chromosome with neither never changes, which the log reports:
 
 ```text
@@ -1324,8 +1335,8 @@ genotype := genotype {
 
 ##### Operators
 
-Each operator applies only to some representations and scales; this is declared with the
-operator type (`@Requires` on the type of its chromosome, `@RequiresScale` on its features, see
+Each operator applies only to some representations and scales, which its type declares
+(`@Requires` on the type of its chromosome, `@RequiresScale` on its features, see
 [requirement annotations](/docs/user/dsl/definition-language/#constraint-annotations)). An operator of a
 chromosome that does not apply to it is rejected when the configuration is loaded, also inside
 another operator such as `'single-choice-mutation'`. The algorithm has no
@@ -1337,24 +1348,28 @@ every operator.
 | `single-point-crossover` | all             | Swaps the genes after one random point                         |
 | `multi-point-crossover`  | all             | Swaps the genes between `points` random points (default 2)     |
 | `uniform-crossover`      | all             | Swaps every gene with `swap-probability` (default 0.5)         |
-| `sbx-crossover`          | double          | Simulated binary crossover, `distribution-index` (default 15)  |
+| `sbx-crossover`          | double          | Simulated binary crossover, `distribution-index` (default 20)  |
 | `line-crossover`         | double          | A point on the line through both parents, extended by `extension` (default 0.25) |
 | `arithmetic-crossover`   | double          | Weighted mean of the parents, `alpha` (default 0.5)            |
 | `blx-alpha-crossover`    | double          | Uniform in the interval of the parents, extended by `alpha` (default 0.5) |
-| `random-reset-mutation`  | double, integer, categorical | A new uniform value within the bounds, or one of the literals of an enum. `'allow-same-value' := false` excludes the value that the gene already has (see below) |
-| `gaussian-mutation`      | double          | Adds a normal value with standard deviation `sigma` times the range (default 0.1) |
-| `polynomial-mutation`    | double          | Polynomial mutation, `distribution-index` (default 20)         |
-| `creep-mutation`         | integer, categorical | Adds a value from -`step`, ..., -1, 1, ..., `step` (default 1). An ordinal enum moves by this many literals |
-| `bit-flip-mutation`      | bit, Gray       | Flips the bit                                                  |
+| `random-reset-mutation`  | double, integer, categorical, model | A new uniform value within the bounds, or one of the literals of an enum. `'allow-same-value' := false` excludes the value that the gene already has (see below) |
+| `gaussian-mutation`      | double, model   | Adds a normal value with standard deviation `sigma` times the range (default 0.1) |
+| `polynomial-mutation`    | double, model   | Polynomial mutation, `distribution-index` (default 20)         |
+| `creep-mutation`         | integer, categorical, model | Adds a value from -`step`, ..., -1, 1, ..., `step` (default 1). An ordinal enum moves by this many literals |
+| `bit-flip-mutation`      | bit, Gray, model | Flips the bit                                                 |
+| `subtree-crossover`, `subtree-mutation`, `array-size-mutation`, `array-reorder-mutation` | model | The structural operators, which change the trees of the models (see [`model-chromosome`](/docs/user/optimisers/evolutionary-algorithm/#model-chromosome)) |
 | `single-choice-mutation` | all its `children` have in common | Applies exactly one of its `children`, chosen by `weights` (one per child) |
 | `correlation-aware-mutation` | those of its `mutation`, not models | Applies `mutation` and propagates the changes to correlated features (see below) |
 | `linkage-crossover`      | those of its `crossover`, not models | Applies `crossover` and keeps building blocks and correlated features together (see below) |
 
 Every operator has a `probability` (default 1.0): a recombination fires once per pair, a
 mutation once per child. A mutation changes every gene of its chromosome with
-`gene-probability` (default 1 / n for a chromosome with n genes, the usual rate of one changed
-gene per mutation; Mühlenbein 1992, Bäck 1993). A pair that is not recombined passes on two
-copies.
+`gene-probability` (default 1 / n for a chromosome with n genes, which changes one gene per
+mutation on average, the usual rate of Mühlenbein 1992 and Bäck 1993). A pair that is not
+recombined passes on two copies. On a model chromosome, the value mutations change the attribute
+values of the models, and the structural mutations change every model once and have no
+`gene-probability`, which the editor, `evoal-lang` and every run report when the configuration is
+loaded.
 
 `random-reset-mutation` draws from all values by default, so a mutated gene may keep its value. With
 `'allow-same-value' := false`, it draws from the other values only (Doerr, Doerr and Kötzing 2016,
@@ -1410,27 +1425,28 @@ recombination := [
 - `correlation-aware-mutation`: `mutation` makes the primary change. The change of every
   feature f is then propagated to every feature g correlated with it:
   change(g) = rho * change(f) / range(f) * range(g), where the range is given by the bounds of
-  the DDL. An integer feature without bounds uses the range of its type; a pair with an
+  the DDL. An integer feature without bounds uses the range of its type, and a pair with an
   unbounded real feature is skipped (both are reported in the log). For an ordinal feature
-  the change applies to its rank. The values of an ordinal enum are the positions of its literals. The new value is rounded for integer features and enums and kept
-  in the bounds. `'propagation-depth'` (default 1) is the number of steps: with 2, the changed
+  the change applies to its rank. The values of an ordinal enum are the positions of its literals. The new value is rounded for integer features and enums and set
+  to the nearest value within the bounds, never onto an excluded bound. `'propagation-depth'` (default 1) is the number of steps: with 2, the changed
   correlated features pass their change on once more. The correlations are visited in the
-  order of the DDL, the first one wins, and every feature changes at most once; the features
+  order of the DDL, and the first one wins. Every feature changes at most once, and the features
   that `mutation` changed are not changed again. The propagation uses no random numbers.
 - `linkage-crossover`: `crossover` must exchange genes. Its type is `instance 'gene-exchange'`,
   which `single-point-crossover`, `multi-point-crossover` and `uniform-crossover` extend, so a
   blending crossover (e.g. `sbx-crossover`) is an error when the configuration is loaded. It
   keeps the [building blocks](/docs/user/dsl/data-definition-language/#building-blocks) and the correlated pairs
-  together; `'minimum-correlation'` only applies to the correlations. For every building
+  together, and `'minimum-correlation'` only applies to the correlations. For every building
   block and correlation, in the order of the DDL, a feature that a child inherited from one
   parent (the anchor) makes the child inherit the other features of the group from the same
   parent, and its sibling from the other one. A feature that an earlier group already set
   keeps its value and serves as the anchor, so every feature is set at most once: the shared
   feature of overlapping building blocks anchors the later one, and a group with two features
   already set from different parents is not kept completely. A feature that took bits from
-  both parents (bit and Gray genes) is no anchor. The linkage of a group of genes is the
-  probability that the crossover conserves it (Harik and Goldberg, 1996); this operator
-  conserves every group whose anchor comes from one parent.
+  both parents (bit and Gray genes) is no anchor. The model of a structured feature is compared
+  as a whole, and a child gets a copy of it. The linkage of a group of genes is the probability
+  that the crossover conserves it (Harik and Goldberg, 1997). This operator conserves every group
+  whose anchor comes from one parent.
 
 A ranged correlation applies only while the features lie in its ranges. The memory model
 records the properties `primary-features` and `propagated-features` (e.g. `x:2 from x:1
@@ -1444,11 +1460,12 @@ population.
 
 When the DDL declares building blocks or correlations, the evolutionary algorithm also counts
 how often its recombinations preserve them: a group is preserved in a child if all its
-features have the values of one parent. Every child of a recombination is counted, for every
-recombination and not only `linkage-crossover`, and for every group that applies to its
-parents (a ranged correlation only if both parents lie in its ranges). A group is checked at
+features have the values of one parent. Every kept child of a recombination is counted, for
+every recombination and not only `linkage-crossover`, and for every group that applies to its
+parents (a ranged correlation only if both parents lie in its ranges). With an odd lambda, the
+dropped second child of the last pair is not counted. A group is checked at
 the end of the recombinations, before the mutation, and right before the first linkage step of
-the pair; with a single `linkage-crossover`, the latter shows the wrapped crossover alone. The
+the pair. With a single `linkage-crossover`, the latter shows the wrapped crossover alone. The
 memory model records the iteration metrics `linkage-children-<g>`, `linkage-preserved-<g>` and
 `linkage-preserved-before-<g>` for `g` = `building-block-<n>` or `correlation-<n>`. The writer
 `linkage-statistics` writes them with the rates into `linkage-statistics.csv`: per group
@@ -1471,18 +1488,18 @@ uses both operators and `correlation-statistics`.
 | `elite-selection`               | The best `count` candidates, the rest by the selection `rest`     |
 | `truncation-selection`          | Uniformly among the best fraction `threshold`                     |
 | `random-selection`              | Uniformly at random                                               |
-| `linear-ranking-selection`      | By rank; `eta-minus` is the expected number of selections of the worst candidate per n selections |
+| `linear-ranking-selection`      | By rank, `eta-minus` is the expected number of selections of the worst candidate per n selections |
 | `exponential-ranking-selection` | By rank, with exponentially falling weights (base `c`)            |
 | `roulette-wheel-selection`      | Proportional to the distance of the fitness to the worst fitness  |
 | `stochastic-universal-sampling` | Like roulette wheel, with evenly spaced pointers                  |
 | `boltzmann-selection`           | Proportional to exp(-(f - f_min) / `temperature`)                 |
-| `nsga2-selection`               | The best non-dominated fronts; the last one by crowding distance (NSGA-II, see below) |
+| `nsga2-selection`               | The best non-dominated fronts, the last one cut by crowding distance (NSGA-II, see below) |
 | `stochastic-ranking-selection`  | The first candidates of a stochastic ranking on fitness and the violation of a constraint `group` (see below) |
 
 Roulette wheel, stochastic universal sampling, Boltzmann selection and stochastic ranking use
 the fitness itself and need a fitness with one component (checked when the run builds its
 fitness pipeline, `@RequiresFitnessComponents`). All selections except
-`nsga2-selection` and `stochastic-ranking-selection` choose with replacement; a
+`nsga2-selection` and `stochastic-ranking-selection` choose with replacement. A
 `'parent-selection'` that cannot choose 2 ⌈λ / 2⌉ parents from the μ candidates is rejected
 when the run starts.
 
@@ -1491,14 +1508,14 @@ Roulette wheel, stochastic universal sampling and Boltzmann selection treat a fi
 candidate has a finite fitness, and `-Infinity` as the best value: if a candidate has it, only
 the candidates with `-Infinity` are selected. A fitness of `NaN` stops the run with an error.
 Stochastic universal sampling returns its selection in random order, so as
-`'parent-selection'` it forms random pairs; `elite-selection` returns the best candidates
+`'parent-selection'` it forms random pairs. `elite-selection` returns the best candidates
 first, so as `'parent-selection'` the best candidates are paired with each other.
 
 `stochastic-ranking-selection` (T. P. Runarsson, X. Yao: Stochastic ranking for constrained
 evolutionary optimization, IEEE Transactions on Evolutionary Computation 4(3), 2000) ranks the
 candidates by sweeps over neighbouring pairs, as in a bubble sort, starting from a random
 order. A pair is compared by fitness if both candidates are feasible or with the probability
-`'fitness-probability'` (default 0.45, in [0, 1]; the paper recommends less than 0.5),
+`'fitness-probability'` (default 0.45, in [0, 1], the paper recommends less than 0.5),
 otherwise by its penalty: `penalty := 'stochastic-ranking-penalty.squared-sum'` (default, the
 sum of the squared degrees as in the paper) or `'stochastic-ranking-penalty.sum'` (the
 violation of the group). The ranking stops after a sweep without swap or after `sweeps` sweeps
@@ -1535,16 +1552,31 @@ replacement        := 'plus-replacement' { selection := 'nsga2-selection' {}; };
 
 - `nsga2-selection` sorts parents and children into non-dominated fronts (a candidate is in
   the first front if no other candidate is at least as good in every goal and better in one),
-  computes the crowding distance in every front (how far the neighbours are; infinite at the
+  computes the crowding distance in every front (how far the neighbours are, infinite at the
   ends of a front), and keeps the best fronts. The last front that does not fit completely
   keeps the candidates with the largest crowding distance.
+- Every component of the fitness has to be a number: one that is not a number (NaN) stops the
+  run with the candidate named. An infinite component is allowed. A component whose range in a front is not a
+  finite positive number, e.g. because a member has an infinite value, adds nothing to the
+  crowding distances of the inner members, so no distance becomes NaN. The members at the ends
+  keep their infinite distance, as in Deb et al. 2002.
+- With a constraint `group`, the sorting uses constrained domination (Deb et al. 2002, section
+  VI-A): a feasible candidate dominates an infeasible one, of two infeasible candidates the one
+  with the smaller violation of the group dominates, and two feasible candidates are compared by
+  Pareto dominance. `crowded-comparator` then compares by constrained domination, too.
 - With `crowded-comparator`, the selections compare by the crowded comparison: the lower front
   wins, in the same front the larger crowding distance. On a tie, the tournament keeps the first
   drawn candidate (the reference implementation chooses at random).
-- The fitness needs at least two components, so `fitness-pipeline` must not contain a
-  scalarisation step. `crowded-comparator` and `nsga2-selection` are only used together and only
-  in the evolutionary algorithm; `nsga2-selection` is the selection of `plus-replacement` or
-  `comma-replacement`.
+- `crowded-comparator` and `nsga2-selection` are only used together and only in the
+  evolutionary algorithm, and `nsga2-selection` is the `selection` of `plus-replacement` or
+  `comma-replacement` itself, neither the `'parent-selection'` nor nested in another selection.
+  The editor, `evoal-lang` and every run report a configuration that breaks these rules when it
+  is loaded. The fitness needs at least two components, so `fitness-pipeline` must not contain a
+  scalarisation step, which is checked when the run builds its fitness pipeline.
+- With `'re-evaluation'`, the population is sorted into new fronts right after the
+  re-evaluation if it changed the fitness or the violation of the constraint group of at least
+  one member. Otherwise the members keep their fronts and crowding distances of the last
+  generation, as in canonical NSGA-II.
 - The ranks of an iteration are its fronts, so `best-candidate-per-iteration` writes the first
   front of every generation. The memory model records `front` and `crowding-distance` for every
   individual.
@@ -1565,7 +1597,7 @@ The examples
 [ea-basic](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/main/examples/ea-basic)
 and
 [ea-mixed-genotype](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea/src/main/examples/ea-mixed-genotype)
-show a double chromosome and a mixed genotype; the README of the plugin
+show a double chromosome and a mixed genotype. The README of the plugin
 [de.evoal.optimisation.ea](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.ea)
 gives the details and the literature.
 
@@ -1630,13 +1662,14 @@ The key parameters are:
 | `arpso-mover`  | Attracting-Repelling PSO mover. Uses the same parameters as `basic-mover` but adapts behaviour based on the swarm's diversity |
 
 All movers accept a `boundary-type` parameter that controls how particles behave when they reach
-the boundary of the search space. The examples use `boundary-handling.bounce`.
+the boundary of the search space. No boundary type puts a position onto an excluded bound. The
+examples use `boundary-handling.bounce`.
 
 | Boundary type                | Position                                   | Velocity               |
 | ---------------------------- | ------------------------------------------ | ---------------------- |
 | `boundary-handling.wrap`     | Enters the range from the other side (default) | Kept               |
 | `boundary-handling.bounce`   | Reflected at the boundary                  | Component negated      |
-| `boundary-handling.stick`    | Set to the boundary                        | Component set to 0     |
+| `boundary-handling.stick`    | Set to the largest or smallest valid position | Component set to 0  |
 
 The inertia weight of `basic-mover` and `arpso-mover` changes linearly from `inertia-start` to
 `inertia-end` within `inertia-iterations` iterations and stays at `inertia-end` afterwards. Both
