@@ -182,11 +182,12 @@ before the run starts, and some of them also on values of a run (see
 | `@RequiresScale { minimum := …; features := path "…"; }` | a type | every data the path selects has at least the scale `minimum` (nominal < ordinal < cardinal < quotient); data without a scale is nominal, typed data has the scale of its type |
 | `@RequiresRepresentation { representations := […]; features := path "…"; }` | a type | every data the path selects is real, integer, boolean, string or enum data as listed. A component that supports [enums](/docs/user/dsl/data-definition-language/#enums) lists `'representation.enum'` |
 | `@RequiresBoundaries { lower := …; upper := …; features := path "…"; }` | a type | every data the path selects has the required `@LowerBoundary`/`@UpperBoundary`; the range of the representation does not count, but boolean and enum data is always bounded |
+| `@RequiresProperInterval { features := path "…"; }` | a type | every data the path selects has more than one value: a number with a lower and an upper boundary has a smallest valid value below its largest one (whole numbers for integer data), and an enum has at least two literals. Data with one boundary or none, boolean, string and structured data meet it. A proper interval is an interval that is neither empty nor a single point |
 | `@RequiresOneEntryPerData { features := path "…"; entries := path "…"; 'data' := path "…"; }` | a type | the list that `entries` selects has exactly one entry for each data that `features` selects and no other entry; `'data'` is the path from an entry to its data. With the optional `when := path "…"`, the list is only checked if this path selects something |
 | `@FitsRepresentation { entries := path "…"; 'data' := path "…"; value := path "…"; }` | a type | the `value` of every entry fits its `'data'`: a whole number for an integer, a number for a real, `true` or `false` for a boolean, a string for a string, a literal of its enum for an enum. Without `entries`, the instance itself has the data and the value |
 | `@Requires { selection := path "…"; }` | a type | the path selects at least one object |
 | `@Excludes { selection := path "…"; }` | a type | the path selects nothing |
-| `@RequiresFitnessComponents { minimum := n; maximum := m; }` | a type | the fitness has at least `n` (default 1) and at most `m` (no limit if not set) components; checked when the run builds its fitness pipeline, see below |
+| `@RequiresFitnessComponents { minimum := n; maximum := m; }` | a type | the fitness has at least `n` (default 1) and at most `m` (no limit if not set) components. Checked when the configuration is loaded and again when the run builds its fitness pipeline, see below |
 | `@Internal {}` | a type | no DSL file writes an instance of the type or of a type that extends it, since only EvoAl creates them (see [Structured types](#structured-types)) |
 
 The annotations on a type are checked for every instance of the type and of its subtypes. The
@@ -203,10 +204,10 @@ type 'particle-swarm-optimisation' extends 'algorithm' { … }
 type 'attractive-repulsive-swarm' extends 'swarm' { … }
 ```
 
-`@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData` and
-`@FitsRepresentation` have the optional setting `'applies-to'`, which limits them to data with the
-listed representations. So a component can ask for boundaries of the numbers only, or for a list
-without entries for enums, e.g.:
+`@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresProperInterval`,
+`@RequiresOneEntryPerData` and `@FitsRepresentation` have the optional setting `'applies-to'`, which
+limits them to data with the listed representations. So a component can ask for boundaries of the
+numbers only, or for a list without entries for enums, e.g.:
 
 ```
 @RequiresOneEntryPerData {
@@ -223,10 +224,13 @@ scale, but 'x:1' is ordinal". Alternatives of `@Requires` are a union in the pat
 annotations on a type must all hold.
 
 The number of fitness components follows from the goals of the problem and the steps of the
-`'fitness-pipeline'` (a scalarisation such as `'weighted-sum'` makes one), so
-`@RequiresFitnessComponents` is checked when an optimisation run builds its fitness pipeline,
-before the algorithm starts, for every configuration of the algorithm, e.g. the roulette wheel
-selection needs exactly one component and `'nsga2-selection'` at least two.
+`'fitness-pipeline'` (a scalarisation such as `'weighted-sum'` or an `'objective-selection'` makes
+one, every other step keeps the number). `@RequiresFitnessComponents` is checked for the algorithm
+and every configuration in its attributes, also in the DL defaults, when the configuration is loaded
+(in the editor and by `evoal-lang`) and again when an optimisation run builds its fitness pipeline,
+before the algorithm starts. The second check also covers a pipeline that only the run computes,
+e.g. by a function call. For example, the roulette wheel selection needs exactly one component and
+`'nsga2-selection'` at least two.
 
 The value is computed from the configuration, so formulas and constants are allowed
 (`2.0 / 4.0` is checked as 0.5). An attribute that a configuration does not set is not
@@ -246,6 +250,10 @@ Every constraint annotation has a `severity` that states how serious a violation
 offset : real;
 ```
 
+`@RequiresFitnessComponents` always reports an error, also when the run checks it. A `severity` on
+it has no effect, and the editor and `evoal-lang` warn about it: "'severity' has no effect on
+@RequiresFitnessComponents, which always reports an error, as the run does."
+
 ### Checks in the configuration and at run time
 EvoAl checks an annotation at one or both of two moments: in the configuration, when it loads a
 configuration, and at run time, on values that exist only during a run. The values of a run are
@@ -261,8 +269,8 @@ annotations of `T` and of its attributes.
 | `@LowerBoundary`, `@UpperBoundary` | yes | yes, a number or every element of an array, also of the inner arrays of an array of arrays |
 | `@MinimumNumberOfElements`, `@MaximumNumberOfElements` | yes | yes |
 | `@MultiVariateConstraint` | yes | yes, with `self` as the object of the run, but without path expressions and function calls such as `count`, `exists`, `min` and `max`, which need the configuration tree. An array of arrays reads as nested lists, e.g. `self.'cells' = [[1.0, 2.0], [3.0]]` |
-| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresOneEntryPerData`, `@FitsRepresentation`, `@Requires`, `@Excludes`, `@Internal` | yes | no |
-| `@RequiresFitnessComponents` | when the run builds its fitness pipeline | no |
+| `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresProperInterval`, `@RequiresOneEntryPerData`, `@FitsRepresentation`, `@Requires`, `@Excludes`, `@Internal` | yes | no |
+| `@RequiresFitnessComponents` | yes, and again when the run builds its fitness pipeline | no |
 | `@Scale`, `@Literature` | no check | no check |
 
 At run time, an attribute of a DL type that the object does not set has its default: the DL

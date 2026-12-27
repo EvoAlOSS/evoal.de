@@ -896,7 +896,7 @@ error now.
 | `metrics-per-iteration`        | `metrics-per-iteration.csv`        | The metrics of every iteration, e.g., the number of evaluations |
 | `constraint-statistics`        | `constraint-statistics.csv`        | Per iteration and constraint group: the number of infeasible candidates and the sum of their violations |
 | `correlation-statistics`       | `correlation-statistics.csv`       | Per iteration and correlation of the DDL: the empirical correlation of the candidates in its ranges and its deviation from the declared one |
-| `learned-linkage`              | `learned-linkage.csv`              | Per iteration, correlation and building block of the DDL: the correlations the covariance matrix of CMA-ES implies, compared with the declared ones (see [CMA-ES](#cma-es)) |
+| `learned-linkage`              | `learned-linkage.csv`              | Per iteration, correlation and building block of the DDL: the correlations the covariance matrix of CMA-ES implies, compared with the declared ones (see [CMA-ES](#cma-es)). A DDL without building blocks and correlations is rejected before the run |
 | `linkage-statistics`           | `linkage-statistics.csv`           | Per iteration, building block and correlation of the DDL: how often the recombinations of the evolutionary algorithm preserve it (see [below](#correlation-aware-operators)) |
 | `memory-model`                 | `memory-model/*.json`              | The whole run: candidates with objectives and fitness, their origin, ranks, metrics, and the best candidate so far (`bestSoFar`), optionally with readable texts of their models (see below) |
 | `model-xmi`                    | `models/<data>/*.xmi`              | The models of structured data of an Ecore metamodel as XMI files (see below) |
@@ -1497,8 +1497,8 @@ uses both operators and `correlation-statistics`.
 | `stochastic-ranking-selection`  | The first candidates of a stochastic ranking on fitness and the violation of a constraint `group` (see below) |
 
 Roulette wheel, stochastic universal sampling, Boltzmann selection and stochastic ranking use
-the fitness itself and need a fitness with one component (checked when the run builds its
-fitness pipeline, `@RequiresFitnessComponents`). All selections except
+the fitness itself and need a fitness with one component (`@RequiresFitnessComponents`, checked
+when the configuration is loaded and again when the run builds its fitness pipeline). All selections except
 `nsga2-selection` and `stochastic-ranking-selection` choose with replacement. A
 `'parent-selection'` that cannot choose 2 ⌈λ / 2⌉ parents from the μ candidates is rejected
 when the run starts.
@@ -1572,7 +1572,8 @@ replacement        := 'plus-replacement' { selection := 'nsga2-selection' {}; };
   `comma-replacement` itself, neither the `'parent-selection'` nor nested in another selection.
   The editor, `evoal-lang` and every run report a configuration that breaks these rules when it
   is loaded. The fitness needs at least two components, so `fitness-pipeline` must not contain a
-  scalarisation step, which is checked when the run builds its fitness pipeline.
+  scalarisation step, which is checked when the configuration is loaded and again when the run builds
+  its fitness pipeline.
 - With `'re-evaluation'`, the population is sorted into new fronts right after the
   re-evaluation if it changed the fitness or the violation of the constraint group of at least
   one member. Otherwise the members keep their fronts and crowding distances of the last
@@ -2005,13 +2006,16 @@ compared.
 #### CMA-ES
 
 The covariance matrix adaptation evolution strategy samples its candidates from a normal
-distribution N(m, σ² C). In every iteration it updates the mean m, the step size σ and the
-covariance matrix C from the best candidates. C learns the dependencies between the variables,
-so CMA-ES is the baseline for comparing learned with declared linkage. The equations and default
-parameters are those of N. Hansen's tutorial (arXiv:1604.00772v2); the update is checked against
-pycma, the reference implementation. Import `'de.evoal.optimisation.cma_es.optimisation'` to use
-this algorithm. Only real search variables of at least cardinal scale are supported; both are
-checked when the configuration is loaded.
+distribution N(m, σ² C) and learns the mean m, the step size σ and the covariance matrix C from the
+best candidates. The page [CMA-ES](/docs/user/optimisers/cma-es/) describes the algorithm, its
+termination criteria, the restart strategies, the mapping into the boundaries and what the memory
+model records. Import `'de.evoal.optimisation.cma_es.optimisation'` to use this algorithm.
+
+The search variables must be real-valued, of at least cardinal scale and have more than one value
+(`@RequiresProperInterval`), and the fitness must have exactly one component
+(`@RequiresFitnessComponents`). A problem with several goals needs a scalarisation in the
+`'fitness-pipeline'`, e.g. `'weighted-sum'`. All of this is checked when the configuration is
+loaded, and the number of fitness components again when the run builds its fitness pipeline.
 
 ```text
 configure 'cma-es' for 'example-search' {
@@ -2028,29 +2032,54 @@ configure 'cma-es' for 'example-search' {
 
 | Attribute | Meaning |
 | --------- | ------- |
-| `initial-step-size` | σ₀; the tutorial suggests 0.3 times the width of the search interval |
-| `population-size` | λ, optional; default 4 + ⌊3 ln n⌋ for n variables |
-| `parent-number` | μ, optional; default ⌊λ / 2⌋; at most λ / 2, so that every parent has a positive weight (checked when the configuration is loaded if both are set) |
+| `initial-step-size` | σ₀, greater than 0. The tutorial suggests 0.3 times the width of the search interval |
+| `population-size` | λ, optional, at least 2. The default is 4 + ⌊3 ln n⌋ for n variables |
+| `parent-number` | μ, optional, at least 1. The default is ⌊λ / 2⌋. At most λ / 2, so that every parent has a positive weight (checked when the configuration is loaded if both are set) |
 | `covariance-model` | `full-covariance` or `diagonal-covariance` (sep-CMA-ES: only the variances, linear time per candidate, for many variables) |
-| `restart-strategy` | `no-restart`, `ipop-restart` (the population grows by `population-factor` per restart) or `bipop-restart` (large and small restarts alternate); `maximum-restarts` is optional (unset: no limit; 0: no restart) |
-| `learning-rates` | optional, replaces the defaults: `c-sigma`, `d-sigma`, `c-c`, `c-1`, `c-mu`, `c-m`. A configured rate is used unchanged with both covariance models. A rate that is not set keeps its default, which is derived from the configured rates where table 1 of the tutorial uses them (`d-sigma` from `c-sigma`, `c-mu` from `c-1`), for the population size of every run of a restart strategy. A configured `c-mu` whose sum with the default `c-1` exceeds 1 is rejected at the start |
-| `termination` | the termination criteria of a CMA-ES run: `tol-fun` (1e-12), `tol-x` (1e-12, relative to σ₀), `tol-x-up` (1e4), `condition-cov` (1e14), and `no-effect-axis`, `no-effect-coord`, `equal-fun-values`, `stagnation` (all on); optionally `maximum-iterations`, the largest number of iterations of a run (see below) |
+| `restart-strategy` | `no-restart`, `ipop-restart` (the population grows by `population-factor` per restart, 2 by default, greater than 1) or `bipop-restart` (large restarts as in IPOP and small restarts with a random population size and step size). `maximum-restarts` is optional (unset: no limit, 0: no restart) and counts only the large restarts of BIPOP |
+| `strategy-parameters` | optional, replaces the defaults of table 1 of the tutorial (see below) |
+| `termination` | the termination criteria of a CMA-ES run (see below) |
 | `record-all-correlations` | records the correlation of every pair of variables (default `false`) |
 
-The mean of the first CMA-ES run, and of every restart, is the next candidate of the
-`initialisation`. A termination criterion ends a CMA-ES run; then the restart strategy starts the
-next one, or the search ends. The `stopping-criteria` end the whole search. Samples outside the
-bounds of the DDL are mapped into them (the identity except in a small margin at each bound, as
-pycma's `BoundTransform`), so no evaluation is wasted.
+`'strategy-parameters'` sets the strategy parameters of the tutorial. A configured parameter is used
+unchanged with both covariance models. A parameter that is not set keeps its default, which is
+derived from the configured parameters where table 1 of the tutorial uses them (`d-sigma` from
+`c-sigma`, `c-mu` from `c-1`), for the population size of every run of a restart strategy.
+
+| Parameter | Meaning | Valid values |
+|---|---|---|
+| `c-sigma` | the decay rate c_σ of the conjugate evolution path p_σ for the step-size control. 1 / c_σ is the backward time horizon of the path | (0, 1) |
+| `d-sigma` | the damping parameter d_σ of the step-size update | greater than 0 |
+| `c-c` | the decay rate c_c of the evolution path p_c for the rank-one update of the covariance matrix. 1 / c_c is the backward time horizon of the path | (0, 1] |
+| `c-1` | the learning rate c_1 of the rank-one update | [0, 1] |
+| `c-mu` | the learning rate c_μ of the rank-μ update | [0, 1], and c_1 + c_μ ≤ 1 if both are set |
+| `c-m` | the learning rate c_m of the mean | (0, 1] |
+
+A configured `c-mu` whose sum with the default `c-1` exceeds 1 is rejected at the start of the run,
+because the default `c-1` depends on the number of variables and the population size and is largest
+for the population size of the first run.
+
+`'cma-es-termination'` holds the termination criteria of appendix B.3 of the tutorial, which end one
+run of CMA-ES. Their definitions are on the page [CMA-ES](/docs/user/optimisers/cma-es/#termination-criteria-of-a-run).
+
+| Attribute | Default | Valid values |
+|---|---|---|
+| `tol-fun` | 1e-12 | at least 0, 0 turns the criterion off |
+| `tol-x` | 1e-12, relative to σ₀ | at least 0, 0 turns the criterion off |
+| `tol-x-up` | 1e4 | greater than 1 |
+| `condition-cov` | 1e14 | greater than 1 and less than 1e20, the largest condition number that both covariance models keep |
+| `condition-cov-check` | `true` | `true` or `false`, `false` turns `condition-cov` off |
+| `no-effect-axis`, `no-effect-coord`, `equal-fun-values`, `stagnation` | `true` | `true` or `false` |
+| `maximum-iterations` | no limit | an iteration limit (see below), checked before the other criteria |
 
 `maximum-iterations` ends a CMA-ES run after L iterations, computed for every run with its
 population size λ and the number of variables n:
 
 | Type | L |
 |---|---|
-| `fixed-iteration-limit { iterations }` | `iterations` |
-| `quadratic-iteration-limit { 'a'; 'b' }` | a + b (n + 3)² / √λ; the archived BBOB entries BIPOP-CMA-ES 2009 and IPOP-CMA-ES 2010 use a = 100, b = 50 |
-| `sep-iteration-limit { 'a'; 'b' }` | a + b n √(n / λ); IPOP-SEP-CMA-ES 2009 uses a = 100, b = 300 |
+| `fixed-iteration-limit { iterations }` | `iterations`, at least 1 |
+| `quadratic-iteration-limit { 'a'; 'b' }` | a + b (n + 3)² / √λ. The archived BBOB entries BIPOP-CMA-ES 2009 and IPOP-CMA-ES 2010 use a = 100, b = 50 |
+| `sep-iteration-limit { 'a'; 'b' }` | a + b n √(n / λ). IPOP-SEP-CMA-ES 2009 uses a = 100, b = 300 |
 
 ```
 termination := 'cma-es-termination' {
@@ -2058,12 +2087,10 @@ termination := 'cma-es-termination' {
 };
 ```
 
-The memory model records the distribution of every iteration as metrics: `sigma`, `axis-ratio`,
-`population-size`, `restart`, `mean-<variable>`. With the full model, it also records the
-correlations C implies for the correlations (`learned-correlation-<n>`) and building blocks
-(`learned-within-building-block-<n>`, `learned-between-building-block-<n>`) of the DDL. The
-writer `learned-linkage` compares them with the declared values. The candidates have no
-predecessors; with restarts, each has the property `restart`.
+The `stopping-criteria` end the whole search, a termination criterion ends one CMA-ES run and the
+restart strategy then starts the next one or ends the search. The writer `learned-linkage` compares
+the correlations C has learned with the declared ones of the DDL. It needs a building block or a
+correlation in the DDL of the problem, otherwise the configuration is rejected before the run.
 
 The example
 [cma-es-rosenbrock](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.cma_es/src/main/examples/cma-es-rosenbrock)
