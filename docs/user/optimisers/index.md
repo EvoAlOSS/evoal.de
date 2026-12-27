@@ -76,8 +76,9 @@ The result does not depend on the number of threads: with the same seed (`EVOAL_
 a search gives the same output with 1 or 64 threads. Random search, the evolutionary
 algorithm (also with genetic programming), particle swarm optimisation and CMA-ES evaluate
 in parallel, and particle swarm optimisation also moves its particles in parallel. Local search
-evaluates one neighbour after the other. Several samples of a
-noisy evaluation are evaluated in parallel as well. Optimisation functions that are not
+evaluates one neighbour after the other, unless `'block-evaluation'` evaluates blocks of neighbours
+together (see [Evaluating the Neighbours](/docs/user/dsl/optimisation-language/#evaluating-the-neighbours)).
+Several samples of a noisy evaluation are evaluated in parallel as well. Optimisation functions that are not
 thread-safe are evaluated one after the other. A `'benchmark-function'` is thread-safe if
 every one of its benchmarks is: the benchmarks of EvoAl are, a benchmark of a plugin only if its
 class says so. A surrogate is thread-safe if its prediction

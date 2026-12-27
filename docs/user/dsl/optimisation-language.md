@@ -398,6 +398,10 @@ If the budget runs out in the middle of an iteration, `'exhaustion'` decides wha
   [Documentation](#documentation)) holds all of them, the final version only the one that becomes
   the best candidate so far. The iteration has the metric `interrupted` with the value 1.
 
+With `block-evaluation` of local search, `'budget-exhaustion.finish-iteration'` evaluates the last
+block completely, so up to `'block-size'` - 1 neighbours more, and `'budget-exhaustion.cut-off'` cuts
+the block to the neighbours that the budget covers (see [Evaluating the Neighbours](#evaluating-the-neighbours)).
+
 ```text
 'stopping-criteria' := [
   'evaluation-budget' { 'maximum-evaluations' := 300; 'exhaustion' := 'budget-exhaustion.cut-off'; }
@@ -937,6 +941,10 @@ the regression `hill-climbing-weighted-sum`:
     …
     "accepting-strategy" : {
       "type" : "de.evoal.optimisation.local_search.optimisation.hill-climber",
+      "attributes" : { }
+    },
+    "neighbour-evaluation" : {
+      "type" : "de.evoal.optimisation.local_search.optimisation.sequential-evaluation",
       "attributes" : { }
     }
   }
@@ -1755,8 +1763,9 @@ The key parameters are:
 
 | Parameter                      | Description                                                     |
 | ------------------------------ | --------------------------------------------------------------- |
-| `neighbour-choosing-strategy`  | Strategy for identifying and evaluating neighbouring solutions  |
+| `neighbour-choosing-strategy`  | Strategy for choosing the neighbouring solutions and their order |
 | `accepting-strategy`           | Strategy for deciding whether to move to a neighbouring solution |
+| `neighbour-evaluation`         | How the offered neighbours are evaluated: one at a time (default) or in blocks, see [Evaluating the Neighbours](#evaluating-the-neighbours) |
 | `initialisation`               | Source of the start: the search uses its first candidate        |
 | `comparator`                   | How candidates are ranked against each other                    |
 | `optimisation-function`        | The function used to evaluate candidates                        |
@@ -1954,6 +1963,67 @@ iteration `k`, and there was an `exponential-decrease`.
 
 The settings are checked when the configuration is loaded: `rate` and `initial-threshold` must not
 be negative, `initial-temperature` must be above 0, and `decrease-rate` from 0 to 1.
+
+##### Evaluating the Neighbours
+
+`'neighbour-evaluation'` decides how the offered neighbours are evaluated:
+
+| Type                              | Evaluates                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `sequential-evaluation` (default) | One neighbour at a time until the accepting strategy accepts one. No neighbour after it is created |
+| `block-evaluation`                | Blocks of `'block-size'` neighbours together, in parallel if the optimisation function is thread-safe and the run has more than one thread (see [Running a Search in Parallel](/docs/user/optimisers/#running-a-search-in-parallel)) |
+
+```text
+'neighbour-evaluation' := 'block-evaluation' { 'block-size' := 4; };
+```
+
+With `block-evaluation` the neighbours of a block are created first, in offered order, and then
+evaluated together. The accepting strategy judges them in offered order, and the search moves to the
+first acceptable one, as with `sequential-evaluation`. The neighbours after it in the block are
+evaluated but never judged: they are discarded and carry the individual property `discarded` in the
+steps version of the memory model (see [Documentation](#documentation)). They never compete for the
+best candidate so far. Without an acceptable neighbour the next block follows. `'block-size'` is the
+largest number of neighbours in a block, the last block of a neighbourhood can be shorter. It is at
+least 1 and never derived from the number of threads.
+
+- Every evaluation of a block counts against the evaluation budget, the discarded ones included.
+  With `'budget-exhaustion.cut-off'` a block is cut to the neighbours that the budget covers, and the
+  moves are a prefix of those of the same configuration without a budget. With
+  `'budget-exhaustion.finish-iteration'` the last block is evaluated completely, so the run can
+  evaluate up to `'block-size'` - 1 neighbours more than one neighbour at a time would, each with all
+  its samples.
+- The moves are reproducible for a given `'block-size'` whatever the number of threads. They equal
+  those of `sequential-evaluation` only with `neighbour-order.fixed` or a `'block-size'` of 1, on a
+  deterministic optimisation function without run state. With `neighbour-order.random` the extra
+  neighbours of a block draw from the random stream of the order, so the path differs from the second
+  iteration on. The discarded neighbours take individual ids, so later ids differ from those of
+  `sequential-evaluation` unless the `'block-size'` is 1.
+- Two configurations give a warning before the run: `block-evaluation` with `simulated-annealing`
+  ("'simulated-annealing' tests one neighbour per iteration, so a block holds one and gains nothing")
+  and a `'block-size'` of 1 ("a 'block-size' of 1 evaluates like 'sequential-evaluation', with the
+  cost of a batch"). Blocks that are not evaluated in parallel, because the run has one thread or the
+  optimisation function is not thread-safe, give a warning in the log of the run, since they then only
+  cost evaluations.
+- Blocks pay for expensive evaluations (about 1 ms and more) on idle cores, when the wall-clock time
+  matters more than the evaluation budget. On cheap functions they make the search slower.
+
+The block follows the by-block evaluation of NOMAD 4 (Audet et al. 2022,
+https://doi.org/10.1145/3544489). The surveys call it low-level or Type 1 parallelism, which includes
+evaluating several neighbours instead of one even when the search path then differs (Crainic and
+Toulouse 2003, p. 485, https://doi.org/10.1007/0-306-48056-5_17). NOMAD analyses the results of a
+block after all its points are evaluated and applies its opportunistic strategy after a block, while
+EvoAl moves to the first acceptable neighbour in offered order. Unlike speculative computation in
+parallel simulated annealing, the search does not keep the moves of `sequential-evaluation`. The name
+`'block-size'` follows the maximum block size `BB_MAX_BLOCK_SIZE` of the NOMAD 4 user guide (Tribes
+and Rochon Montplaisir 2026,
+https://nomad-4-user-guide.readthedocs.io/en/v.4.6.0/AdvancedFunctionalities.html), which also
+documents that blocks can exceed the evaluation budget. The regressions
+[hill-climbing-block-evaluation](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/test/regressions/hill-climbing-block-evaluation)
+(fixed order, the moves of `sequential-evaluation`),
+[threshold-accepting-block-evaluation](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/test/regressions/threshold-accepting-block-evaluation)
+(random order) and
+[hill-climbing-block-evaluation-cut-off](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/test/regressions/hill-climbing-block-evaluation-cut-off)
+(a cut block with a discarded neighbour that is better than the accepted one) show it.
 
 
 #### Random Search

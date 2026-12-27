@@ -83,7 +83,12 @@ called. Throw an `InitializationException` in `configure` if the configuration c
 Every step has one kind of the meta-algorithm model, given by the interface it implements:
 `Initialization`, `Selection`, `Adaption`, `FitnessCalculation`, `Acceptance`,
 `ParameterAdjustment` or `Check`. Reusable steps are `SampleCandidates`, `EvaluateCandidates` (also
-`EvaluateCandidates.untilAccepted` for one candidate after the other) and `ReplacePopulation`.
+`EvaluateCandidates.untilAccepted` for one candidate after the other and `EvaluateCandidates.inBlocks`
+for blocks of candidates evaluated together) and `ReplacePopulation`. `inBlocks` tests the candidates
+of a block in offered order until it accepts one and marks the evaluated candidates after it with the
+individual property `discarded`. Whoever creates the step defines this property with
+`EvaluateCandidates.defineDiscarded(recorder)` while the algorithm is created, otherwise the run fails
+when it records the first discarded candidate.
 Your own steps implement a kind interface and work on the `SearchState`.
 
 Always evaluate candidates through the `Evaluator`. It calls the `EvaluationService`, which counts
@@ -152,7 +157,7 @@ explains the details.
 
 ## Parallel evaluation
 
-`Evaluator.evaluateAll` (used by `EvaluateCandidates` in batch mode) evaluates a batch of
+`Evaluator.evaluateAll` (used by `EvaluateCandidates` in batch mode and in blocks) evaluates a batch of
 candidates on the threads of the run; `-Bcore:evaluation-threads`/`EVOAL_THREADS` set
 their number. The result of a run must not depend on it, so:
 
