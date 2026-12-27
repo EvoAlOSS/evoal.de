@@ -7,9 +7,9 @@ EvoAl uses a central blackboard in combination with CDI to exchange data between
 
 # Setting entries using the command line
 
-A parameter of the form `-B<key>=<value>` binds the string `<value>` to the entry `<key>`, e.g. `-Bcore:main=heuristic-search` selects the application. The command line can set only `core:main` and the entries that a field with `@Commandline` of an installed plugin declares (see [Custom Main](/docs/developer/extending-evoal/custom-main/)). Entries that a plugin binds while it runs need no declaration.
+A parameter of the form `-B<key>=<value>` binds the string `<value>` to the entry `<key>`, e.g. `-Bcore:main=heuristic-search` selects the application. The command line can set only `core:main` and the entries that a field with `@Commandline` of an installed plugin declares (see [Custom Main](/docs/developer/extending-evoal/custom-main/)). Entries that a plugin binds while it runs need no declaration, e.g. `core:applied-overrides`, the list of the overrides that the application applied to its configuration file, which the record of the run lists.
 
-EvoAl checks all parameters before it binds any of them. A parameter of another form, an unknown key, an unknown level of `core:logging`, and a missing or unknown application end EvoAl with exit code 2 and a message on standard error. For an unknown key, the message proposes the closest known keys. A key given twice keeps its last value. EvoAl sets the logging level of `core:logging` before it binds the entries, so that binding them is logged at the chosen level.
+EvoAl checks all parameters before it binds any of them. A parameter of another form, an unknown key, an unknown level of `core:logging`, and a missing or unknown application end EvoAl with exit code 2 and a message on standard error. For an unknown key, the message proposes the closest known keys. A key given twice keeps its last value, unless its `@Commandline` is `repeatable`: then the entry holds the list of all of its values in the order of the command line, e.g. `core:override` (see [Custom Main](/docs/developer/extending-evoal/custom-main/#overrides-of-the-configuration-file)). EvoAl sets the logging level of `core:logging` before it binds the entries, so that binding them is logged at the chosen level.
 
 # Injecting blackboard bindings
 

@@ -390,6 +390,7 @@ because `//` starts a comment and `/` is the division in the expressions.
 | `*` | all children |
 | `[T]` | the selected instances of the DL type `T` or one of its subtypes; after a step (`criteria[T]`) or as a step of its own (`[T]/criteria`) |
 | `[exactly T]` | the selected instances of exactly the type `T` |
+| `[n]` | the n-th of the values that the step selected from one object, from 1 on (since EvoAl 2027.4.0), e.g. `criteria[2]` or `criteria[iteration-count][1]` |
 | `p1 \| p2` | the union of the selections of both paths |
 | `p1 otherwise p2` | for each object, what `p1` selects, or what `p2` selects if `p1` selects nothing (the operator `otherwise` of XPath 4.0) |
 | `(p)` | a group |
@@ -412,6 +413,22 @@ because `//` starts a comment and `/` is the division in the expressions.
   number) has no parent.
 - A path selects every object once, a value as often as it is reached. A type name that no DL
   module of the configuration declares is an error.
+- The children of an object come in the order of the file: the attributes that an instance sets and
+  the properties of a construct by their places, then the attributes that the instance does not set
+  in the order of its type. `//` walks the tree in this order, the children of an object before those
+  of its next sibling. `p1 | p2` keeps the order of its alternatives.
+- A position counts as in XPath, for each object on its own, among what the step selected from it
+  after the type filters and groups before the position: `//x[1]` is the first `x` of each object,
+  `(//x)[1]` the first `x` of the whole selection, and `(..)+[T][1]` the nearest enclosing `T`. A
+  position counts values: an array of arrays counts its innermost values, a constant with a list its
+  elements. A value that is only known during the run is left out, so the path is then incomplete.
+- A position in a step that selects at most the object itself, e.g. `.[1]` or `//[T][1]`, is an
+  error with the hint to write the selection in parentheses, e.g. `(//[T])[1]`. `[0]` is an error
+  (positions start at 1), and so are `[exactly 2]` and a step that starts with a digit, e.g. `x/2`,
+  whose message proposes `[2]`. No path that was valid before EvoAl 2027.4.0 changes its meaning.
+- A path of an annotation that selects nothing since a position found too few values gives a warning
+  with the count, e.g. `has a constraint with a path "children[3]/n" that selects nothing: [3] finds no
+  value, the step finds 2`.
 - `otherwise` binds less tightly than `|`, so `a | b otherwise c` selects `c` only if neither `a`
   nor `b` selects something. It applies to each selected object on its own: in
   `*/(x otherwise y)`, every child gives its `x`, or its `y` if it has no `x`.
@@ -447,6 +464,13 @@ type 'linear-decrease' extends 'decreasing-strategy' { … }
 
 EvoAl checks the paths when it loads a configuration: a syntax error or an unknown type name
 is reported with its position in the path. The IDE does not know path expressions yet.
+
+An [override](/docs/user/running-evoal/#overrides-of-the-configuration-file) of a run
+(`-Bcore:override`) selects the value that it changes with a path from the module of the file, e.g.
+`/algorithm/'stopping-criteria'[evaluation-budget]/'maximum-evaluations'`. There `*` and `//` walk
+only what the file writes. An element of the array of `document` is a target, e.g.
+`/problem/documentation[2]` for the second writer of the `specify` block. A step of a pipeline is
+none, but the values inside a step are.
 
 # Documentation
 Like well-known programming languages like Java, EvoAl interprets multi-line comments in front declarations (constants, functions, types, and attributes) as the declaration's documentation.
