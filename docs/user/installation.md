@@ -57,14 +57,20 @@ released, all versions are pre-releases with the number `0.9.<n>`. From then on,
 names the EvoAl release that the extension fits, e.g. `202704.0.0` for EvoAl 2027.4.0, and a fix
 raises the last number (`202704.0.1`).
 
-Once the extensions are installed, locate "EvoAl Languages" in the list of installed extensions,
-click its settings icon and choose `Settings`.
+Once the extensions are installed, choose the EvoAl installation that they use. Locate "EvoAl
+Languages" in the list of installed extensions, click its settings icon and choose `Settings`.
 
-In the settings, set `evoal.home` to the folder of your EvoAl installation, as an absolute path or
-one that starts with `~`, your home folder. The default is `~/bin/evoal`. The editor then uses the
-language server of this installation, so that it checks files as the runs do. If the installation
-has no language server, or its Node.js does not run on your system, the editor uses its own one and
-says why once.
+- **An installation in a folder:** set `evoal.home` to the folder of your
+  [EvoAl installation](#evoal-installation), as an absolute path or one that starts with `~`, your
+  home folder. The default is `~/bin/evoal`. The runs need Java 25 on your computer.
+- **The Docker image of EvoAl:** set `evoal.installation` to `docker` and `evoal.docker.tag` to
+  `nightly`. The editor and the runs then use [the image](#the-evoal-image-as-the-installation),
+  and you need neither Java nor EvoAl on your computer, only Docker. Until EvoAl 2027.4.0 is
+  released, the tag `latest` is too old.
+
+The editor uses the language server of the installation, so that it checks files as the runs do.
+If the installation has no language server, or its Node.js does not run on your system, the editor
+uses its own one and says why.
 
 ![](/docs/user/installation/screenshot-24.png)
 
@@ -77,21 +83,28 @@ and you should be able to see language support enabled.
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `evoal.installation` | `folder` | The installation: `folder`, the one in `evoal.home`, or `docker`, the image of `evoal.docker.image` with the tag `evoal.docker.tag`. |
 | `evoal.home` | `~/bin/evoal` | The folder of the EvoAl installation. The jars in it hold EvoAl's modules, and the editor uses its language server. |
+| `evoal.docker.image` | `ghcr.io/evoaloss/evoal` | The EvoAl image without its tag, the public one or one built on your computer. |
+| `evoal.docker.tag` | `latest` | The tag of the image: `latest`, `nightly` or a release such as `2027.4.0`. |
+| `evoal.docker.command` | `docker` | The Docker command, a name or a path. |
 | `evoal.search-path.folders` | none | More folders in which imported files are searched. A relative folder belongs to the workspace folder, and a leading `~` is your home folder. |
 | `evoal.search-path.ignore-root` | off | The workspace folder is not searched. |
 | `evoal.search-path.main-file-directory` | off | The folder of the importing file is searched first, and a run starts in it. |
-| `evoal.logging` | `ERROR` | The logging level of a run. |
-| `evoal.debug` | off | A run waits for a Java debugger on port 1044. |
-| `evoal.evaluations` | 10 | How often "Run Evaluations" repeats a search. |
+| `evoal.logging` | `ERROR` | The logging level of a run of "Run" and "Run Evaluations". |
+| `evoal.debug` | off | A run of "Run" and "Run Evaluations" waits for a Java debugger on a free port, which the terminal of the run names. |
+| `evoal.evaluations` | 10 | How often "Run Evaluations" repeats a search, from 1 on. |
 
-EvoAl Languages has `evoal.home` and the `evoal.search-path` settings, EvoAl Workbench the settings
-of runs: `evoal.logging`, `evoal.debug` and `evoal.evaluations`.
+EvoAl Languages has the settings of the installation and the `evoal.search-path` settings, EvoAl
+Workbench the settings of runs: `evoal.logging`, `evoal.debug` and `evoal.evaluations`. The settings
+of runs apply only to the commands "Run" and "Run Evaluations", not to a
+[task in `tasks.json`](#keeping-a-run-as-a-task). The settings of the installation hold for the
+whole window, in the settings of the user or of the workspace.
 
 An imported file is searched in these folders, in this order: the folder of the importing file
 (only with `main-file-directory`), the workspace folder that contains it (not with `ignore-root`),
-the `folders`, and then the jars of `evoal.home`. Each folder of a workspace can have its own
-`evoal.search-path` settings.
+the `folders`, and then the jars of the installation, in `evoal.home` or in the image. Each folder
+of a workspace can have its own `evoal.search-path` settings.
 
 **Configurations in subfolders:** if a configuration and the files that it imports are together in
 a subfolder of the workspace, as in EvoAl's examples, turn on
@@ -110,24 +123,118 @@ becomes
 "evoal.search-path.folders": ["shared"]
 ```
 
+### The EvoAl Image as the Installation
+
+With `evoal.installation` set to `docker`, the image `evoal.docker.image` with the tag
+`evoal.docker.tag` is the installation: the language server and the runs work in containers of the
+image, and VS Code stays on your computer. The first use downloads the image. The tag `latest` is
+the newest release, `nightly` the [nightly build](#development-builds) of the next release, and a
+release such as `2027.4.0` stays as it is. The command "EvoAl: Choose Docker Image Tag" lists the
+tags of the image. For `latest` and `nightly`, the editor asks when a window opens, at most once a
+day, whether to update the image, and "EvoAl: Update Docker Image" updates it at once. The editor
+and the runs need EvoAl 2027.4.0 or later.
+
+The workspace folders and the folders of `evoal.search-path.folders` are mounted at their own
+paths, so the paths in your files and in the messages are the same in the container and on your
+computer. Each run has a container of its own, which Docker removes at its end. The containers run
+as your user, so the files of a run belong to you.
+
+The image cannot be the installation in VS Code on Windows itself: open the folder in WSL with "WSL:
+Open Folder in WSL". Docker Desktop, Colima and Rancher Desktop mount only the folders in their file
+sharing. Java gets the memory that Docker gives the container, so give the virtual machine of Docker
+Desktop or Colima more memory for large runs. The
+[README of EvoAl Languages](https://marketplace.visualstudio.com/items?itemName=evoal.evoal-languages)
+lists the other limits.
+
 ### Running EvoAl from VS Code
 
-EvoAl Workbench runs the files. The command palette has "Run" and "Run Evaluations" for the file of
-the active editor, if it is a file on the disk that they run. "Run" runs `.ol`, `.mll` and
-`.generator` files, "Run Evaluations" only `.ol` files. The extension of the file decides, not the
-language mode of the editor. "Set Surrogate Folder" is always in the palette. It asks for a folder
-and for the file with the training data in it, which runs of `.ol` files pass to EvoAl, and it
-offers only the files of the folder, not its subfolders and hidden files. The commands are also in
-the context menu of a file in the explorer, and "Run" is in the status bar. A run uses the search
-path of the editor and starts in the workspace folder, or in the folder of the file if
-`evoal.search-path.main-file-directory` is on or if no workspace folder contains the file. The
-output channel "EvoAl Output" shows the command, the output while EvoAl works, and the exit code at
-the end. The runs need `bash` and Java, so they do not work in VS Code on Windows itself.
+EvoAl Workbench runs the file of the active editor. Click the run button ▷ in the editor title of
+an `.ol`, `.mll` or `.generator` file. For an `.ol` file, the arrow next to the button offers "Run"
+and "Run Evaluations". The command palette has both under "EvoAl". The extension of the file
+decides what runs, not the language mode of the editor:
 
-Before a run, the Workbench saves the changed files of EvoAl's languages and checks that
-`evoal.home` is a folder with a readable `bin/paths.env`. If it is not, the run does not start, and
-the message names the folder and the setting. A file that a command does not run gets a message that
-says which files it runs.
+| Command | Files | Runs |
+|---|---|---|
+| "Run" | `.ol` | a search, with the results in the folder `output` |
+| "Run" | `.mll` | the training of a surrogate |
+| "Run" | `.generator` | a data generation |
+| "Run Evaluations" | `.ol` | the search `evoal.evaluations` times, with the results in `output` |
+
+Each run is a VS Code task that starts the [launcher `evoal run`](/docs/user/running-evoal/#the-launcher-evoal)
+of the installation in a terminal of its own. The terminal shows the call of the launcher, the
+installation, the output while EvoAl works and the exit code. Stop a run with the trash can of its
+terminal, with `Terminal > Terminate Task` or with Ctrl+C in the terminal. A run in a container
+stops its container as well. If you click ▷ again while the file still runs, VS Code asks whether
+to terminate the run or to restart it.
+
+A run uses the installation and the search path of the editor. It starts in the workspace folder,
+or in the folder of the file if `evoal.search-path.main-file-directory` is on. Relative paths in the
+configuration, e.g. of CSV files, and the output folder belong to the folder in which the run
+starts, and a missing output folder is created. A file that no workspace folder contains does not
+run: a message asks you to open its folder. The runs need `bash`, and Java for an installation in a
+folder, so they do not work in VS Code on Windows itself. In WSL, they work.
+
+Before a run, the Workbench saves the changed files of EvoAl's languages. The run does not start if
+a file cannot be saved, if `evoal.home` is no EvoAl installation with the launcher `bin/evoal`, which
+EvoAl 2027.4.0 and later have, if the image cannot be used, e.g. because Docker does not run, or if
+the launcher of the installation does not fit the version of the extension. The terminal and a
+message say why. A file that a command does not run gets a message that says which files it runs.
+
+#### Keeping a Run as a Task
+
+A task in `.vscode/tasks.json` keeps a run with its options, e.g. 30 runs of a search with a fixed
+seed:
+
+```json
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "evoal",
+            "label": "coffee, 30 runs",
+            "file": "coffee.ol",
+            "output": "output",
+            "runs": 30,
+            "seed": 42,
+            "threads": 4
+        }
+    ]
+}
+```
+
+`Terminal > Run Task` starts it, and it also offers "Run" and "Run Evaluations" for the file of the
+active editor. `Terminal > Configure Tasks` copies one of these into `tasks.json` with only its file,
+its output folder and its number of runs. The properties of a task are the options of the
+[launcher](/docs/user/running-evoal/#the-launcher-evoal):
+
+| Property | Option of the launcher | Value |
+|---|---|---|
+| `file` | the file | The `.ol`, `.mll` or `.generator` file, relative to the workspace folder of the task. Required. |
+| `output` | `--output` | The output folder of a search or an evaluation, which `.ol` files need. |
+| `runs` | `--runs` | Repeats the search as an evaluation, from 1 on. |
+| `targetPoints` | `--target-points` | A data file with one target per row, for which an evaluation runs the search. |
+| `trainingData` | `--training-data` | The training data of a `'training-population'` without `'training-file'`. |
+| `seed` | `--seed` | The seed of all random numbers. Write a seed above 9007199254740991 in quotes, e.g. `"seed": "8964123456789012345"`, since JSON rounds such a number. |
+| `threads` | `--threads` | The number of threads, from 1 on. |
+| `logging` | `--logging` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` or `OFF`. |
+| `jvm` | `--jvm` | A list of options of the Java virtual machine, e.g. `["-Xmx8g"]`. |
+| `debug` | `--jdwp` | `true` waits for a Java debugger, see [Debugging a Run](#debugging-a-run). |
+| `arguments` | after `--` | A list of `-B` arguments, which go to EvoAl unchanged. |
+
+`output`, `targetPoints` and `trainingData` are relative to the folder in which the run starts.
+Variables such as `${workspaceFolder}` work in every property. A task takes only the options that
+it sets, so it runs with the same options on every computer. The launcher reads no `EVOAL_VM`: give
+the options of Java with `jvm`. With the image, the paths in `jvm` and in `arguments` are not
+mounted in the container.
+
+#### Debugging a Run
+
+With `"debug": true` in a task, or with `evoal.debug` for the commands, a run waits for a Java
+debugger before EvoAl starts. Each run listens on a free port, and the terminal names its address on
+`127.0.0.1`, which only your computer reaches, also with the image. Attach a Java debugger to this
+address, e.g. that of the Extension Pack for Java with a launch configuration of the type `java` and
+the request `attach`. Since `debug` makes every run wait, leave it out of a `tasks.json` that others
+use.
 
 ### Building the Extensions
 
