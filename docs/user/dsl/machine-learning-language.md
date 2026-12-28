@@ -691,18 +691,38 @@ small `mpiw` is an informative interval, a high `picp` with a large `mpiw` may o
 `specify gof` can also list calculators of the `de.evoal.surrogate.adaption` plugin that describe
 the training data for a surrogate adaption. `'kernel-density-estimation'(0.05)` stores a kernel
 density estimate with Gaussian kernels of the standard deviation h = 0.05 in the unit of each
-feature (Rosenblatt 1956, Parzen 1962). `'gaussian-density-estimation'()` stores a normal
-distribution per feature with the sample mean and the sample standard deviation.
-`'predictive-error'()` stores the prediction errors of an SVR for the adaption step
-`'prediction-interval'`, which expects an SVR trained on an output with a spread of about 1, e.g.
-after a `'z-score-normalisation'` (see
-[Surrogate Adaption](/docs/user/dsl/optimisation-language/#surrogate-adaption)). The density
-estimations need at least two complete training rows. The calculators run only while learning,
-never on test data. Before EvoAl 2027.4.0, `'gaussian-density-estimation'` took a bandwidth that it
-did not use. An MLL file that still passes one no longer loads.
+feature (Rosenblatt 1956, Parzen 1962) and the training values, whose range the density adaption
+uses. `'gaussian-density-estimation'()` stores a normal distribution per feature with the sample
+mean and the sample standard deviation, and the minimum and the maximum of the training values
+(`density-minimum`, `density-maximum`). A model file of `'gaussian-density-estimation'` written
+before EvoAl 2027.4.0 lacks them, so a `gaussian-density` search stops on it and asks to train the
+model again. The density estimations need at least two complete training rows.
+
+`'predictive-error'()` stores the data of the approximate prediction interval of De Brabanter et
+al. (2011) for least-squares SVR, which the adaption step `'prediction-interval'` uses (see
+[Surrogate Adaption](/docs/user/dsl/optimisation-language/#surrogate-adaption)). As Plump et al.
+(2021), it uses the soft margin C of the SVR as the regularisation γ of the LS-SVR. C is chosen for
+the scale of the prepared output, so the interval fits best for an SVR trained on a standardised
+output, e.g. after a `'z-score-normalisation'`.
+
+- It needs a plain `'epsilon-svr'` as model, the model that the last `'model-learner'` before it
+  learned. Another model and a `'multi-model'` with an SVR part are an error in the editor and in
+  the run.
+- A singular kernel matrix stops the training with the kernel named, and so does a denominator of
+  the noise variance (De Brabanter et al. 2011, eq. 10) that is not positive.
+- The model file stores n × n numbers for n training rows, so it grows with n².
+- It no longer writes `prediction-error-calculated`, so an EvoAl before 2027.4.0 fails on a model
+  file written now. A model file of an older EvoAl with a stored noise variance that is negative
+  or not finite stops `'prediction-interval'` at its start and has to be trained again.
+
+The calculators run only while learning, never on test data. Before EvoAl 2027.4.0,
+`'gaussian-density-estimation'` took a bandwidth that it did not use. An MLL file that still passes
+one no longer loads.
 
 Literature: Rosenblatt 1956 (https://doi.org/10.1214/aoms/1177728190), Parzen 1962
-(https://doi.org/10.1214/aoms/1177704472), Kvålseth 1985
+(https://doi.org/10.1214/aoms/1177704472), De Brabanter et al. 2011
+(https://doi.org/10.1109/TNN.2010.2087769), Plump et al. 2021
+(https://doi.org/10.1109/CEC45853.2021.9504722), Kvålseth 1985
 (https://doi.org/10.1080/00031305.1985.10479448), Alexander et al. 2015
 (https://doi.org/10.1021/acs.jcim.5b00206), Witten, Frank and Hall 2011
 (https://doi.org/10.1016/B978-0-12-374856-0.00005-5), Khosravi et al. 2011
