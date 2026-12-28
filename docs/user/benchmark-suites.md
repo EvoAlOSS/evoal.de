@@ -37,7 +37,10 @@ The [README of the repository](https://github.com/EvoAlOSS/evoal-benchmark-suite
 plugins yourself. Report problems and questions as
 [issues on GitHub](https://github.com/EvoAlOSS/evoal-benchmark-suites/issues). The COCO binding contains a native library for Linux x86_64, Linux arm64 and macOS arm64.
 On other platforms, build the library with `native/build-native.sh` of the binding and pass its
-absolute path to EvoAl, e.g. `EVOAL_VM="-Devoal.coco.library=/opt/coco/libCocoJNI.so"`.
+absolute path to EvoAl, e.g. `EVOAL_VM="-Devoal.coco.library=/opt/coco/libCocoJNI.so"` for
+`bin/evoal-coco-experiment.sh` and the start scripts, or
+`--jvm "-Devoal.coco.library=/opt/coco/libCocoJNI.so"` for
+[`evoal run`](/docs/user/running-evoal/#the-launcher-evoal), which also takes a path with a space.
 
 ## CEC 2013 LSGO
 

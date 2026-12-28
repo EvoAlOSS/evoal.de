@@ -6,7 +6,7 @@ permalink: /docs/developer/extending-evoal/custom-main/
 To create your own application using EvoAl, you can create a custom main class.
 Therefore, you implement the `MainClass` and annotate the class with `@Application`: its name
 selects the main class on the command line, and its documentation is printed by
-`bin/evoal-print-help.sh`.
+`bin/evoal --help` (or `bin/evoal-print-help.sh`).
 
 ```java
 import jakarta.enterprise.context.ApplicationScoped;
@@ -33,7 +33,7 @@ public class DataGenerator implements MainClass {
 }
 ```
 
-You have to pass the parameter `-Bcore:main=com.example.optimisation.my-main` to EvoAl, so it creates, initialises, and starts your main class.
+You have to pass the parameter `-Bcore:main=com.example.optimisation.my-main` to EvoAl, so it creates, initialises, and starts your main class. From EvoAl 2027.4.0 on, the launcher passes it on in its [`-B` form](/docs/user/running-evoal/#the--b-form), e.g. `bin/evoal --folder run1 -Bcore:main=com.example.optimisation.my-main`, with its options `--jvm`, `--jdwp` and `--folder`.
 Without `-Bcore:main`, or with the name of an application that is not installed, EvoAl ends with exit code 2 and lists the installed applications.
 If `run` throws, EvoAl logs `The application '<name>' failed.` and ends with exit code 1.
 

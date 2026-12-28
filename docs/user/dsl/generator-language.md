@@ -991,7 +991,7 @@ file selects its format.
 
 | Scheme | Divides the rows |
 |---|---|
-| `'random-split'` | at random, the hold-out method (Kohavi 1995) for several files. The same seed (`EVOAL_SEED`) gives the same files. |
+| `'random-split'` | at random, the hold-out method (Kohavi 1995) for several files. The same seed (`--seed` or `EVOAL_SEED`) gives the same files. |
 | `'ordered-split'` | in their order: the first rows go to the first file, the next to the second, and so on, e.g. the latest cases of a process as test data. This is known as a temporal split (Teinemaa et al. 2019) or a chronological split (Tax et al. 2017). The scheme sorts nothing, so the order is the temporal one only if the rows come in time order. |
 | `'kennard-stone-split'` | by their position in the space of `features`: the first files get the rows that cover this space evenly, chosen with the algorithm of Kennard and Stone (1969), the last file the rest. The scheme uses no random numbers. |
 
@@ -1031,7 +1031,7 @@ The scheme starts on the boundary of the space, so the rows of the later files l
 the first file covers, and an error measured on them is optimistic. An independent test set comes from a
 `'random-split'` before. A row at the same point as a chosen row goes to the last file, with a warning
 that counts these rows. The scheme computes about n² distances for n rows, on as many threads as
-`EVOAL_THREADS` gives, and every number of threads gives the same files.
+`--threads` or `EVOAL_THREADS` gives, and every number of threads gives the same files.
 
 The number of rows or groups of every file, and of every stratum in it, is its exact share rounded down
 or up. For example, 10 strata of 9 groups each, split 0.5, 0.3 and 0.2, give files of exactly 45, 27 and

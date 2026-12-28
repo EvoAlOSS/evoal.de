@@ -525,7 +525,7 @@ count. Without ties, every rule gives the mean of the k nearest rows:
   `'by-indices'`, the prediction after a shuffled [resampling](#resampling) depends on the
   random order of the rows.
 - `'randomisation'` draws the numbers once at training from a random stream of the run's seed
-  (`EVOAL_SEED`) and stores them in the model file. Devroye et al. draw a new z for every query.
+  (`--seed` or `EVOAL_SEED`) and stores them in the model file. Devroye et al. draw a new z for every query.
   EvoAl keeps one z, so the model is deterministic and a loaded model predicts like the trained
   one.
 
@@ -1001,7 +1001,7 @@ F-measure. For leave-one-out, the pooled RMSE is √(PRESS / n) with the predict
 (Allen 1974) of the n rows, and the pooled R² is also called Q².
 The standard deviation of the parts shows how much the estimate varies between parts. For the
 bootstrap, a row counts in the pooled value as often as it was out of bag. The splits, the bootstrap draws
-and the k-means seeding use random streams of the run's seed (`EVOAL_SEED`), so the same seed
+and the k-means seeding use random streams of the run's seed (`--seed` or `EVOAL_SEED`), so the same seed
 gives the same values. The example `training.resampling` of the plugin surrogate.knn compares
 the values of a nearest neighbour on its training data with those of all four schemes.
 

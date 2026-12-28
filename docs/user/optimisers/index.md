@@ -63,16 +63,18 @@ of the Optimisation Language describes them in detail.
 ## Running a Search in Parallel
 
 EvoAl evaluates the candidates of an iteration on several threads. The number of threads
-is set with the environment variable `EVOAL_THREADS` of the start scripts or with the
-command-line option `-Bcore:evaluation-threads=<n>`. The default is the number of
+is set with the option `--threads <n>` of [`evoal`](/docs/user/running-evoal/#the-launcher-evoal),
+with the environment variable `EVOAL_THREADS` of the start scripts or with the
+parameter `-Bcore:evaluation-threads=<n>`. The default is the number of
 processors. The same setting gives the threads of the split `'kennard-stone-split'` of a
 generator:
 
 ```bash
+evoal run search.ol --output output --threads 4
 EVOAL_THREADS=4 bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output
 ```
 
-The result does not depend on the number of threads: with the same seed (`EVOAL_SEED`),
+The result does not depend on the number of threads: with the same seed (`--seed` or `EVOAL_SEED`),
 a search gives the same output with 1 or 64 threads. Random search, the evolutionary
 algorithm (also with genetic programming), particle swarm optimisation and CMA-ES evaluate
 in parallel, and particle swarm optimisation also moves its particles in parallel. Local search
@@ -257,7 +259,8 @@ is a complete configuration.
 The memory model writes a model as a tree (`{"type": …, "values": {…}}`, the type of a metamodel class as `<nsURI>#//<class>`). A model-to-text transformation of the memory model can also write it as a readable text, e.g. a GP expression as a formula (see [Readable Texts of Models](/docs/user/dsl/optimisation-language/#readable-texts-of-models)). `model-xmi` writes the models of a metamodel as XMI files. The pipeline step `'memory-model-reader'` reads the models of a finished run again, e.g. to evaluate them on other data (see [Reading the Candidates of a Finished Run](/docs/user/dsl/generator-language/#reading-the-candidates-of-a-finished-run)). The CSV writers of the candidates reject a search space with structured data.
 
 ### Training Population (`de.evoal.surrogate.optimisation`)
-If you are working with a black box optimisation function you have trained, you can use the training data as individuals of the initial population. If your search space has many constraints, this might be a better starting point than random individuals. The candidates are drawn at random, with repetition, from the training data in `'training-file'`. Without `'training-file'`, the population uses the training data of the run, given on the command line with `-Bsurrogate:training-data-file=<file-name>` and read once per run. This is the only place where a run setting instead of the configuration decides what runs. Without both, the configuration is rejected at start. Only the values of the search variables are read, so the data can contain the outputs but does not need them. A row without a value for a search variable is left out. It can also be the `'replacement-source'` of a candidate check. The specification of the training data-based initial population generator is the following:
+If you are working with a black box optimisation function you have trained, you can use the training data as individuals of the initial population. If your search space has many constraints, this might be a better starting point than random individuals. The candidates are drawn at random, with repetition, from the training data in `'training-file'`. Without `'training-file'`, the population uses the training data of the run, given on the command line with `--training-data <file-name>` of
+[`evoal run`](/docs/user/running-evoal/#the-launcher-evoal) or `-Bsurrogate:training-data-file=<file-name>` and read once per run. This is the only place where a run setting instead of the configuration decides what runs. Without both, the configuration is rejected at start. Only the values of the search variables are read, so the data can contain the outputs but does not need them. A row without a value for a search variable is left out. It can also be the `'replacement-source'` of a candidate check. The specification of the training data-based initial population generator is the following:
 
 ```
 type 'training-population' extends 'initial-population' {

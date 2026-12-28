@@ -9,11 +9,11 @@ read and write ARFF files, making it possible to exchange data between EvoAl and
 
 The ARFF plugin provides three capabilities, which are often used together:
 
-| What you want to do                                | Tools needed                     |
-| -------------------------------------------------- | -------------------------------- |
-| Derive a DDL file from an ARFF file                | `bin/evoal-arff-to-ddl.sh`       |
-| Convert an ARFF file to a JSON, CSV or ARFF file   | `bin/evoal-convert-arff.sh`      |
-| Use an ARFF file directly in EvoAl                 | A corresponding DDL file         |
+| What you want to do                                | Tools needed                                           |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| Derive a DDL file from an ARFF file                | `evoal arff-to-ddl` (or `bin/evoal-arff-to-ddl.sh`)    |
+| Convert an ARFF file to a JSON, CSV or ARFF file   | `evoal convert-arff` (or `bin/evoal-convert-arff.sh`)  |
+| Use an ARFF file directly in EvoAl                 | A corresponding DDL file                               |
 
 The example `core.arff-conversion` in the `examples` folder of a release uses all three.
 
@@ -34,10 +34,18 @@ name. The tool then stops with an error and writes no DDL file.
 > generated DDL file before using it in your pipeline, e.g. `quotient` instead of `cardinal`.
 
 ```shell
-bin/evoal-arff-to-ddl.sh <folder> input.arff output.ddl [EvoAl parameters]
+evoal arff-to-ddl input.arff output.ddl [options] [-- EvoAl parameters]
 ```
 
-The tool runs in `<folder>`, and the other paths are relative to it.
+From EvoAl 2027.4.0 on, the command `arff-to-ddl` of the launcher `evoal` runs the tool, with the
+options of every run, e.g. `--folder <folder>` to run in another folder than the current one or
+`--logging INFO` (see [Running EvoAl](/docs/user/running-evoal/#the-launcher-evoal)). The paths are
+relative to the folder of the run. The older script, a wrapper of the command, takes the folder
+as its first argument:
+
+```shell
+bin/evoal-arff-to-ddl.sh <folder> input.arff output.ddl [EvoAl parameters]
+```
 
 ## Converting an ARFF File
 
@@ -47,12 +55,14 @@ file during conversion: only the attributes it describes are converted. The exte
 output file selects its format: `.json`, `.csv` or `.arff`.
 
 ```shell
+evoal convert-arff input.arff specification.ddl output.json [options] [-- EvoAl parameters]
 bin/evoal-convert-arff.sh <folder> input.arff specification.ddl output.json [EvoAl parameters]
 ```
 
-The DDL file is loaded with its imports and checked like every configuration file. An error in
-it stops the conversion with exit code 3. The script runs the application `convert-arff`,
-formerly `convert-arff-to-json`.
+The command `convert-arff` of `evoal` (from EvoAl 2027.4.0 on) and the older script take the
+same options and paths as for the DDL file above. The DDL file is loaded with its imports and
+checked like every configuration file. An error in it stops the conversion with exit code 3.
+Both run the application `convert-arff`, formerly `convert-arff-to-json`.
 
 A missing value (`?`) stays missing:
 

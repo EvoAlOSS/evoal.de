@@ -262,7 +262,9 @@ using the following parameter:
 ```
 
 You can specify multiple paths by separating them with your operating system's path separator
-(`:` on macOS/Linux, `;` on Windows).
+(`:` on macOS/Linux, `;` on Windows). From EvoAl 2027.4.0 on, the launcher `evoal` takes one folder
+per option instead, e.g. `evoal run search.ol --output output --search-path lib --search-path shared`
+(see [Running EvoAl](/docs/user/running-evoal/#the-launcher-evoal)).
 
 [Search Path](/docs/user/search-path/) describes the search path of the editor.
 
