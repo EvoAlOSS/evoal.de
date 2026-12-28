@@ -37,8 +37,6 @@ module com.example.optimisation {
 }
 ```
 
-Before EvoAl 2027.4.0, the type `integer` was called `int`.
-
 ## Java: the template
 
 Extend `TemplateAlgorithm` and name the bean after the DL module and type. `configure` reads
