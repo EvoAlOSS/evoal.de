@@ -155,8 +155,11 @@ evoal run search.ol --output output --jdwp='*:5005'
 
 `evoal run --describe` prints the commands, their applications and the options as JSON, for tools
 that start EvoAl, such as the EvoAl Workbench. Its field `contract` is the version of the
-description, `major.minor`, now `1.0`. A renamed or removed option raises the major version, a new
-option the minor version. The
+description, `major.minor`, now `1.1`. Each option names the `kind` of its value (`integer`,
+`long`, `file`, `folder` or `text`), the `values` that a tool offers (the logging levels of
+`--logging`) and its `minimum` (1 for `--runs` and `--threads`), so a form needs no list of its own.
+A renamed or removed option, another kind, fewer values or a higher minimum raise the major version.
+A new option, a new kind, more values or a lower minimum raise the minor version. The
 [README of core.main](https://github.com/EvoAlOSS/evoal-core/blob/develop/src/evoal/core/de.evoal.core.main/README.md#the-description-of-the-options)
 describes the fields.
 
