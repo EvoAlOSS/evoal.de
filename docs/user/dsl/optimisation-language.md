@@ -495,6 +495,13 @@ The `comparator` finally compares the fitness of two candidates.
 | `augmented-tchebycheff` | Like `tchebycheff`, plus `augmentation` times the unweighted sum of the differences, `max_i w_i (f_i - z_i) + augmentation * sum_i (f_i - z_i)` |
 | `constraint-penalty`  | Adds `weight` times the violation of a constraint `group` to every component (see [Constraints](#constraints)) |
 
+The editor and `evoal-lang` check the order of the steps before the run. A scalarisation
+(`weighted-sum`, `tchebycheff`, `augmented-tchebycheff` or a subtype) can only be the last step,
+so a pipeline has at most one. A [surrogate adaption](#surrogate-adaption) works in the units of
+the objectives and cannot follow `scaling`, `constraint-penalty` or a scalarisation, which change
+them. Another order is an error, also for a pipeline held in a constant. A step of a plugin whose
+type extends none of these types is checked by the run when it builds its fitness pipeline.
+
 `weighted-sum` is a scalarisation: it must be the last step, and a pipeline has at most one.
 `weights` lists every component exactly once, also if all components have the same weight;
 weights are not negative and at least one is greater than 0. With
@@ -2324,28 +2331,113 @@ change the fitness of a prediction depending on how reliable it is. They are con
 | `gaussian-density`      | The normal density of each feature, fitted to the training data with `'gaussian-density-estimation'()` |
 | `kernel-density`        | The kernel density of each feature with Gaussian kernels of width h, stored by `'kernel-density-estimation'(h)` |
 
-The density steps take `kind`, a literal of the enum `'density-kind'` (`'source-based'`,
-`'target-based'` or `both`, e.g. `kind := 'density-kind.both';`), `exponent` and
-`'root-exponent'`. The information they need (density, prediction error) is calculated during
-training and stored with the model. A model without it, or with the density of the other step,
-fails at the start of the run with the feature and the estimation it needs. Only objectives
-with a `minimise` or `maximise` goal can be adapted, and the steps must run before `scaling`.
-The formulas are those of the former fitness decorators and will be redefined (issue #288).
-Before EvoAl 2027.4.0, `gaussian-density` used the logarithm of the density as a probability,
-which gave huge, infinite or NaN fitness values.
+The three steps extend the abstract type `'surrogate-adaption'` of the module
+`de.evoal.surrogate.adaption.optimisation`. The density steps take `kind`, a literal of the enum
+`'density-kind'` (`'source-based'`, `'target-based'` or `both`, e.g.
+`kind := 'density-kind.both';`), `exponent` and `'root-exponent'`. The information they need
+(density, prediction error) is calculated during training and stored with the model. A model
+without the information that an adapted goal needs, or with the density of the other step, fails
+at the start of the run with the goal or the feature and the estimation it needs. Before EvoAl
+2027.4.0, `gaussian-density` used the logarithm of the density as a probability, which gave huge,
+infinite or NaN fitness values.
 
-`prediction-interval` takes the interval from the surrogate, in this order:
+A step finds the surrogate as the `'optimisation-function'` or as the function of a
+`'problem-function'`, e.g. a `map with 'surrogate' { ... }` in the problem. Subtypes of
+`surrogate` and of `'problem-function'` count as well. A `'noisy-function'` or a
+`'mixed-function'` around the surrogate is not supported yet: the value of a noisy function is no
+prediction of the model, and a part of a mixed function may predict outputs that another part
+delivers. A step adapts the goals of the fitness that are outputs of the surrogate, its
+`'output-space'`. An output that is no goal does not matter, and the other components of the
+fitness stay unchanged.
 
-- a model that predicts its own interval (`gradient-boosting`): its bounds for every output,
-  with the coverage of the model; the steps after the prediction convert both bounds into the
-  original unit;
-- a model with a predictive standard deviation σ (`gaussian-process`): ŷ ± z · σ for every
-  output, with the 95 % quantile z of the standard normal distribution;
-- an SVR model: the prediction error data calculated during training (`'predictive-error'()`).
-  It evaluates the kernel of the SVR on the prepared inputs and adds 1/C to the diagonal of the
-  kernel matrix. This assumes an SVR trained on an output with a spread of about 1, e.g. after a
-  `'z-score-normalisation'`. With the output in its own unit and a large C the matrix is nearly
-  singular.
+- **Target goals:** the step adapts the distance of the prediction from the target, as Plump et
+  al. (2021 and 2022) do. `prediction-interval` accepts a target goal only with the distance
+  `distance`, which has the unit of the output like the width of the interval. The density steps
+  accept every distance.
+- **Minimise and maximise goals:** the step adapts the value of the objective. This is EvoAl's
+  extension beyond the papers and has its limits: for `maximise` the effect is inverted,
+  `prediction-interval` loses the sign of a negative value, and the value +∞ that a density step
+  with positive exponents gives far from the training data becomes the best fitness of a
+  maximised objective. The editor and `evoal-lang` therefore warn at a density step that adapts a
+  maximise goal, until issue #288 revises the formulas.
+- **Chains:** each step adapts the result of the previous one. A density step keeps an infinite
+  value of the previous step as it is, so a chain gives no NaN where p = 0.
+
+The editor and `evoal-lang` report these errors before the run:
+
+- an optimisation function that reaches no surrogate, and a `'noisy-function'` or a
+  `'mixed-function'` on the way to the surrogate,
+- a target goal of `prediction-interval` with `'squared-distance'` or `'relative-distance'`,
+- a surrogate adaption after `scaling`, `constraint-penalty` or a scalarisation (see
+  [Fitness and Comparators](#fitness-and-comparators)).
+
+A step in a constant is checked where a pipeline uses the constant, and the message appears at the
+reference to the constant. After an `'objective-selection'` only the selected goal is checked.
+Where only the run can decide, the run checks at its start: a function of a plugin, which may wrap
+the surrogate, the goals after a fitness step of a plugin, which can change them, and whether the
+model file has the information that a goal needs.
+
+`prediction-interval` adapts a value v by the width of the prediction interval of the surrogate
+at the candidate, 2 · v² / width, eq. (24) of Plump et al. (2021,
+https://doi.org/10.1109/CEC45853.2021.9504722). For a target goal v is the distance |ŷ − t| of the
+prediction from the target, which is eq. (24) exactly. A value v of 0 gives 0 whatever the width,
+the limit of the formula, and the width 0 gives +∞ for another value. The interval comes from the
+surrogate, in this order:
+
+- A model that predicts its own interval (`gradient-boosting`) gives its bounds for every output,
+  with the coverage of the model. The steps after the prediction convert both bounds into the
+  original unit.
+- Otherwise, a model with a predictive standard deviation σ (`gaussian-process`) gives ŷ ± z · σ
+  for every output.
+- Otherwise, an `'epsilon-svr'` gives the approximate prediction interval of De Brabanter et al.
+  (2011, https://doi.org/10.1109/TNN.2010.2087769) for least-squares SVR (LS-SVR), from the
+  prediction error data calculated during training (`'predictive-error'()`). As Plump et al.
+  (2021), the training uses the soft margin C of the SVR as the regularisation γ of the LS-SVR. C
+  is chosen for the scale of the prepared output, so the interval fits best for an SVR trained on
+  a standardised output, e.g. after a `'z-score-normalisation'`. De Brabanter et al. derive the
+  interval for LS-SVR only, so its coverage for an ε-SVR is unknown.
+
+The quantile is z = Φ⁻¹((1 + `'confidence-level'`) / 2) of the standard normal distribution.
+`'confidence-level'` lies strictly between 0 and 1 and is 0.95 by default, the α = 0.05 of
+De Brabanter et al. (2011). A model with its own interval ignores it. Before EvoAl 2027.4.0,
+`'prediction-interval' {}` gave a two-sided 90 % interval with z = Φ⁻¹(0.95) ≈ 1.645. The default
+now gives wider intervals, and `'confidence-level' := 0.9` keeps the former width.
+
+Every adapted goal needs an interval, a σ or the data of an SVR, otherwise the run stops at its
+start with the goal named. Without an adapted goal `prediction-interval` still needs a surrogate
+that predicts an interval, provides σ or is an SVR, but it reads none of the stored information.
+An SVR model file of an older EvoAl can store a noise variance σ̂² that is negative or not finite.
+The run then stops at its start, and the model has to be trained again with `'predictive-error'`.
+A run with `prediction-interval` cites Plump et al. (2021) and De Brabanter et al. (2011) in its
+[`citations.bib`](#literature-of-a-run).
+
+The density steps adapt a value v by the probability p of the candidate under the density of the
+training data, v · p^r + (1 − p) / p^e with r = `'root-exponent'` and e = `exponent`, after Plump
+et al. (2022, https://doi.org/10.1109/CEC55065.2022.9870352). For a target goal v is the distance
+of the prediction from the target. The probability of a feature at a value x is
+p = min(pdf(x) · (max − min), 1), with the density pdf of the feature and the range of its training
+values. It is the ratio of the density to the uniform density over the range, so it does not
+depend on the unit of the feature. `kind` decides which features the probability uses:
+
+- `'source-based'`: the geometric mean of the probabilities of all inputs at the candidate,
+- `'target-based'`: the probability of the output of the adapted goal at the prediction of the
+  surrogate, also when the step follows another adaption,
+- `both`: the product of both.
+
+Far from the training data p is 0. The kernel density of `kernel-density` is exactly 0 from five
+bandwidths away from every training value, and the normal density of `gaussian-density` reaches 0
+far out by underflow. With positive exponents the adapted value is then +∞, the limit of the
+formula. For `kernel-density` this is a hard wall: at five bandwidths the value jumps from a large
+finite value to +∞. With `exponent` 0 the penalty (1 − p) / p^e is 1 where p = 0, and with a
+negative `exponent` it is 0. With a negative `'root-exponent'` a value 0 gives NaN, and so does a
+negative value with a positive `exponent`. A feature whose training values are all the same has
+the range 0 and p = 0 everywhere. If the kind uses it, the run stops at its start with the feature
+named.
+
+A `gaussian-density` model trained before EvoAl 2027.4.0 lacks the range of the training values:
+the run stops at its start, and the model has to be trained again with
+`'gaussian-density-estimation'()`. Before EvoAl 2027.4.0, p was min(1, pdf(x) + 1/range) with the
+range of the data description, which made p 1 everywhere on a range of at most 1.
 
 ```text
 'optimisation-function' := 'surrogate' {
@@ -2365,9 +2457,14 @@ Requires importing `de.evoal.surrogate.adaption.density.optimisation` and
 `de.evoal.surrogate.adaption.interval.optimisation`. The example
 [surrogate.adaption-search](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.surrogate.adaption/src/main/examples/surrogate.adaption-search)
 runs the same search on a surrogate of the Forrester function twice, without adaption and with
-`'prediction-interval'`; its training data has a gap around the minimum. The prediction interval uses native numeric libraries, whose results
-can differ slightly between platforms. The log warns about it, and the `memory-model` writer
-records it in `setup.reproducibility` of `execution-information.json`.
+`'prediction-interval'`. Its training data has a gap around the minimum. The
+[README of the plugin](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.surrogate.adaption)
+gives the formulas with their sources and says where EvoAl differs from the papers.
+
+The width of the interval of an SVR is computed in plain Java. The σ of a Gaussian process uses
+native numeric libraries, whose results can differ slightly between platforms.
+`prediction-interval` then warns about it in the log, and the `memory-model` writer records it in
+`setup.reproducibility` of `execution-information.json`.
 
 ## A Complete Example
 
