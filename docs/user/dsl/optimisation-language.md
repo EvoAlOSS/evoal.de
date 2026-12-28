@@ -92,13 +92,15 @@ module 'search' {
 ```
 
 ```bash
-bash "$EVOAL_HOME/bin/evoal-search.sh" . search.ol output -Bcore:search-path=lib
+evoal run search.ol --output output --search-path lib
 ```
 
 - An import names a file by its qualified name: `'problems.sphere'` with `"optimisation"` is
   `problems/sphere.ol`, `'problems.variables'` with `"data"` is `problems/variables.ddl`. The file
-  is searched in the working directory, then in the entries of `core:search-path` (separated
-  by the path separator of the platform), then in the jars of EvoAl and its plugins. A module
+  is searched in the working directory, then in the entries of `core:search-path` (one folder
+  per `--search-path` of [`evoal`](/docs/user/running-evoal/#the-launcher-evoal), or separated by
+  the path separator of the platform in `-Bcore:search-path=…` of the start scripts), then in the
+  jars of EvoAl and its plugins. A module
   in a subfolder finds its own imports in the same way, starting in the working directory.
   Before EvoAl 2027.4.0, a module in a subfolder of the working directory does not find its own
   imports, so keep imported modules in folders below a search path entry there.
@@ -157,7 +159,8 @@ objective and the expression. Before EvoAl 2027.4.0, negative targets and calcul
 errors.
 
 With `towards target` instead of a value, the target is taken from the target points of a
-search evaluation (`evoal-evaluate-search.sh` with `-Boptimisation:target-points-file=<file>`):
+search evaluation (`evoal run search.ol --output output --runs <n> --target-points <file>`, or
+`evoal-evaluate-search.sh` with `-Boptimisation:target-points-file=<file>`):
 every target point is searched for separately.
 
 ```text

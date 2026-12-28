@@ -40,7 +40,9 @@ EVOAL_SEED=42 bash 01-run-search.sh
 ```
 
 The example `ea-basic` runs an evolutionary algorithm on the Rastrigin function in five
-variables for 100 generations. It takes a few seconds.
+variables for 100 generations. It takes a few seconds. From EvoAl 2027.4.0 on,
+`"$EVOAL_HOME/bin/evoal" run search.ol --output output --seed 42` runs the same search with the
+launcher `evoal`.
 
 ## 3. Look at the results
 
@@ -85,7 +87,7 @@ describes how to install them and where to find the extension for EvoAl 2026.4.0
 - [Examples](/pages/examples): one example for every concept, from local search to surrogates.
 - [Features](/pages/features): what EvoAl offers.
 - [Running EvoAl](/docs/user/running-evoal/):
-  all start scripts and settings.
+  the launcher `evoal`, the start scripts and all settings.
 - [The languages](/docs/user/dsl/):
   the reference of EvoAl's domain-specific languages.
 - Questions? [Talk to us](/about/#contact).

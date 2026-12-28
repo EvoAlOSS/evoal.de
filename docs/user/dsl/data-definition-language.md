@@ -483,7 +483,7 @@ module search {
   not read `.ecore` files, so a mistake in these annotations stops the run at its start.
 - An annotation of an attribute or reference whose source starts with `https://evoal.de/` but is
   unknown is probably misspelled. EvoAl ignores it and logs a warning, which you see with the
-  logging level `warn` (`EVOAL_LOGGING=warn`).
+  logging level `warn` (`--logging warn` or `EVOAL_LOGGING=warn`).
 - A plugin that brings generated Java code for the metamodel registers its packages; a listed
   file with the namespace URI of such a package is then only compared with it, and the models
   consist of the generated classes.

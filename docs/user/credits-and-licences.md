@@ -49,7 +49,7 @@ matches the installed version and also contains the libraries of plugins that yo
 installed yourself.
 
 The switches `--credits`, `--praise` and `--licenses` do the same when EvoAl is started
-directly; `bin/evoal-print-help.sh` lists them.
+directly. `bin/evoal --help` (or `bin/evoal-print-help.sh`) lists them.
 
 ## Citing EvoAl and the libraries
 If you publish results that you obtained with EvoAl, please cite EvoAl and the libraries

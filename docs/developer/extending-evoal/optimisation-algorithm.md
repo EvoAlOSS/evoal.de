@@ -158,8 +158,8 @@ explains the details.
 ## Parallel evaluation
 
 `Evaluator.evaluateAll` (used by `EvaluateCandidates` in batch mode and in blocks) evaluates a batch of
-candidates on the threads of the run; `-Bcore:evaluation-threads`/`EVOAL_THREADS` set
-their number. The result of a run must not depend on it, so:
+candidates on the threads of the run. `--threads` of `evoal`, `-Bcore:evaluation-threads` or
+`EVOAL_THREADS` set their number. The result of a run must not depend on it, so:
 
 - Evaluate a batch where the candidates are independent, and handle a batch cut by the
   budget (`BatchEvaluation`) like a sequential run would.
