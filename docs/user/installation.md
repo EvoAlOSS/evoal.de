@@ -61,7 +61,10 @@ Once the extensions are installed, locate "EvoAl Languages" in the list of insta
 click its settings icon and choose `Settings`.
 
 In the settings, set `evoal.home` to the folder of your EvoAl installation, as an absolute path or
-one that starts with `~`, your home folder. The default is `~/bin/evoal`.
+one that starts with `~`, your home folder. The default is `~/bin/evoal`. The editor then uses the
+language server of this installation, so that it checks files as the runs do. If the installation
+has no language server, or its Node.js does not run on your system, the editor uses its own one and
+says why once.
 
 ![](/docs/user/installation/screenshot-24.png)
 
@@ -74,7 +77,7 @@ and you should be able to see language support enabled.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `evoal.home` | `~/bin/evoal` | The folder of the EvoAl installation. The jars in it hold EvoAl's modules. |
+| `evoal.home` | `~/bin/evoal` | The folder of the EvoAl installation. The jars in it hold EvoAl's modules, and the editor uses its language server. |
 | `evoal.search-path.folders` | none | More folders in which imported files are searched. A relative folder belongs to the workspace folder, and a leading `~` is your home folder. |
 | `evoal.search-path.ignore-root` | off | The workspace folder is not searched. |
 | `evoal.search-path.main-file-directory` | off | The folder of the importing file is searched first, and a run starts in it. |
