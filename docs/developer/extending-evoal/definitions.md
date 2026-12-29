@@ -40,6 +40,10 @@ implements `ModelToText` and turns the root object of the model into a text in `
 [Readable Texts of Models](/docs/user/dsl/optimisation-language/#readable-texts-of-models)),
 or `'algorithm'` for an optimisation algorithm (see [Writing an Optimisation Algorithm](/docs/developer/extending-evoal/optimisation-algorithm/)).
 Its documentation comments describe the component for the users.
+A statistics writer type whose writer always writes the same output files carries the annotation
+`@OncePerRun {}`, with `per` and a path that tells the outputs apart if there are several, e.g.
+`@OncePerRun { per := path "feature"; }` of `'model-xmi'`, which writes one folder per feature, so
+that the editor and `evoal-lang` report a run that lists it twice.
 A type cannot extend a final type, e.g. `variable` of genetic programming or the tree method
 `grow`, which the Java code knows by their exact names, and no configuration can write an
 instance of a type with the annotation `@Internal {}`, e.g. `'limit'`, which only EvoAl creates

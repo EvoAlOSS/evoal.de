@@ -934,6 +934,18 @@ document := [
 An entry can also be a [constant](/docs/user/dsl/common-file-syntax/#constants) with one writer, but not
 one with a list of writers.
 
+A run lists each writer type of EvoAl once: two writers of the same type, in one list or in the
+lists of the problem and the algorithm together, would write the same file, so the editor and
+`evoal-lang` report the second one as an error before the run. If both are in the list of an
+imported problem, the error is at the problem that the algorithm configures. `model-xmi` may be
+listed once per `feature`, and `none` any number of times. A writer type of a plugin may be listed
+more than once, unless it carries the annotation `@OncePerRun`.
+
+If the run does not list `memory-model`, the editor offers the action "Add the 'memory-model'
+writer" in the algorithm and in its problem (under the light bulb and in the Refactor menu). It
+adds `'memory-model' {}` to a `document` list of the run, or adds
+`document := ['memory-model' {}];` if the run has no list in the file.
+
 Before EvoAl 2027.4.0, `document` in a problem was written `document [ ... ].`, which is a syntax
 error now.
 
