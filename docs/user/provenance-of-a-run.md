@@ -136,3 +136,12 @@ EvoAl's own computations give the same results on every platform. Libraries with
 differ between platforms, e.g. the linear algebra of some surrogate models. Compare `os` and
 `java` of the record in that case. Compare the `output` files of `files.json` with the files of
 the repeated run to confirm the repetition.
+
+A repeated search gives the same results, but other times. The
+[memory model](/docs/user/dsl/optimisation-language/#documentation) records when the run started
+(`run.start`), when every iteration finished (`iteration.end`, also a column of
+`metrics-per-iteration.csv`) and when the run finished (`run.end`). These values differ in every run,
+so compare these files without them. `start` and `end` of `environment.json` are the times of the
+record, not of a run: the record starts with the application and ends when it is written, so it
+spans the whole execution, with the setup, all repetitions and targets of an evaluation and the end
+of the application. They therefore differ from `run.start` and `run.end` of every run.
