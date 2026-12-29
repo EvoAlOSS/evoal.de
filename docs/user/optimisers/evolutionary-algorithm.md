@@ -29,9 +29,9 @@ classDiagram
   Chromosome : +recombination[] recombination
   Chromosome : +mutation[] mutation
   BitChromosome --|> Chromosome
-  BitChromosome : +int precision
+  BitChromosome : +integer precision
   GrayChromosome --|> Chromosome
-  GrayChromosome : +int precision
+  GrayChromosome : +integer precision
   DoubleChromosome --|> Chromosome
   IntegerChromosome --|> Chromosome
   CategoricalChromosome --|> Chromosome

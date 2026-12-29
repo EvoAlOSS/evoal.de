@@ -64,9 +64,6 @@ module com.example {
 }
 ```
 
-Before EvoAl 2027.4.0, the type `integer` was called `int`.
-This name is deprecated and gives a warning, and a later version removes it, so replace `int` with `integer` in your own files.
-
 Furthermore, it is possible to use a self-defined [structure type](/docs/user/dsl/definition-language/#structured-types) by using `instance <structured type name>` and self-defined [data](/docs/user/dsl/data-definition-language/).
 An attribute of type `path` takes a [path expression](#path-expressions), e.g. `features : path;`.
 We will explain these data types in the corresponding sections on [structure types](/docs/user/dsl/definition-language/#structured-types) and the [Data Description Language](/docs/user/dsl/data-definition-language/).
