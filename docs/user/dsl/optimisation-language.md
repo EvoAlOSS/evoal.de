@@ -1077,6 +1077,14 @@ The pipeline step
 [`'memory-model-reader'`](/docs/user/dsl/generator-language/#reading-the-candidates-of-a-finished-run)
 of the Generator Language reads the candidates of a finished run or evaluation again, with their models.
 
+A TypeScript program can read the files with the types of the npm package `@evoal/models` (from
+EvoAl 2027.4.0 on, in the npm registry of EvoAl's GitLab project). Its subpath
+`@evoal/models/memory-model` holds the types `ExecutionInformation`, `Iteration` and
+`ExecutionFinished`, generated from the JSON schemas of the files, the schemas (`SCHEMAS`), the
+format version (`FORMAT_VERSION`) and the names of the folders, files and metrics, e.g. `RUN_START`
+for `run.start`. A type does not check a file: compare `formatVersion` with `FORMAT_VERSION` first,
+or validate the file against `SCHEMAS`.
+
 The `memory-model` writer has two options, `'steps'` and `texts` (see
 [below](#readable-texts-of-models)). `'steps'` selects one of two versions of the memory model.
 Both versions use the same individual ids. The run records the steps only if a
