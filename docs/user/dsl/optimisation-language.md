@@ -942,12 +942,12 @@ error now.
 | `best-candidate-per-iteration` | `best-candidate-per-iteration.csv` | The best candidates (rank 0) of every iteration       |
 | `best-candidate-so-far`        | `best-candidate-so-far.csv`        | The best candidate found up to and including every iteration |
 | `candidates-per-iteration`     | `candidates-per-iteration.csv`     | All candidates of every iteration                     |
-| `metrics-per-iteration`        | `metrics-per-iteration.csv`        | The metrics of every iteration, e.g., the number of evaluations |
+| `metrics-per-iteration`        | `metrics-per-iteration.csv`        | The metrics of every iteration, e.g., the number of evaluations and the time when the iteration finished (`iteration.end`) |
 | `constraint-statistics`        | `constraint-statistics.csv`        | Per iteration and constraint group: the number of infeasible candidates and the sum of their violations |
 | `correlation-statistics`       | `correlation-statistics.csv`       | Per iteration and correlation of the DDL: the empirical correlation of the candidates in its ranges and its deviation from the declared one |
 | `learned-linkage`              | `learned-linkage.csv`              | Per iteration, correlation and building block of the DDL: the correlations the covariance matrix of CMA-ES implies, compared with the declared ones (see [CMA-ES](#cma-es)). A DDL without building blocks and correlations is rejected before the run |
 | `linkage-statistics`           | `linkage-statistics.csv`           | Per iteration, building block and correlation of the DDL: how often the recombinations of the evolutionary algorithm preserve it (see [below](#correlation-aware-operators)) |
-| `memory-model`                 | `memory-model/*.json`              | The whole run: candidates with objectives and fitness, their origin, ranks, metrics, and the best candidate so far (`bestSoFar`), optionally with readable texts of their models (see below) |
+| `memory-model`                 | `memory-model/*.json`              | The whole run: candidates with objectives and fitness, their origin, ranks, metrics, the times of the run, and the best candidate so far (`bestSoFar`), optionally with readable texts of their models (see below) |
 | `model-xmi`                    | `models/<data>/*.xmi`              | The models of structured data of an Ecore metamodel as XMI files (see below) |
 | `reference-values-per-individual` | `reference-values-per-individual.csv` | The values of a reference function at the candidates of `candidates-per-iteration` (see below) |
 | `stopping-criteria-per-iteration` | `stopping-criteria-per-iteration.csv` | Per iteration: which of the given stopping `criteria` are satisfied (1 or 0), see below |
@@ -1015,18 +1015,19 @@ and is missing without applied overrides.
 
 `metricDefinitions` of the file defines the metrics of the run. `metrics` follows it and holds the
 values of the execution metrics recorded before iteration 0, above all the plan of the run (see
-[Stopping Criteria](#stopping-criteria)). Excerpt of the regression
-`inertia-weight-mover-evaluation-budget-cut-off`, with an `iteration-count` of 10 and a budget of 40
-real evaluations:
+[Stopping Criteria](#stopping-criteria)) and its start (`run.start`, see below). Excerpt of a run of
+the regression `inertia-weight-mover-evaluation-budget-cut-off`, with an `iteration-count` of 10 and
+a budget of 40 real evaluations:
 
 ```json
 "metrics" : {
   "evaluations.real.budget" : 40,
-  "iterations.budget" : 10
+  "iterations.budget" : 10,
+  "run.start" : 1798536600000
 }
 ```
 
-`metrics` is always written, and it is `{}` if no execution metric has a value yet. It can hold
+`metrics` is always written and holds at least `run.start`. It can hold
 other execution metrics too, e.g. `evaluations.reference` of `reference-values-per-individual`, so a
 tool should not expect only the plan. `execution-finished.json` holds the final values of all
 execution metrics. The four plan metrics are defined in `metricDefinitions` of every run:
@@ -1035,6 +1036,27 @@ execution metrics. The four plan metrics are defined in `metricDefinitions` of e
 - Defined without a value: no stopping criterion sets this maximum.
 - Not defined: the run did not state its plan, e.g. a result of an older EvoAl. Such a file has
   no `metrics` either, and a tool treats it as empty.
+
+Every run records three times as integer metrics, in milliseconds since 1970-01-01T00:00:00Z (Unix
+time, UTC), e.g. 1798536600000 for 2026-12-29T09:30:00Z:
+
+| Metric | Value | Where |
+|---|---|---|
+| `run.start` | When the run started | `metrics` of `execution-information.json` and of `execution-finished.json` |
+| `iteration.end` | When the iteration finished, also an iteration that the budget cut off | `metrics` of every `iteration-<n>.json`, and a column of `metrics-per-iteration.csv` |
+| `run.end` | When the run finished | `metrics` of `execution-finished.json` |
+
+The three metrics are defined in `metricDefinitions` of every run, also of every repetition and
+target of an evaluation, and every run records them. A duration is a difference: the run took
+`run.end` - `run.start`, iteration n took its `iteration.end` minus that of iteration n - 1, and
+`iteration.end` - `run.start` is the time elapsed until the iteration finished. Only the start is
+read from the system clock. Every later time adds the time measured since the start, so the times
+of a run never decrease, even if the system clock is corrected during the run. In a long run, the
+later times can therefore differ a little from the system time. The times differ in every run, also
+with the same seed. A result of an older EvoAl has no times, and a tool works without them. In
+`metrics-per-iteration.csv`, the column `iteration.end` follows `evaluations.surrogate` and moves the
+columns after it, e.g. `interrupted`, one place to the right compared with an older EvoAl, so a tool
+finds the columns by their names, not by their positions.
 
 `searchSpace` and `optimisationSpace` of the file list the features with their `type`. An
 [enum](/docs/user/dsl/data-definition-language/#enums) has the type `enum` and lists its `literals` in
