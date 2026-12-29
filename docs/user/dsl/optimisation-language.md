@@ -478,6 +478,41 @@ but not before iteration 20":
 ];
 ```
 
+Every run states its plan before iteration 0, so a tool can show how far the run has come. The
+plan is four execution metrics of the [memory model](#documentation), defined in every run:
+
+| Metric                         | Value                                                              |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `iterations.budget`            | The number of the last iteration the run can reach                 |
+| `evaluations.real.budget`      | The `maximum-evaluations` of the `evaluation-budget` on real evaluations |
+| `evaluations.surrogate.budget` | The `maximum-evaluations` of the `evaluation-budget` on predictions |
+| `evaluations.all.budget`       | The `maximum-evaluations` of the `evaluation-budget` on all evaluations |
+
+The iteration maximum comes from the criteria:
+
+- `iteration-count` reports its `maximum-iterations` n. Iteration 0 is the initial evaluation, so
+  the run records the iterations 0 to n, and `iterations.budget` is n. 0 is a valid value.
+- `any-of` reports the smallest maximum among its criteria that have one. The list of
+  `'stopping-criteria'` works the same way.
+- `all-of` reports the largest maximum, but only if every one of its criteria has one. Otherwise it
+  reports none.
+- The other criteria of the table report none. The `'maximum-iterations'` of the
+  [CMA-ES termination criteria](#cma-es) is no stopping criterion and is not part of the plan.
+
+In the example above, `iterations.budget` is 500: the `all-of` reports no maximum, since
+`stagnation` has none.
+
+A plan metric whose maximum no criterion sets is defined without a value, e.g. `iterations.budget`
+of a run that stops only by `stagnation`. The values are maxima, not forecasts:
+
+- Another criterion, e.g. `stagnation`, can stop the run earlier, and so can the algorithm itself,
+  e.g. hill climbing in a local optimum.
+- With `'budget-exhaustion.finish-iteration'`, the last iteration can use more evaluations than the
+  budget. Inside an `all-of`, such a budget is no maximum, since the run goes on until the other
+  criteria are met.
+- `evaluations.all.budget` also bounds the real and the surrogate evaluations, but
+  `evaluations.real.budget` and `evaluations.surrogate.budget` get no value from it.
+
 ### Fitness and Comparators
 
 The algorithms compare candidates by their **fitness**, not by the objectives directly. The
@@ -977,6 +1012,29 @@ find out whether a run is missing. From EvoAl 2027.4.0 on, `overrides` of `setup
 [overrides](/docs/user/running-evoal/#overrides-of-the-configuration-file) that the run applied to the
 OL file, in the form of the [record of the run](/docs/user/provenance-of-a-run/#paths-in-the-record),
 and is missing without applied overrides.
+
+`metricDefinitions` of the file defines the metrics of the run. `metrics` follows it and holds the
+values of the execution metrics recorded before iteration 0, above all the plan of the run (see
+[Stopping Criteria](#stopping-criteria)). Excerpt of the regression
+`inertia-weight-mover-evaluation-budget-cut-off`, with an `iteration-count` of 10 and a budget of 40
+real evaluations:
+
+```json
+"metrics" : {
+  "evaluations.real.budget" : 40,
+  "iterations.budget" : 10
+}
+```
+
+`metrics` is always written, and it is `{}` if no execution metric has a value yet. It can hold
+other execution metrics too, e.g. `evaluations.reference` of `reference-values-per-individual`, so a
+tool should not expect only the plan. `execution-finished.json` holds the final values of all
+execution metrics. The four plan metrics are defined in `metricDefinitions` of every run:
+
+- Defined with a value in `metrics`: a stopping criterion sets this maximum.
+- Defined without a value: no stopping criterion sets this maximum.
+- Not defined: the run did not state its plan, e.g. a result of an older EvoAl. Such a file has
+  no `metrics` either, and a tool treats it as empty.
 
 `searchSpace` and `optimisationSpace` of the file list the features with their `type`. An
 [enum](/docs/user/dsl/data-definition-language/#enums) has the type `enum` and lists its `literals` in
