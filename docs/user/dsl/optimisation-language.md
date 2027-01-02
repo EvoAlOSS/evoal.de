@@ -1948,7 +1948,11 @@ All combinations except the unchanged candidate are neighbours:
   are skipped. If no neighbour is left, the search ends.
 
 The name comes from cellular automata (Zaitsev 2017, https://doi.org/10.1016/j.tcs.2016.11.002).
-Before EvoAl 2027.4.0, it was `manual-strategy`.
+For real variables, the patterns of coordinate search and of the method of Hooke and Jeeves contain
+the same steps (Lewis and Torczon 1999, https://doi.org/10.1137/S1052623496300507), but these methods
+try only some of them (Kolda, Lewis and Torczon 2003, p. 431,
+https://doi.org/10.1137/S003614450242889) and reduce the step length when none is better. The step
+sizes here stay as they are. Before EvoAl 2027.4.0, the neighbourhood was `manual-strategy`.
 
 ###### One-Exchange Neighbourhood
 
@@ -2000,7 +2004,8 @@ boolean.
 
 The name comes from algorithm configuration (Hutter et al. 2009, https://doi.org/10.1613/jair.2861).
 The random values and their defaults are those of Hutter, Hoos and Leyton-Brown (2011,
-https://doi.org/10.1007/978-3-642-25566-3_40). The example
+https://doi.org/10.1007/978-3-642-25566-3_40). They use these neighbours in a best-improvement search
+on a model, while the local search of EvoAl moves to the first acceptable one. The example
 [local-search-enums](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/main/examples/local-search-enums)
 searches two enums and a number.
 
@@ -2017,7 +2022,8 @@ solve the same problem with each of them.
 ###### Hill Climbing
 
 Accepts only better neighbours and moves to the first one ("first improvement", Hoos and Stützle
-2005, https://doi.org/10.1016/B978-155860872-6/50019-6). If no neighbour is better, the search
+2005, https://doi.org/10.1016/B978-155860872-6/50019-6). In random order, the default of
+`neighbour-order`, this is also called random improvement. If no neighbour is better, the search
 ends in a local optimum:
 
 ```text
@@ -2044,27 +2050,43 @@ https://doi.org/10.1007/BF01719267):
 };
 ```
 
+The original version and that of Nissen and Paul test one random neighbour at a time and keep the
+threshold for several trials. EvoAl offers all neighbours and lowers the threshold after every
+iteration.
+
+With `feasibility-comparator` or `epsilon-comparator` (see [Constraints](#constraints)), the
+difference of two candidates is the difference of their constraint violations, unless both are
+feasible. Only `epsilon-comparator` also takes the fitness if both violations are the same. The
+threshold therefore has to suit the size of the violations as well. The same holds for the
+temperature of simulated annealing.
+
 ###### Simulated Annealing
 
-Every iteration tests a single neighbour, chosen at random. A better or equal neighbour is always
+Every iteration tests a single neighbour, chosen at random. A better neighbour is always
 accepted, a worse one with the probability `exp(-Δ / T)`, which decreases as the temperature `T`
-cools (`metropolis-criterion`, Metropolis et al. 1953, https://doi.org/10.1063/1.1699114). At a
-temperature of 0, no worse neighbour is accepted. If the neighbour is rejected, the search keeps
-its candidate and tries again in the next iteration at a lower temperature until a stopping
-criterion is met. The original versions test many neighbours at each temperature (Kirkpatrick et
+cools (`metropolis-criterion`, Metropolis et al. 1953, https://doi.org/10.1063/1.1699114). An equal
+neighbour is always accepted, too, as by Kirkpatrick et al. (1983, p. 672). At a temperature of 0,
+no worse neighbour is accepted. If the neighbour is rejected, the search keeps its candidate and
+tries again in the next iteration at a lower temperature until a stopping criterion is met. The
+original versions test many neighbours at each temperature (Kirkpatrick et
 al. 1983, https://doi.org/10.1126/science.220.4598.671, Černý 1985,
-https://doi.org/10.1007/BF00940812). EvoAl tests one, so simulated annealing needs many iterations
+https://doi.org/10.1007/BF00940812). EvoAl tests one, a variant that Franzin and Stützle (2019,
+p. 196, https://doi.org/10.1016/j.cor.2018.12.015) name, so simulated annealing needs many iterations
 (the example uses 3000):
 
 ```text
 'accepting-strategy' := 'simulated-annealing' {
-  'initial-temperature' := 50.0;
+  'initial-temperature' := 40.0;
   'decreasing-function' := 'geometric-decrease' {
-    'decrease-rate' := 0.95;
+    'decrease-rate' := 0.998;
   };
   'acceptance-probability' := 'metropolis-criterion' {};
 };
 ```
+
+The temperature falls after every tested neighbour, in the literature usually after many. A factor
+`a` per `L` neighbours is `a^(1/L)` per iteration: 0.95 per 24 neighbours is about 0.998 per
+iteration.
 
 Before EvoAl 2027.4.0, the `metropolis-criterion` was called `exponential-probability`.
 
@@ -2080,13 +2102,24 @@ initial value:
 | `arithmetic-decrease`  | Reduces the value by `rate` each iteration, not below 0: `T(k) = T(k-1) - rate`. The same line as `linear-decrease`, given by its slope instead of its end |
 | `logarithmic-decrease` | `T(k) = T0 / ln(k + e)`, i.e., it starts at `T0` and falls slowly      |
 
-The sources are Nourani and Andresen 1998 (linear, https://doi.org/10.1088/0305-4470/31/41/011),
-Kirkpatrick et al. 1983 (geometric, https://doi.org/10.1126/science.220.4598.671), Franzin and
-Stützle 2019 (arithmetic, https://doi.org/10.1016/j.cor.2018.12.015), and Geman and Geman 1984 and
-Hajek 1988 (logarithmic, https://doi.org/10.1109/TPAMI.1984.4767596,
-https://doi.org/10.1287/moor.13.2.311). What the literature calls exponential cooling is
-`geometric-decrease`. Before EvoAl 2027.4.0, `arithmetic-decrease` subtracted `rate · k` in
-iteration `k`, and there was an `exponential-decrease`.
+The sources are:
+
+- **Linear:** Nourani and Andresen (1998, eq. 3, https://doi.org/10.1088/0305-4470/31/41/011) give the
+  form with a slope. `linear-decrease` is its special case with the slope `T0 / iterations`.
+- **Arithmetic:** according to Franzin and Stützle (2019, p. 196,
+  https://doi.org/10.1016/j.cor.2018.12.015), Dueck proposed this decrease in 1993. Franzin
+  and Stützle add the limit at 0.
+- **Geometric:** Kirkpatrick et al. (1983, https://doi.org/10.1126/science.220.4598.671). The
+  literature also calls it exponential cooling.
+- **Logarithmic:** the general form is `c / ln(k + d)` (Nourani and Andresen 1998, eq. 4), usually with
+  `d = 1` (Geman and Geman 1984, https://doi.org/10.1109/TPAMI.1984.4767596, Hajek 1988,
+  https://doi.org/10.1287/moor.13.2.311). EvoAl sets `d = e`, so that `T(0) = T0`. The convergence of
+  simulated annealing to an optimum needs a `T0` of at least the depth of the deepest local minimum that
+  is not global (Hajek 1988, p. 314). The temperature then usually falls too slowly for practical use
+  (Nourani and Andresen 1998, p. 8375).
+
+Before EvoAl 2027.4.0, `arithmetic-decrease` subtracted `rate · k` in iteration `k`, and there was an
+`exponential-decrease`.
 
 The settings are checked when the configuration is loaded: `rate` and `initial-threshold` must not
 be negative, `initial-temperature` must be above 0, and `decrease-rate` from 0 to 1.
@@ -2134,17 +2167,16 @@ least 1 and never derived from the number of threads.
 - Blocks pay for expensive evaluations (about 1 ms and more) on idle cores, when the wall-clock time
   matters more than the evaluation budget. On cheap functions they make the search slower.
 
-The block follows the by-block evaluation of NOMAD 4 (Audet et al. 2022,
-https://doi.org/10.1145/3544489). The surveys call it low-level or Type 1 parallelism, which includes
-evaluating several neighbours instead of one even when the search path then differs (Crainic and
-Toulouse 2003, p. 485, https://doi.org/10.1007/0-306-48056-5_17). NOMAD analyses the results of a
-block after all its points are evaluated and applies its opportunistic strategy after a block, while
-EvoAl moves to the first acceptable neighbour in offered order. Unlike speculative computation in
-parallel simulated annealing, the search does not keep the moves of `sequential-evaluation`. The name
-`'block-size'` follows the maximum block size `BB_MAX_BLOCK_SIZE` of the NOMAD 4 user guide (Tribes
-and Rochon Montplaisir 2026,
-https://nomad-4-user-guide.readthedocs.io/en/v.4.6.0/AdvancedFunctionalities.html), which also
-documents that blocks can exceed the evaluation budget. The regressions
+The block follows the by-block evaluation of NOMAD 4, as its user guide describes it (Tribes and
+Rochon Montplaisir 2026,
+https://nomad-4-user-guide.readthedocs.io/en/v.4.6.0/AdvancedFunctionalities.html). Audet et al.
+(2022, section 4.2, https://doi.org/10.1145/3544489) call it grouping evaluations. Crainic and
+Toulouse (2003, p. 485, https://doi.org/10.1007/0-306-48056-5_17) call it low-level or Type 1
+parallelism, which includes evaluating several neighbours instead of one even when the search path
+then differs. According to the user guide, NOMAD analyses the results of a block after all its points
+are evaluated, applies its opportunistic strategy after a block and can exceed the evaluation budget
+with blocks. EvoAl moves to the first acceptable neighbour in offered order. The name `'block-size'`
+follows the maximum block size `BB_MAX_BLOCK_SIZE` of the user guide. The regressions
 [hill-climbing-block-evaluation](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/test/regressions/hill-climbing-block-evaluation)
 (fixed order, the moves of `sequential-evaluation`),
 [threshold-accepting-block-evaluation](https://github.com/EvoAlOSS/evoal-core/tree/develop/src/evoal/plugins/de.evoal.optimisation.local_search/src/test/regressions/threshold-accepting-block-evaluation)
@@ -2586,7 +2618,7 @@ native numeric libraries, whose results can differ slightly between platforms.
 ## A Complete Example
 
 The following example minimises the Rosenbrock function using simulated annealing, starting
-from two specified candidates:
+from a specified candidate:
 
 ```text
 import "definitions" from 'de.evoal.core.math';
@@ -2618,15 +2650,15 @@ module 'search' {
   configure 'local-search' for 'example-search' {
     'neighbour-choosing-strategy' := 'moore-neighbourhood' {
       'step-size' := [
-        'variable' { var := data 'x:0'; val := 0.01; },
-        'variable' { var := data 'x:1'; val := 0.01; }
+        'variable' { var := data 'x:0'; val := 0.25; },
+        'variable' { var := data 'x:1'; val := 0.25; }
       ];
     };
 
     'accepting-strategy' := 'simulated-annealing' {
-      'initial-temperature' := 50.0;
+      'initial-temperature' := 40.0;
       'decreasing-function' := 'geometric-decrease' {
-        'decrease-rate' := 0.95;
+        'decrease-rate' := 0.998;
       };
       'acceptance-probability' := 'metropolis-criterion' {};
     };
@@ -2647,7 +2679,7 @@ module 'search' {
     'optimisation-function' := 'problem-function' {};
 
     'stopping-criteria' := [
-      'iteration-count' { 'maximum-iterations' := 200; }
+      'iteration-count' { 'maximum-iterations' := 3000; }
     ];
 
     document := [ 'candidates-per-iteration' {} ];
