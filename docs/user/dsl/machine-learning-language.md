@@ -102,7 +102,7 @@ Before EvoAl 2027.4.0, both blocks were required, and a module without steps con
 A preparation step transforms the features it names with parameters that are fitted on the
 training data. Scale-sensitive models (SVR, Gaussian processes, k-nearest neighbours) usually
 need it, and so does a [polynomial regression](#linear-and-polynomial-regression) whose input is far
-from 0. EvoAl has two steps (Han, Kamber and Pei 2012,
+from 0 or whose degree is high. EvoAl has two steps (Han, Kamber and Pei 2012,
 https://doi.org/10.1016/B978-0-12-381479-1.00003-4):
 
 | Step                        | Transformation                                              | Fitted parameters (one value per feature) |
@@ -460,21 +460,39 @@ specify model 'polynomial-regression' {
 
 The models use the input as the [preparation steps](#preparation-steps) give it, without a
 standardisation of their own, so the coefficients in the model file belong to the prepared input.
-The powers of an input that is far from 0 compared with its range are almost linearly dependent
-(Bradley and Srivastava 1979, Brubeck, Nakatsukasa and Trefethen 2021), and the predictions of a
-polynomial lose digits without a message. For such an input, add `'z-score-normalisation'` to
-`specify preparation steps [...]`. The model stays the same polynomial, only the rounding
-changes. The largest error of the prediction for 100 points on a polynomial with values of about 1:
+The predictions of a polynomial can lose digits without a message, for two reasons:
 
-| Inputs       | Degree | Without the step | With the step |
-| ------------ | ------ | ---------------- | ------------- |
-| [-5, 5]      | 8      | 3e-15            | 4e-15         |
-| [100, 110]   | 3      | 3e-11            | 7e-16         |
-| [100, 110]   | 8      | 4e-4             | 5e-15         |
-| [1000, 1010] | 5      | 5e-3             | 2e-15         |
+- **An input far from 0** compared with its range: its powers are almost linearly dependent. Bradley
+  and Srivastava 1979 calculate the correlation of x and x² and say that higher powers behave
+  alike. Add `'z-score-normalisation'` to `specify preparation steps [...]`. The model stays the
+  same polynomial, only the rounding changes.
+- **A high degree**: the powers become ill-conditioned with the degree (Seber and Lee 2003, pp.
+  165-166, Brubeck, Nakatsukasa and Trefethen 2021). In our measurements the z-score is enough up to
+  about degree 10. Above it, check the model on test data. Scaling the input to [-1, 1] (Seber and
+  Lee 2003, p. 166) was more accurate than the z-score for skewed inputs, but does not remove the
+  limit. It is `'min-max-normalisation'` with `'new-minimum' := -1.0`, because the default range is
+  [0, 1], which is worse.
 
-If the calculation finds the powers linearly dependent, the training stops with an error that
-recommends the step.
+The table shows the largest error of the prediction at 1001 equidistant points. The models learned
+the Chebyshev polynomial of the degree, scaled to the range of the inputs, so its values are in
+[-1, 1], from 100 equidistant inputs without noise:
+
+| Inputs       | Degree | Without a step   | With the z-score |
+| ------------ | ------ | ---------------- | ---------------- |
+| [-5, 5]      | 8      | 3e-13            | 5e-13            |
+| [100, 110]   | 3      | 2e-10            | 2e-15            |
+| [1000, 1010] | 5      | 0.1              | 2e-14            |
+| [100, 110]   | 8      | 0.1              | 5e-14            |
+| [100, 110]   | 20     | 2                | 1e-8             |
+| [100, 110]   | 30     | 4                | 4e-5             |
+
+Scaling to [-1, 1] gives similar errors for equidistant, uniform and normal inputs. For 1000 inputs
+with an exponential or a log-normal distribution and the degree 15, its error was more than 1000
+times smaller than with the z-score, in each of four random samples.
+
+The training stops with an error that recommends the z-score if the calculation finds the powers
+linearly dependent. This needs an exact dependence, which is rare. Without the error, predictions
+can still be wrong in all digits.
 
 The example `training.simple` of the plugin surrogate.simple trains a line and a polynomial of
 degree 2 on the same curved data and compares their R². The example `surrogate.simple` searches
