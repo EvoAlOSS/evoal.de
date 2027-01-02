@@ -1737,6 +1737,7 @@ configure 'particle-swarm-optimisation' for 'example-search' {
     'phi'                       := 4.1;
     'boundary-handling'         := 'boundary-handling.bounce';
     'maximum-velocity-fraction' := 1.0;
+    'velocity-initialisation'   := 'velocity-initialisation.zero';
   };
   'topology'              := 'ring-topology' { 'number-of-neighbours' := 2; };
   'initialisation'        := 'random-population' {};
@@ -1756,7 +1757,7 @@ The key parameters are:
 | `size-of-population`    | Number of particles in the swarm, at least 1                         |
 | `swarm`                 | How the swarm moves its particles in an iteration                    |
 | `mover`                 | How a particle computes its velocity from its own and its neighbours' personal bests |
-| `topology`              | Which particles a particle learns from, `global-topology` by default |
+| `topology`              | Which particles a particle learns from, without a default            |
 | `initialisation`        | Strategy for creating the initial swarm                              |
 | `comparator`            | How candidates are ranked against each other                         |
 | `optimisation-function` | The function used to evaluate candidates                             |
@@ -1792,7 +1793,7 @@ evolutionary algorithm, and the terms in brackets are those of Helwig 2010.
 | `boundary-handling.stick`    | Set to the largest or smallest valid position (Nearest) | Component set to 0 (Zero) |
 
 Helwig 2010 has no term for the position of `wrap`. It is the repair that Padhye, Deb and Mittal
-2012 call "Periodic". It is not the Periodic mode of Zhang and Xie 2003, which evaluates the
+2012 call "Periodic", in the variant with the velocity unchanged. It is not the Periodic mode of Zhang and Xie 2003, which evaluates the
 position mapped into the range and leaves the particle outside.
 
 Every mover also needs a `maximum-velocity-fraction` δ in (0, 1] without a default: every
@@ -1801,12 +1802,22 @@ variable before the boundary handling (the velocity clamping of Engelbrecht 2007
 full range. The name is EvoAl's: Engelbrecht gives only the symbol δ and calls the value
 problem-dependent, so it has no default.
 
+The `velocity-initialisation` of a mover is the velocity with which a particle starts, one of the three
+schemes of Helwig 2010. It has no default, since the sources disagree and every choice changes the
+first moves.
+
+| Start velocity                      | Value                                                            |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `velocity-initialisation.zero`      | 0, the recommendation of Engelbrecht 2007                        |
+| `velocity-initialisation.uniform`   | Uniform in [-δ (u - l), δ (u - l)]                               |
+| `velocity-initialisation.half-diff` | (z - x) / 2 with the start position x and a position z drawn uniformly within the boundaries |
+
 The inertia weight of `inertia-weight-mover` and `attractive-repulsive-mover` changes linearly from
 `inertia-start` to `inertia-end` within `inertia-iterations` moves and stays at `inertia-end`
 afterwards. `inertia-start` is the weight before the first move, so the first move uses the weight
 one step after it, and the move `inertia-iterations` is the first with `inertia-end`. Both weights
 are greater than -1. For a constant weight w, -1 < w < 1 is necessary for a stable swarm, and the
-stable region also depends on `c1 + c2` (Trelea 2003, Poli 2009). A decreasing schedule may start
+stable region also depends on `c1 + c2` (Trelea 2003, Poli 2009 for c1 = c2). A decreasing schedule may start
 above 1. Eberhart and Shi 2000 let the weight fall from 0.9 to 0.4:
 
 ```text
@@ -1818,20 +1829,26 @@ above 1. Eberhart and Shi 2000 let the weight fall from 0.9 to 0.4:
   'c2'                        := 2.0;
   'boundary-handling'         := 'boundary-handling.bounce';
   'maximum-velocity-fraction' := 1.0;
+  'velocity-initialisation'   := 'velocity-initialisation.zero';
 };
 ```
 
 ##### Topologies
 
-The topology decides which particles a particle learns from. The particle itself is always one
-of them.
+The topology decides which particles a particle learns from. It has no default.
+`'topology' := 'global-topology' {};` is the one of Kennedy and Eberhart 1995.
 
-| Topology               | Neighbours                                                                 |
+| Topology               | Neighbours besides the particle itself                                     |
 | ---------------------- | -------------------------------------------------------------------------- |
-| `global-topology`      | All particles (the default)                                                |
+| `global-topology`      | All particles                                                              |
 | `ring-topology`        | The `number-of-neighbours` k nearest particles on a ring, k/2 on each side. k is even, at least 2 and smaller than `size-of-population` |
 | `wheel-topology`       | The particle 0 learns from all particles, every other particle from the particle 0 |
 | `von-neumann-topology` | The particles to the left, to the right, above and below on a grid that wraps around at its edges, each once |
+
+Every topology has the attribute `self-included`, which is `true` by default: the particle itself is one
+of its neighbours. With `false` it learns only from the others. The movers with a neighbourhood best
+keep their term of the personal best then. A swarm of one particle needs `true`. For the `fips-mover`,
+the ring or the von Neumann topology is recommended.
 
 ```text
 'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
